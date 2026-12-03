@@ -36,7 +36,7 @@ a.nav{color:var(--ac)}
 .bc{padding:12px 14px;gap:4px}.bc .big{font-size:34px;line-height:1.15}.bc .pm{line-height:1.1}.bc .pm:empty,.bc #ipa:empty,.bc #def,.bc #ex:empty{display:none}.bc #ipa{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.ca .ip{font-size:11px;color:var(--mu);line-height:1.2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mw-ipa{font-size:14px;color:var(--mu);overflow-wrap:anywhere}.mw-ipa:empty{display:none}.bc #tag{font-size:15px;line-height:1.3}.bc #tag .nt{font-size:12px;display:block}.bc #ex{text-align:center;margin-top:4px;line-height:1.4}.bc .cue{padding:6px 10px;font-size:16px;margin-top:2px}
 .bc .cue:empty{display:none}
 
-.ph{margin:10px 0;padding:0}.ph img{display:block;width:100%;height:180px;object-fit:cover;border-radius:12px}.ph figcaption{font-size:11px;color:var(--mu);margin-top:4px;line-height:1.4}
+.ph{margin:10px 0;padding:0}.ph img{display:block;width:100%;height:180px;object-fit:cover;border-radius:12px}
 /* 單字頁：分組按鈕（簡稱＋張數）與大卡插圖 */
 #grp{flex-wrap:nowrap}#grp button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:15px;line-height:1.2;white-space:nowrap}#grp button small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .bc .ic{width:68px;height:68px;margin:0 auto 2px}.bc .ic:empty{display:none}.bc .ic svg{display:block;width:100%;height:100%;border-radius:12px}
@@ -73,7 +73,7 @@ a.nav{color:var(--ac)}
 .mw-empty{font-size:15px;line-height:1.6}.mw-cr{font-size:12px;color:var(--mu)}
 
 /* 單字大卡的新聞照片記憶鉤（只有帶 photo 的卡才有；小卡網格不放照片） */
-.bc .cph:empty{display:none}.bc .cph{position:relative;width:100%;margin-top:6px}.bc .cph img{display:block;width:100%;height:120px;object-fit:cover;border-radius:10px}.bc .cph span{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:var(--mu);text-align:left}
+.bc .cph:empty{display:none}.bc .cph{position:relative;width:100%;margin-top:6px}.bc .cph img{display:block;width:100%;height:120px;object-fit:cover;border-radius:10px}
 /* ===== 小遊戲（games.js）：class 一律 gm- 開頭 ===== */
 .gm{display:flex;flex-direction:column;gap:14px}.gm-box,.gm-zone{display:flex;flex-direction:column;gap:10px}
 .gm-h{font-size:18px;font-weight:800;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px}.gm-h .best{font-size:13px;font-weight:700;color:var(--ac);white-space:nowrap}

@@ -34,7 +34,7 @@ function cardKeys(c){return c.ex?[key(c),c.ex]:[key(c)]}
 function render(){const L=list();if(i>=L.length)i=0;const c=L[i];$("pl").textContent=playing?"⏸ 暫停":"▶ 回音法播放";grpLabels();
  $("ic").innerHTML=(!c.photo&&window.ICONS&&window.ICONS[c.w])||"";$("w").textContent=c.w;$("tag").innerHTML=esc(c.pos.split(/[,，（(\[]/)[0].trim());$("ipa").textContent=c.ipa||"";
  $("def").textContent="";$("zh").textContent=c.zh||"";
- if($("ph"))$("ph").innerHTML=c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML=''">${c.newstitle?`<span>${esc(c.newstitle)}</span>`:""}`:"";
+ if($("ph"))$("ph").innerHTML=c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML=''">`:"";
  $("ex").innerHTML=c.ex?`<div class="exn">${esc(c.ex)}</div><div class="mu">${esc(c.exzh||"")}</div>`+(c.ex2?`<div class="exn" style="margin-top:6px">${esc(c.ex2)}</div><div class="mu">${esc(c.ex2zh||"")}</div>`:""):"";
  grid()}
 async function play(){if(window.TTS&&TTS.unlock)TTS.unlock();TTS.cancel();const r=++run,s0=TTS.sess();playing=true;render();const ok=()=>run===r&&TTS.sess()===s0;const L=list();
@@ -53,7 +53,7 @@ const isFlash=t=>/Flash News/.test(t.tag||"");
 function textsHTML(){const parts=W.texts.map(t=>{const ids=[];const body=t.paras.map((p,pi)=>`<div class="pa">`+p.map((s,si)=>{const j=sj++;const pl=plain(s);SENT.push(pl);ids.push(j);return `<div class="sn" id="s${j}" data-j="${j}"><span class="et">${fmt(s)}</span>${zhOf(t,pi,si)}</div>`}).join("")+`</div>`).join("");
   t.ids=ids;
   return `<div class="box tx ${isFlash(t)?"tx-flash":"tx-feature"}" id="tx-${t.id}"><b style="font-size:18px">${esc(t.title)}</b><div class="mu" style="font-size:13px">${esc(t.tag)}</div>
-  ${t.photo?`<figure class="ph"><img src="${esc(t.photo)}" alt="${esc(t.title)}" loading="lazy" style="object-position:${esc(t.photopos||"50% 50%")}" onerror="this.parentNode.style.display='none'"><figcaption>${esc(t.photocap||"")}</figcaption></figure>`:""}
+  ${t.photo?`<figure class="ph"><img src="${esc(t.photo)}" alt="${esc(t.title)}" loading="lazy" style="object-position:${esc(t.photopos||"50% 50%")}" onerror="this.parentNode.style.display='none'"></figure>`:""}
   <div class="row"><button class="b p" data-a="all">▶ 全文連播</button><button class="b" data-a="echo">回音法逐句</button><button class="b" data-a="stop">⏹ 停止</button></div><div class="cue" style="min-height:20px"></div>
   ${t.zh?`<div class="row"><button class="b" data-a="zh">顯示中文</button></div>`:""}
   <div class="story">${body}</div>${t.note?`<div class="mu" style="font-size:13px">${esc(t.note)}</div>`:""}<div class="mu" style="font-size:12px">點任一句可單獨聽。長按或雙擊單字、拖選片語，可加入「我的單字」。</div>${t.vocab?`<div class="vl"><b>本篇較難單字</b>${vocabHTML(t)}</div>`:""}</div>`});
