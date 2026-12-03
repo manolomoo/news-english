@@ -49,13 +49,17 @@ const zhOf=(t,pi,si)=>{const z=t.zh&&t.zh[pi]&&t.zh[pi][si];return z?`<div class
 const CARD={};ALL.forEach(c=>{CARD[c.w]=c});
 function vocabHTML(t){return (t.vocab||[]).map(v=>{const c=CARD[v[0]],zh=v[1]||(c&&c.zh)||"",k=c?key(c):v[0],can=!!(window.UNIT_C&&window.UNIT_C[k]);
   return `<div class="vw${can?" pl":""}${c?" gc":""}"${can?` data-k="${esc(k)}"`:""}${c?` data-w="${esc(v[0])}"`:""}>${v[2]?`<b class="vn">${v[2]}.</b>`:""}<b>${esc(v[0])}</b>${can?" 🔊":""} <span class="mu">${esc(zh)}</span></div>`}).join("")}
-function textsHTML(){return W.texts.map(t=>{const ids=[];const body=t.paras.map((p,pi)=>`<div class="pa">`+p.map((s,si)=>{const j=sj++;const pl=plain(s);SENT.push(pl);ids.push(j);return `<div class="sn" id="s${j}" data-j="${j}">${fmt(s)}${zhOf(t,pi,si)}</div>`}).join("")+`</div>`).join("");
+const isFlash=t=>/Flash News/.test(t.tag||"");
+function textsHTML(){const parts=W.texts.map(t=>{const ids=[];const body=t.paras.map((p,pi)=>`<div class="pa">`+p.map((s,si)=>{const j=sj++;const pl=plain(s);SENT.push(pl);ids.push(j);return `<div class="sn" id="s${j}" data-j="${j}"><span class="et">${fmt(s)}</span>${zhOf(t,pi,si)}</div>`}).join("")+`</div>`).join("");
   t.ids=ids;
-  return `<div class="box tx" id="tx-${t.id}"><b style="font-size:18px">${esc(t.title)}</b><div class="mu" style="font-size:13px">${esc(t.tag)}</div>
+  return `<div class="box tx ${isFlash(t)?"tx-flash":"tx-feature"}" id="tx-${t.id}"><b style="font-size:18px">${esc(t.title)}</b><div class="mu" style="font-size:13px">${esc(t.tag)}</div>
   ${t.photo?`<figure class="ph"><img src="${esc(t.photo)}" alt="${esc(t.title)}" loading="lazy" style="object-position:${esc(t.photopos||"50% 50%")}" onerror="this.parentNode.style.display='none'"><figcaption>${esc(t.photocap||"")}</figcaption></figure>`:""}
   <div class="row"><button class="b p" data-a="all">▶ 全文連播</button><button class="b" data-a="echo">回音法逐句</button><button class="b" data-a="stop">⏹ 停止</button></div><div class="cue" style="min-height:20px"></div>
   ${t.zh?`<div class="row"><button class="b" data-a="zh">顯示中文</button></div>`:""}
-  <div class="story">${body}</div>${t.note?`<div class="mu" style="font-size:13px">${esc(t.note)}</div>`:""}<div class="mu" style="font-size:12px">點任一句可單獨聽。長按或雙擊單字、拖選片語，可加入「我的單字」。</div>${t.vocab?`<div class="vl"><b>本篇較難單字</b>${vocabHTML(t)}</div>`:""}</div>`}).join("")}
+  <div class="story">${body}</div>${t.note?`<div class="mu" style="font-size:13px">${esc(t.note)}</div>`:""}<div class="mu" style="font-size:12px">點任一句可單獨聽。長按或雙擊單字、拖選片語，可加入「我的單字」。</div>${t.vocab?`<div class="vl"><b>本篇較難單字</b>${vocabHTML(t)}</div>`:""}</div>`});
+  /* 連續的焦點快報包進 .tx-flashes（寬螢幕多欄；手機仍是單欄） */
+  let out="",run=[];const flush=()=>{if(run.length){out+=`<div class="tx-flashes">${run.join("")}</div>`;run=[]}};
+  W.texts.forEach((t,k)=>{if(isFlash(t))run.push(parts[k]);else{flush();out+=parts[k]}});flush();return out}
 function bindTexts(){W.texts.forEach(t=>{const box=$("tx-"+t.id),cue=box.querySelector(".cue");
  box.querySelector('[data-a="stop"]').onclick=stop;
  const zb=box.querySelector('[data-a="zh"]');if(zb)zb.onclick=()=>{const on=box.classList.toggle("showzh");zb.textContent=on?"隱藏中文":"顯示中文"};

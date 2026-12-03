@@ -193,3 +193,67 @@ a.nav{color:var(--ac)}
 @keyframes gmbCrossL{0%{transform:rotate(25deg)}18%,82%{transform:rotate(95deg)}100%{transform:rotate(25deg)}}
 @keyframes gmbFist{0%{transform:rotate(-150deg)}18%{transform:rotate(-80deg)}32%{transform:rotate(-110deg)}46%{transform:rotate(-75deg)}60%{transform:rotate(-110deg)}74%{transform:rotate(-80deg)}100%{transform:rotate(-150deg)}}
 @keyframes gmbSpin{0%,100%{transform:scaleX(1)}30%{transform:scaleX(.05)}50%{transform:scaleX(-1)}70%{transform:scaleX(.05)}}
+
+/* ===== 響應式版面 ===== */
+/* 手機（<768）：維持單欄；只讓課文標題避開右上角 HUD（.rp-mini 寬176＋右12） */
+#texts{display:flex;flex-direction:column;gap:14px}
+.tx-flashes{display:flex;flex-direction:column;gap:14px}
+.tx>b,.tx>.mu:nth-child(2){padding-right:188px}
+body:has(.rp-mini) .jump{padding-right:188px}
+.sn .et{display:inline}
+.ca .ci img,.bc .ic img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
+.bc .ic img{border-radius:12px}
+
+@media(min-width:768px){
+  .w{max-width:960px;padding:12px 24px 24px;gap:12px}
+  .box{padding:20px}
+  /* 單字：左＝大卡＋控制，右＝小卡網格 */
+  #sec-v{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:20px;row-gap:10px;align-items:start}
+  #sec-v>*{grid-column:1}
+  #sec-v>#grp{grid-column:1/-1}
+  #sec-v>.box:last-child{grid-column:2;grid-row:2/8}
+  .bc .cph img{height:170px}
+  .ga{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+  /* 課文 */
+  #texts{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .tx-flashes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tx-flashes>.tx-flash:last-child:nth-child(odd){grid-column:1/-1}
+  .tx>b{font-size:20px!important}
+  .tx-feature:has(.ph){display:grid;grid-template-columns:minmax(220px,34%) minmax(0,1fr);column-gap:24px;row-gap:8px;align-items:start}
+  .tx-feature:has(.ph)>*{grid-column:2}
+  .tx-feature:has(.ph)>b,.tx-feature:has(.ph)>.mu:nth-child(2){grid-column:1/-1}
+  .tx-feature:has(.ph)>.ph{grid-column:1;grid-row:3/span 9;margin:0;position:sticky;top:16px}
+  .tx-feature:has(.ph) .ph img{height:auto;aspect-ratio:4/3}
+  /* 顯示中文：照片改橫幅，英中逐句左右並排 */
+  .tx-feature.showzh:has(.ph){grid-template-columns:minmax(0,1fr)}
+  .tx-feature.showzh:has(.ph)>*{grid-column:1}
+  .tx-feature.showzh:has(.ph)>.ph{grid-row:auto;position:static}
+  .tx-feature.showzh .ph img{height:200px;aspect-ratio:auto}
+  .tx-feature.showzh .sn{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+  .tx-feature.showzh .zhs{margin-top:0}
+  .tx-flash.showzh .sn,.tx.showzh .sn{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+  .tx-flash.showzh .zhs,.tx.showzh .zhs{margin-top:0}
+  /* 遊戲 */
+  #sec-o{width:100%;max-width:720px;margin:0 auto}
+  .gm-opts{grid-template-columns:1fr 1fr}
+  .w:has(#rv){max-width:680px}
+}
+@media(min-width:1024px){
+  body:has(.rp-mini) .jump{padding-right:0}
+  .w{max-width:1100px;padding:16px 28px 28px}
+  #sec-v{grid-template-columns:minmax(340px,420px) minmax(0,1fr);column-gap:24px}
+  body:has(.rp-mini){padding-right:200px}
+  .tx>b,.tx>.mu:nth-child(2){padding-right:0}
+  .tx-feature:has(.ph){grid-template-columns:minmax(260px,36%) minmax(0,1fr)}
+  .sn{font-size:19px}
+  .bc .cph img{height:200px}
+}
+@media(min-width:1280px){
+  /* HUD 落在欄外右側空白，不蓋字（≥1024 起 body 右側留 200px） */
+  .w{max-width:1180px}
+  .tx-flashes{grid-template-columns:repeat(3,1fr)}
+  .tx-flashes>.tx-flash:last-child:nth-child(odd){grid-column:auto}
+  .tx>b{font-size:22px!important}
+  .wk h1{font-size:18px}
+  .ga{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
