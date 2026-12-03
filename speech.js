@@ -1,4 +1,4 @@
-/* 英文語音：預錄 Microsoft 神經語音（en-US-JennyNeural）mp3。對照表 window.UNIT_C（字串→檔案路徑）由 weekNN-audio.js 提供。
+/* 英文語音：預錄 Microsoft 神經語音（en-US-AndrewNeural）mp3。對照表 window.UNIT_C（字串→檔案路徑）由 weekNN-audio.js 提供。
    TTS.play(text, rate) → Promise<秒數>；被中斷回傳 null。TTS.cancel() 中斷；TTS.sess() 目前世代。
    同一個 <audio> 重複使用（手機在回音法間隔後，新的 Audio() 可能被自動播放政策擋住，導致只聽到第一段）。
    rate 用 Audio.playbackRate（preservesPitch）。找不到音檔才退回 speechSynthesis，並在 console 警告。 */
@@ -59,5 +59,5 @@ function play(text,rate){rate=rate||1;const prev=pend;pend=null;if(prev)prev(nul
   if(!syn||typeof SpeechSynthesisUtterance==="undefined"){timer=setTimeout(()=>fin(e),e*1000);return}
   timer=setTimeout(()=>fin(e),e*2000+4000);const t0=Date.now();
   try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;u.onend=()=>fin(Math.max(.4,(Date.now()-t0)/1000));u.onerror=ev=>{if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;fin(e)};syn.speak(u)}catch(err){fin(e)}})}
-window.TTS={play,cancel,unlock,sess:()=>sess,supported:()=>typeof Audio!=="undefined",voiceName:()=>"en-US-JennyNeural"};
+window.TTS={play,cancel,unlock,sess:()=>sess,supported:()=>typeof Audio!=="undefined",voiceName:()=>"en-US-AndrewNeural"};
 })();
