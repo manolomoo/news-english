@@ -32,7 +32,7 @@ function grid(){$("ga").innerHTML=list().map((c,k)=>`<div class="ca${k===i?" cur
 function gotoCard(w){for(let a=0;a<G.length;a++){const k=G[a].cards.findIndex(c=>c.w===w);if(k>=0){if(typeof showSec==="function")showSec("v",true);g=a;i=k;render();return true}}return false}
 function cardKeys(c){return c.ex?[key(c),c.ex]:[key(c)]}
 function render(){const L=list();if(i>=L.length)i=0;const c=L[i];$("pl").textContent=playing?"⏸ 暫停":"▶ 回音法播放";grpLabels();
- $("ic").innerHTML=(window.ICONS&&window.ICONS[c.w])||"";$("w").textContent=c.w;$("tag").innerHTML=esc(c.pos.split(/[,，（(\[]/)[0].trim());$("ipa").textContent=c.ipa||"";
+ $("ic").innerHTML=(!c.photo&&window.ICONS&&window.ICONS[c.w])||"";$("w").textContent=c.w;$("tag").innerHTML=esc(c.pos.split(/[,，（(\[]/)[0].trim());$("ipa").textContent=c.ipa||"";
  $("def").textContent="";$("zh").textContent=c.zh||"";
  if($("ph"))$("ph").innerHTML=c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML=''">${c.newstitle?`<span>${esc(c.newstitle)}</span>`:""}`:"";
  $("ex").innerHTML=c.ex?`<div class="exn">${esc(c.ex)}</div><div class="mu">${esc(c.exzh||"")}</div>`+(c.ex2?`<div class="exn" style="margin-top:6px">${esc(c.ex2)}</div><div class="mu">${esc(c.ex2zh||"")}</div>`:""):"";
