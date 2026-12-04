@@ -1,5 +1,5 @@
 /* 單元頁小遊戲（「其他」分頁最上方）：翻卡記憶／聽音選字／課文填空。
-   資料全來自 window.WEEK；念英文只用既有 Jenny 音檔（TTS.play，字串必須是 UNIT_C 的 key）。
+   資料全來自 window.WEEK；念英文只用預錄 Andrew 音檔（TTS.play，字串必須是 UNIT_C 的 key）。
    最佳分數存在專屬鍵 neGames1（{ w1:{flip,listen,cloze}, w2:{...} }；舊的 synonym／sprint 欄位忽略），不碰其他任何 localStorage 鍵。
    XP 只走 RPG.gain({t:"quiz",ok,isNew,uid})；不呼叫、不改 window.quiz。 */
 (function(){
@@ -54,6 +54,8 @@ function say(text){if(!text||!hasAudio(text)||!window.TTS)return;
  const now=Date.now();if(text===lastTxt&&now-lastSay<400)return;lastSay=now;lastTxt=text;
  try{TTS.play(text,speed())}catch(e){}}
 function xpNow(){try{return RPG.st().xp||0}catch(e){return 0}}
+/* 曝光計數：遊戲答對／記得＝ok，答錯／忘了＝bad（Expo → neExpo1；沒載入就略過） */
+function expo(c,f){try{if(c&&window.Expo&&W)Expo.inc(W.uid,key(c),f)}catch(e){}}
 function gainXP(ok,isNew){try{RPG.gain({t:"quiz",ok:!!ok,isNew:!!isNew,uid:W.uid})}catch(e){}}
 function confetti(){const f=document.createElement("div");f.className="gm-conf";for(let k=0;k<22;k++){const s=document.createElement("span");s.textContent=["🎉","✨","💎","👑","🎊"][k%5];s.style.left=(Math.random()*96)+"vw";s.style.animationDelay=(Math.random()*.6)+"s";f.appendChild(s)}document.body.appendChild(f);setTimeout(()=>f.remove(),3400)}
 /* ---- 破紀錄：Q 版佛朗明哥小人（inline SVG；動畫全在 style.css 的 .gm-dancer）---- */
@@ -113,8 +115,8 @@ function start(id,auto){
  ST[id]=S;
  /* 翻卡一輪 10 張，「記得」最多前 10 次給 XP；「忘了」不給 XP（避免重排刷分）。聽音／填空答對給、答錯 ok:false。 */
  /* 連對 2 輕擺、3–4 小舞、5+ 大舞（轉身＋踏地＋喀!）；答錯會生氣約 1 秒。 */
- S.hit=(k)=>{S.tries++;S.right++;S.combo++;const p=Math.round(PTS*(S.combo>=COMBO_AT?COMBO_MUL:1));S.score+=p;const isNew=!S.seen.has(k);S.seen.add(k);if(S.id!=="flip"||S.xpN<ROUND){gainXP(true,isNew);S.xpN++}buddy(id,S.combo>=5?"big":S.combo>=3?"dance":S.combo>=2?"sway":"ok");return p};
- S.miss=()=>{S.tries++;S.combo=0;if(S.id!=="flip")gainXP(false,false);buddy(id,"angry")};
+ S.hit=(k,c)=>{expo(c,"ok");S.tries++;S.right++;S.combo++;const p=Math.round(PTS*(S.combo>=COMBO_AT?COMBO_MUL:1));S.score+=p;const isNew=!S.seen.has(k);S.seen.add(k);if(S.id!=="flip"||S.xpN<ROUND){gainXP(true,isNew);S.xpN++}buddy(id,S.combo>=5?"big":S.combo>=3?"dance":S.combo>=2?"sway":"ok");return p};
+ S.miss=(c)=>{expo(c,"bad");S.tries++;S.combo=0;if(S.id!=="flip")gainXP(false,false);buddy(id,"angry")};
  S.body=()=>el.querySelector(".gm-body");
  S.stat=()=>{const n=Math.min(S.n,S.total);el.querySelector(".gm-bar i").style.width=(n/S.total*100)+"%";el.querySelector(".n").textContent=n+"/"+S.total;
   el.querySelector(".s").textContent="分數 "+S.score+(S.combo>=COMBO_AT?" 🔥"+S.combo:"")};
@@ -139,8 +141,8 @@ function runFlip(S){
   const f=B.querySelector(".gm-flip"),fc=f.firstChild,a=B.querySelector(".gm-ans");let flipped=false,locked=false;
   f.onclick=()=>{if(flipped)return;flipped=true;unlock();fc.classList.add("on");a.classList.remove("off");say(key(c))};
   const fin=()=>{if(locked||!flipped)return false;locked=true;q.shift();return true};
-  a.querySelector(".gm-yes").onclick=()=>{if(!fin())return;S.hit(key(c));S.n++;next()};
-  a.querySelector(".gm-no").onclick=()=>{if(!fin())return;S.miss();q.splice(Math.min(q.length,2+Math.floor(Math.random()*3)),0,c);next()}};
+  a.querySelector(".gm-yes").onclick=()=>{if(!fin())return;S.hit(key(c),c);S.n++;next()};
+  a.querySelector(".gm-no").onclick=()=>{if(!fin())return;S.miss(c);q.splice(Math.min(q.length,2+Math.floor(Math.random()*3)),0,c);next()}};
  next()}
 
 /* ---- 選擇題共用（聽音／填空） ---- */
@@ -151,7 +153,7 @@ function runQuiz(S,items,draw){
   const view=draw(B,it,S.auto);S.auto=true;
   const btns=[...B.querySelectorAll(".gm-opt")];
   btns.forEach(b=>b.onclick=()=>{if(answered)return;answered=true;unlock();const ok=b.dataset.o===it.ans;
-   if(ok)S.hit(it.c.w);else S.miss();S.n++;
+   if(ok)S.hit(it.c.w,it.c);else S.miss(it.c);S.n++;
    btns.forEach(x=>{x.disabled=true;if(x.dataset.o===it.ans)x.classList.add("ok");else if(x===b)x.classList.add("bad")});
    S.stat();view.reveal(ok);
    B.querySelector(".gm-fb").innerHTML=(ok?'<b class="gm-g">答對了！Well done 👏</b>':'<b class="gm-r">正確答案：'+esc(it.ans)+"</b>");
@@ -186,5 +188,5 @@ function init(){
  GAMES.forEach(g=>start(g.id));
  /* 切走「其他」只取消音訊，三款進行中的狀態保留 */
  if(window.MutationObserver)new MutationObserver(()=>{if(sec.hidden)stopAudio()}).observe(sec,{attributes:true,attributeFilter:["hidden"]})}
-window.Games={init,_st:ST,_start:start,_pickCloze:pickCloze,_pickListen:pickListen,_findIn:findIn,_cardsOf:cardsOf};
+window.Games={_buddy:mountBuddy,init,_st:ST,_start:start,_pickCloze:pickCloze,_pickListen:pickListen,_findIn:findIn,_cardsOf:cardsOf};
 })();

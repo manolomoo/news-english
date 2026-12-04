@@ -257,3 +257,27 @@ body:has(.rp-mini) .jump{padding-right:188px}
   .wk h1{font-size:18px}
   .ga{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 }
+
+/* ===== 總複習（review-all.js）：class 一律 ra- 開頭；翻卡／聽音沿用 gm-* ===== */
+body:has(.rp-mini) .ra-top{padding-right:188px}
+.ra-wrap{display:flex;flex-direction:column;gap:14px}
+.ra-intro{display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center}
+.ra-intro p{margin:0;line-height:1.6;font-size:16px}.ra-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ra-chip{display:inline-block;font-size:12px;font-weight:800;color:var(--ac);background:var(--tint);border:1px solid var(--ac);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.ra-intro .b{flex:none;min-width:200px;min-height:54px;font-size:19px}
+.ra-best{font-size:14px;font-weight:700;color:var(--ac)}
+.ra-flip{height:310px}.ra-flip .gm-face{overflow:hidden}
+.ra-bk{gap:5px;padding:10px}.ra-bk .gm-zh{font-size:24px;line-height:1.2;text-align:center}
+.ra-ph{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.ra-ph img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.ra-bk .ra-sp{flex:none;border:1px solid var(--ln);background:var(--cd);color:var(--fg);border-radius:99px;min-height:40px;padding:0 16px;font-size:15px;font-weight:700}
+.ra-wk{margin-bottom:4px}
+.ra-ans .b{min-height:56px;font-size:19px}
+.ra-ans{margin-top:2px}
+@media(min-width:768px){
+  .w:has(.ra-wrap){max-width:760px}
+  .ra-flip{height:380px}.ra-bk .gm-zh{font-size:30px}.gm-w{font-size:40px}
+}
+@media(max-width:767px){body:has(.rp-mini) .ra-top{padding-right:188px}}
+@media(min-width:1024px){body:has(.rp-mini) .ra-top{padding-right:0}}
+@media(min-width:1280px){.w:has(.ra-wrap){max-width:820px}.ra-flip{height:420px}}

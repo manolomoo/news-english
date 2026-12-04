@@ -12,7 +12,11 @@ const ALL=G.flatMap(x=>x.cards);
 /* 起始卡：該組 pget 最小者（同分取講義順序最前），不重排卡片 */
 function startIdx(k=g){const L=G[k].cards;let b=0,m=Infinity;for(let k=0;k<L.length;k++){const n=RW.pget(W.uid+"|cards|"+key(L[k]))||0;if(n<m){m=n;b=k}}return b}
 function pickStart(){if(playing)return;i=startIdx();render()}
-function play1(k){return TTS.play(k,rate)}
+/* 曝光計數（Expo → neExpo1）：play＝念單字／例句／回音法每次播放（key 或其例句對到卡）；view＝使用者「換卡」才加，play()（回音法）內部 render 不算 */
+const EXK={};ALL.forEach(c=>{EXK[key(c)]=key(c);[c.ex,c.ex2].forEach(e=>{if(e&&!EXK[e])EXK[e]=key(c)})});
+try{if(window.Expo)Expo.seedAll(W.uid,ALL.map(key))}catch(e){}
+function view1(){try{if(window.Expo){const c=list()[i];if(c)Expo.inc(W.uid,key(c),"view")}}catch(e){}}
+function play1(k){try{if(window.Expo&&EXK[k])Expo.inc(W.uid,EXK[k],"play")}catch(e){}return TTS.play(k,rate)}
 const wait=s=>{const t=TTS.sess();return new Promise(r=>setTimeout(()=>r(TTS.sess()===t),s*1000))};
 async function seq(keys){let t=0;for(const k of keys){const d=await play1(k);if(d==null)return t;t+=d}return t}
 function seg(el,opts,sel,on){el.innerHTML="";opts.forEach((o,k)=>{const b=document.createElement("button");b.textContent=o;if(k===sel)b.className="on";b.onclick=()=>{on(k);seg(el,opts,k,on)};el.appendChild(b)})}
@@ -27,9 +31,9 @@ async function once(keys){if(window.TTS&&TTS.unlock)TTS.unlock();stop();await se
 /* ===== 單字圖卡 ===== */
 function smallIpa(c){const p=c.ipa||"",m=/US\s*(\/[^/]+\/)/.exec(p),u=m?m[1]:(p.split(/[；;]/).length>1?"":p);return u&&u.length<=20&&!/\s/.test(u)?u:""}
 function grid(){$("ga").innerHTML=list().map((c,k)=>`<div class="ca${k===i?" cur":""}" data-k="${k}"><span class="sp">🔊</span>${(window.ICONS&&window.ICONS[c.w])?`<div class="ci">${window.ICONS[c.w]}</div>`:""}<div class="en">${esc(c.w)}</div>${smallIpa(c)?`<div class="ip">${esc(smallIpa(c))}</div>`:""}<div class="zh">${esc(c.zq||c.zh||"")}</div><div class="tg">${esc(c.pos.split(/[,，（(\[]/)[0].trim())}</div></div>`).join("");
- $("ga").querySelectorAll(".ca").forEach(el=>el.onclick=()=>{stop();i=+el.dataset.k;render();once([key(list()[i])])})}
+ $("ga").querySelectorAll(".ca").forEach(el=>el.onclick=()=>{stop();i=+el.dataset.k;render();view1();once([key(list()[i])])})}
 /* 課文「本篇較難單字」→ 切到單字分頁並跳到該卡（找不到卡就不動） */
-function gotoCard(w){for(let a=0;a<G.length;a++){const k=G[a].cards.findIndex(c=>c.w===w);if(k>=0){if(typeof showSec==="function")showSec("v",true);g=a;i=k;render();return true}}return false}
+function gotoCard(w){for(let a=0;a<G.length;a++){const k=G[a].cards.findIndex(c=>c.w===w);if(k>=0){if(typeof showSec==="function")showSec("v",true);g=a;i=k;render();view1();return true}}return false}
 function cardKeys(c){return c.ex?[key(c),c.ex]:[key(c)]}
 function render(){const L=list();if(i>=L.length)i=0;const c=L[i];$("pl").textContent=playing?"⏸ 暫停":"▶ 回音法播放";grpLabels();
  $("ic").innerHTML=(!c.photo&&window.ICONS&&window.ICONS[c.w])||"";$("w").textContent=c.w;$("tag").innerHTML=esc(c.pos.split(/[,，（(\[]/)[0].trim());$("ipa").textContent=c.ipa||"";
@@ -93,7 +97,7 @@ if($("dr"))$("dr").onclick=()=>{$("da").style.visibility="visible";$("dnote").st
 if($("dn"))$("dn").onclick=()=>{stop();const n=DK[dk].items.length;di=n>1?(di+1+Math.floor(Math.random()*(n-1)))%n:0;drill()};
 if($("dq"))$("dq").onclick=()=>{if(DK[dk].kind==="qa")once([DK[dk].items[di].q.replace(/^(Q\d|Question):\s*/,"")])};
 $("o1").onclick=()=>once([key(list()[i])]);$("o2").onclick=()=>{const e=list()[i].ex;if(e)once([e])};
-$("pv").onclick=()=>{stop();i=(i-1+list().length)%list().length;render()};$("nx").onclick=()=>{stop();i=(i+1)%list().length;render()};$("pl").onclick=()=>playing?stop():play();
+$("pv").onclick=()=>{stop();i=(i-1+list().length)%list().length;render();view1()};$("nx").onclick=()=>{stop();i=(i+1)%list().length;render();view1()};$("pl").onclick=()=>playing?stop():play();
 (function(){["pl","o1","o2"].forEach(function(id){var el=$(id);if(el&&TTS.unlock)el.addEventListener("pointerdown",function(){TTS.unlock()},{passive:true});});})();
 $("texts").innerHTML=textsHTML();bindTexts();
 /* 單擊句子＝延遲 300ms 播整句（讓雙擊／長按／拖選先開「我的單字」抽屜）；長按／雙擊／拖選＝查詞 */
@@ -105,9 +109,9 @@ const gLast=G.map(()=>-1);
 /* 分組按鈕：簡稱＋張數。選中組用目前 i，其他組用上次停留張數（沒去過則該組的起始張，同 startIdx 規則） */
 function grpLabels(){gLast[g]=i;G.forEach((x,k)=>{const b=$("grp").children[k];if(!b)return;const n=x.cards.length,cur=k===g?i:(gLast[k]>=0?gLast[k]:startIdx(k));
  b.innerHTML=esc(GN[x.name]||x.name)+"<small>"+(cur+1)+"/"+n+"</small>";b.className=k===g?"on":""})}
-(function(){const el=$("grp");el.innerHTML="";G.forEach((x,k)=>{const b=document.createElement("button");b.onclick=()=>{stop();g=k;i=startIdx();render()};el.appendChild(b)})})();
+(function(){const el=$("grp");el.innerHTML="";G.forEach((x,k)=>{const b=document.createElement("button");b.onclick=()=>{stop();g=k;i=startIdx();render();view1()};el.appendChild(b)})})();
 seg($("rate"),R.map(r=>r+"x"),R.indexOf(rate),k=>{rate=R[k]});
 if($("dkseg"))seg($("dkseg"),DK.map(x=>x.name),dk,k=>{stop();dk=k;di=0;drill()});
 if(!TTS.supported())$("nov").style.display="";
-try{qi=Math.floor(Math.random()*Q.length);setCue("");i=startIdx();render();quiz();drill();window.__unitReady=1}catch(e){console.error(e);document.body.insertAdjacentHTML("afterbegin","<div style='padding:12px;color:#d64545'>載入失敗："+e+"</div>")}
+try{qi=Math.floor(Math.random()*Q.length);setCue("");i=startIdx();render();view1();quiz();drill();window.__unitReady=1}catch(e){console.error(e);document.body.insertAdjacentHTML("afterbegin","<div style='padding:12px;color:#d64545'>載入失敗："+e+"</div>")}
 RW.page(W.uid,{qans:()=>Q[qi].a,list:()=>list(),idx:()=>i,cardKey:c=>key(c),qkey:()=>Q[qi].k,drillFn:"drill",cards:ALL.map(key),exCard:Object.fromEntries(ALL.flatMap(c=>[c.ex,c.ex2].filter(Boolean).map(e=>[e,key(c)]))),story:SENT,score:()=>score,done:()=>done,speakBtn:$("dr"),speakText:()=>$("da")?$("da").textContent:""});RPG.page();
