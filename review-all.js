@@ -107,10 +107,13 @@ function runFlip(q){
  const next=()=>{if(!q.length){runListen();return}
   const p=q[0],c=p.c,ip=smallIpa(c),B=body();stat();
   const ph=c.photo?`<div class="ra-ph"><img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>`:"";
-  B.innerHTML=`<div class="gm-flip ra-flip"><div class="gm-fc"><div class="gm-face gm-front"><div class="gm-w">${esc(c.w)}</div>${ip?`<div class="gm-ip">${esc(ip)}</div>`:""}<div class="mu gm-hint">點卡片翻面</div></div><div class="gm-face gm-bk ra-bk">${wkChip(p)}<div class="gm-zh">${esc(zhOf(c))}</div><div class="gm-pos">${esc(posOf(c))}</div>${ph}<button class="ra-sp" type="button">🔊 再聽一次</button></div></div></div><div class="row gm-ans ra-ans off"><button class="b gm-no" type="button">😵 不熟</button><button class="b gm-yes" type="button">😎 記得</button></div>`;
+  const ex=c.ex?`<div class="ra-ex"><div class="ra-exn">${esc(c.ex)}</div>${c.exzh?`<div class="mu">${esc(c.exzh)}</div>`:""}${c.ex2?`<div class="ra-exn" style="margin-top:6px">${esc(c.ex2)}</div><div class="mu">${esc(c.ex2zh||"")}</div>`:""}</div>`:"";
+  const exBtn=(c.ex&&hasAudio(c.ex))?`<button class="ra-sp ra-exb" type="button">🔊 念例句</button>`:"";
+  B.innerHTML=`<div class="gm-flip ra-flip"><div class="gm-fc"><div class="gm-face gm-front"><div class="gm-w">${esc(c.w)}</div>${ip?`<div class="gm-ip">${esc(ip)}</div>`:""}<div class="mu gm-hint">點卡片翻面</div></div><div class="gm-face gm-bk ra-bk">${wkChip(p)}<div class="gm-zh">${esc(zhOf(c))}</div><div class="gm-pos">${esc(posOf(c))}</div>${ph}${ex}<div class="ra-btns"><button class="ra-sp ra-word" type="button">🔊 再聽一次</button>${exBtn}</div></div></div></div><div class="row gm-ans ra-ans off"><button class="b gm-no" type="button">😵 不熟</button><button class="b gm-yes" type="button">😎 記得</button></div>`;
   const f=B.querySelector(".gm-flip"),fc=f.firstChild,a=B.querySelector(".gm-ans");let flipped=false,locked=false;
   f.onclick=()=>{if(flipped)return;flipped=true;unlock();fc.classList.add("on");a.classList.remove("off");say(p.key)};
-  B.querySelector(".ra-sp").onclick=e=>{e.stopPropagation();unlock();say(p.key)};
+  B.querySelector(".ra-word").onclick=e=>{e.stopPropagation();unlock();say(p.key)};
+  const exb=B.querySelector(".ra-exb");if(exb)exb.onclick=e=>{e.stopPropagation();unlock();say(c.ex);try{Expo.inc(p.uid,p.key,"play")}catch(err){}};
   const fin=()=>{if(locked||!flipped)return false;locked=true;q.shift();return true};
   a.querySelector(".gm-yes").onclick=()=>{if(!fin())return;hit(p,true);S.n++;S.fn++;next()};
   a.querySelector(".gm-no").onclick=()=>{if(!fin())return;miss(p,true);q.splice(Math.min(q.length,1+2+Math.floor(Math.random()*4)-1),0,p);next()}};
