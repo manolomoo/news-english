@@ -128,3 +128,18 @@ decks:[
 ]};
 // 新聞洞察 Q&A 直接取自課文資料，避免重複輸入
 WEEK.decks[2].items=WEEK.texts.filter(t=>t.q).map(t=>({q:"Question: "+t.q,a:[t.a],tag:t.title}));
+// GRAMMAR_BEGIN 文法分頁資料（pts.en 必須是課文原句；hl 為句型高亮；src: note＝沿用講義文法 note，new＝新整理）
+WEEK.grammar=[{"t":"coffee","pts":[{"p":"never thought + 主詞 would + 原形動詞","z":"「從沒想過我會…」。would 是 will 的過去式，用來說「過去那個時間點看起來的未來」。","en":"I never thought I would pay $105 for a cup of coffee.","hl":["never thought I would pay"],"src":"new"},
+{"p":"that's why + 結果","z":"「這就是為什麼…」。前面說原因，that's why 後面接結果。","en":"It's something that's very special, and that's why it's so expensive.","hl":["that's why it's so expensive"],"src":"new"},
+{"p":"被動語態：be 動詞 + 過去分詞","z":"主詞是被處理的東西，不是做動作的人。were fermented＝被發酵，roasted 前面省略了 were。","en":"They were fermented in oxygen-deprived tanks for 72 hours and then roasted in Tokyo.","hl":["were fermented","then roasted"],"src":"new"}]},
+{"t":"flash","pts":[{"p":"新聞標題用現在式講剛發生的事","z":"標題常用現在式（collapses、dies）代替過去式，讓新聞更有即時感；冠詞 a、the 也常省略。","en":"Young NYC Marathon runner collapses and dies two miles from finish line","hl":["collapses and dies"],"src":"new"}]},
+{"t":"patch","pts":[{"p":"現在完成式：has / have + 過去分詞","z":"過去開始、到現在仍看得到結果。has become brighter＝（慢慢）變亮了，到現在還是亮的。","en":"Researchers noticed that the water in this area has become brighter.","hl":["has become"],"src":"new"},
+{"p":"分詞構句：, + V-ing（帶出結果）","z":"逗號後面的 causing … 表示前面動作「造成」的結果，等於 and this causes …。","en":"These tiny plastic reflect sunlight differently than clean seawater, causing this visible shift in ocean color.","hl":["causing this visible shift in ocean color"],"src":"new"},
+{"p":"so + 名詞／形容詞 + that + 子句","z":"「如此…以致於…」。so much plastic waste 是「這麼多塑膠垃圾」，that 後面是結果。","en":"Scientists recently discovered that the Great Pacific Garbage Patch, located in the North Pacific Ocean between California and Hawaii, contains so much plastic waste that it may actually be changing the color of the sea.","hl":["so much plastic waste that it may actually be changing the color of the sea"],"src":"new"}]},
+{"t":"brunei","pts":[{"p":"one of the + 最高級 + 複數名詞","z":"「…最…的其中之一」。最高級後面一定接複數名詞，所以是 nations 不是 nation。","en":"Brunei, one of the smallest nations in Asia, is gaining attention for its rich wildlife because it is home to more than 500 bird species and.","hl":["one of the smallest nations in Asia"],"src":"new"},
+{"p":"Although + 子句, 主要子句（讓步）","z":"「雖然…，但是…」。中文有「雖然…但是」，英文用了 Although 就不能再加 but。","en":"Although it is a small country, the country has kept around 70 percent of its land covered in primary rainforest, allowing rare animals and plants to survive safely.","hl":["Although it is a small country"],"src":"new"},
+{"p":"in addition to + 名詞（除了…還有）","z":"to 在這裡是介系詞，後面接名詞或 V-ing，不接原形動詞。","en":"In addition to its green landscapes and peaceful rivers, Brunei also preserves cultural traditions, such as colorful festivals and weaving.","hl":["In addition to its green landscapes and peaceful rivers"],"src":"new"}]},
+{"t":"bushby","pts":[{"p":"現在完成式：has finally returned","z":"過去出發、現在已經回到家。finally 放在 has 與過去分詞中間。","en":"British adventurer Karl Bushby has finally returned home to England after an incredible 28-year journey walking around the world.","hl":["has finally returned"],"src":"new"},
+{"p":"數字 + 單位 + 名詞（單位用單數、加連字號）","z":"數字和單位合起來當形容詞，單位不加 s：57-year-old traveler（57 歲的旅人）。","en":"On November 2, the 57-year-old traveler pushed his gear cart to his mother's doorstep, where hundreds of people cheered for him.","hl":["57-year-old"],"src":"new"},
+{"p":"Where have you been?（現在完成式問句）","z":"問「到現在為止去了哪裡」，have 放在主詞前面。久別重逢時很常聽到。","en":"His 75-year-old mother hugged him with tears of joy, asking jokingly, \"Where have you been?\"","hl":["Where have you been"],"src":"new"}]}];
+// GRAMMAR_END

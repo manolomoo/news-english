@@ -115,3 +115,27 @@ if($("dkseg"))seg($("dkseg"),DK.map(x=>x.name),dk,k=>{stop();dk=k;di=0;drill()})
 if(!TTS.supported())$("nov").style.display="";
 try{qi=Math.floor(Math.random()*Q.length);setCue("");i=startIdx();render();view1();quiz();drill();window.__unitReady=1}catch(e){console.error(e);document.body.insertAdjacentHTML("afterbegin","<div style='padding:12px;color:#d64545'>載入失敗："+e+"</div>")}
 RW.page(W.uid,{qans:()=>Q[qi].a,list:()=>list(),idx:()=>i,cardKey:c=>key(c),qkey:()=>Q[qi].k,drillFn:"drill",cards:ALL.map(key),exCard:Object.fromEntries(ALL.flatMap(c=>[c.ex,c.ex2].filter(Boolean).map(e=>[e,key(c)]))),story:SENT,score:()=>score,done:()=>done,speakBtn:$("dr"),speakText:()=>$("da")?$("da").textContent:""});RPG.page();
+
+/* ===== 文法分頁（#sec-g）：資料 WEEK.grammar＝[{t:課文id, pts:[{p句型,z說明,en課文原句,hl[高亮片段],src}]}]；原句必為課文 plain 句，直接用既有 mp3，中譯取自 texts[].zh ===== */
+function zhFind(en){for(const t of W.texts)for(let pi=0;pi<t.paras.length;pi++)for(let si=0;si<t.paras[pi].length;si++)if(plain(t.paras[pi][si])===en){const z=t.zh&&t.zh[pi]&&t.zh[pi][si];return z||""}return ""}
+function hlHTML(en,hl){const r=[];(hl||[]).forEach(h=>{const a=en.indexOf(h);if(a>=0&&!r.some(x=>a<x[1]&&a+h.length>x[0]))r.push([a,a+h.length])});r.sort((a,b)=>a[0]-b[0]);let o="",c=0;r.forEach(x=>{o+=esc(en.slice(c,x[0]))+'<mark class="kw gr-hl">'+esc(en.slice(x[0],x[1]))+"</mark>";c=x[1]});return o+esc(en.slice(c))}
+function grammarHTML(){const G2=(W.grammar||[]).filter(g=>g.pts&&g.pts.length);if(!G2.length)return '<div class="mu">本週沒有整理文法重點。</div>';
+ return G2.map(g=>{const t=W.texts.find(x=>x.id===g.t);if(!t)return "";
+  return `<div class="gr-grp"><div class="gr-h"><a href="#t" class="gr-go" data-t="${esc(t.id)}">${esc(t.title)}</a></div><div class="gr-cards">`+g.pts.map(p=>{const zh=zhFind(p.en);
+   return `<div class="box gr-card"><div class="gr-p">${esc(p.p)}</div><div class="gr-z">${esc(p.z)}</div><div class="gr-en">${hlHTML(p.en,p.hl)}</div>${zh?`<div class="gr-tr">${esc(zh)}</div>`:""}<div class="row"><button type="button" class="b gr-play" data-en="${esc(p.en).replace(/"/g,"&quot;")}">▶ 播放</button></div></div>`}).join("")+`</div></div>`}).join("")}
+if($("sec-g")){$("sec-g").innerHTML=grammarHTML();
+ $("sec-g").addEventListener("click",e=>{const b=e.target.closest(".gr-play");if(b){once([b.dataset.en]);return}
+  const a=e.target.closest(".gr-go");if(a){e.preventDefault();showSec("t",false);history.replaceState(null,"","#t");const el=$("tx-"+a.dataset.t);if(el)el.scrollIntoView({block:"start"})}})}
+/* ===== 分頁（單字／課文／文法／其他）：每週頁共用；hash #v #t #g #o ===== */
+(function(){const nav=$("jump");if(!nav)return;
+ const ids=[...nav.querySelectorAll("button[data-sec]")].map(b=>b.dataset.sec);
+ function show(id,scroll){ids.forEach(s=>{const el=$("sec-"+s);if(el)el.hidden=s!==id});
+  nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.sec===id));
+  try{TTS&&TTS.cancel&&TTS.cancel()}catch(e){}
+  if(id==="v"&&typeof pickStart==="function")pickStart();
+  if(scroll)window.scrollTo({top:0,behavior:"instant"})}
+ window.showSec=show;
+ nav.addEventListener("click",e=>{const b=e.target.closest("button[data-sec]");if(!b)return;history.replaceState(null,"","#"+b.dataset.sec);show(b.dataset.sec,true)});
+ const init=(location.hash||"").replace("#","").replace("sec-","");
+ /* 等其他 script（games.js、srs.js）初始化完再切，行為與舊的頁尾 inline script 相同 */
+ if(ids.includes(init))setTimeout(()=>show(init,false),0)})();

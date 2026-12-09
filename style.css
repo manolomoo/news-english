@@ -288,3 +288,16 @@ body:has(.rp-mini) .ra-top{padding-right:188px}
 @media(max-width:767px){body:has(.rp-mini) .ra-top{padding-right:188px}}
 @media(min-width:1024px){body:has(.rp-mini) .ra-top{padding-right:0}}
 @media(min-width:1280px){.w:has(.ra-wrap){max-width:820px}.ra-flip{height:500px}.ra-bk:has(.ra-ex) .ra-ph{max-height:180px}}
+
+/* ===== 文法分頁 ===== */
+.gr-grp{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.gr-h{font-size:18px;font-weight:800;padding:4px 2px;border-bottom:2px solid var(--ac)}
+.gr-h a{color:var(--fg);text-decoration:none}
+.gr-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.gr-card{gap:8px}
+.gr-p{font-size:17px;font-weight:800;color:var(--ac);line-height:1.4;overflow-wrap:anywhere}
+.gr-z{font-size:15px;line-height:1.6;color:var(--fg)}
+.gr-en{font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+.gr-tr{font-size:15px;line-height:1.5;color:var(--mu)}
+.kw.gr-hl{background:#ffe9a8;color:#1b1d24}
+@media(min-width:1024px){.gr-cards{grid-template-columns:1fr 1fr}}
