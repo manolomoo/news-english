@@ -319,3 +319,14 @@ body:has(.rp-mini) .ra-top{padding-right:188px}
 .gm-bk .mh-w,.ra-bk .mh-w{flex:none}.gm-bk .mh-t{font-size:15px;line-height:1.55;padding:5px 10px}.rv-card .mh{width:100%}.mw-pop .mh-w{align-items:flex-start}.mw-pop .mh-t{max-height:34vh;overflow:auto}
 .bc .mh{margin-top:2px}
 .gm-bk>.mh,.ra-bk>.mh{align-self:stretch}
+
+/* ===== 課文目錄（Variant A）：段落列＋編號 chips；一次只顯示一篇 ===== */
+.tx[hidden],.tx-flashes[hidden]{display:none!important}
+.tx-flashes{display:block!important}
+.tx{scroll-margin-top:58px}
+.toc{margin:0 0 12px}
+.toc-seg{flex-wrap:nowrap}.toc-seg button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:15px;line-height:1.2;white-space:nowrap}.toc-seg button small{display:block;font-size:12px;font-weight:600;opacity:.85}
+.toc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.toc-one .toc-chips{display:none}
+.toc-c{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 11px 5px 6px;font-size:14px;line-height:1.25;border:1px solid var(--ln);border-radius:999px;background:var(--cd);color:var(--fg);text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
+.toc-c i{font-style:normal;flex:none;min-width:20px;height:20px;border-radius:50%;background:var(--tint);color:var(--mu);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.toc-c.on{border-color:var(--ac);color:var(--ac);font-weight:700}.toc-c.on i{background:var(--ac);color:var(--bg)}

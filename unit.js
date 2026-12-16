@@ -126,8 +126,36 @@ function grammarHTML(){const G2=(W.grammar||[]).filter(g=>g.pts&&g.pts.length);i
    return `<div class="box gr-card"><div class="gr-p">${esc(p.p)}</div><div class="gr-z">${esc(p.z)}</div><div class="gr-en">${hlHTML(p.en,p.hl)}</div>${zh?`<div class="gr-tr">${esc(zh)}</div>`:""}<div class="row"><button type="button" class="b gr-play" data-en="${esc(p.en).replace(/"/g,"&quot;")}">▶ 播放</button></div></div>`}).join("")+`</div></div>`}).join("")}
 if($("sec-g")){$("sec-g").innerHTML=grammarHTML();
  $("sec-g").addEventListener("click",e=>{const b=e.target.closest(".gr-play");if(b){once([b.dataset.en]);return}
-  const a=e.target.closest(".gr-go");if(a){e.preventDefault();showSec("t",false);history.replaceState(null,"","#t");const el=$("tx-"+a.dataset.t);if(el)el.scrollIntoView({block:"start"})}})}
-/* ===== 分頁（單字／課文／文法／其他）：每週頁共用；hash #v #t #g #o ===== */
+  const a=e.target.closest(".gr-go");if(a){e.preventDefault();showSec("t",false);if(window.showText)showText(a.dataset.t,true);else{history.replaceState(null,"","#t");const el=$("tx-"+a.dataset.t);if(el)el.scrollIntoView({block:"start"})}}})}
+/* ===== 課文目錄（#sec-t 頂部）：段落列（同單字分組名）＋多篇時的編號 chips；一次只顯示一篇。hash：#t/<課文id> ===== */
+(function(){const sec=$("sec-t"),tx=$("texts");if(!sec||!tx||!W.texts||!W.texts.length)return;
+ const kindOf=t=>/Flash/.test(t.tag||"")?"flash":/Insight/.test(t.tag||"")?"ins":/Wisdom/.test(t.tag||"")?"wis":"lead";
+ const kinds=[];W.texts.forEach(t=>{const k=kindOf(t);if(!kinds.includes(k))kinds.push(k)});
+ const FB={lead:"主文",wis:"智慧篇",flash:"焦點快報",ins:"洞察篇"};
+ const label=k=>{const gi=kinds.indexOf(k);return kinds.length===G.length&&G[gi]?(GN[G[gi].name]||G[gi].name):FB[k]};
+ const segs=kinds.map(k=>({k,name:label(k),items:W.texts.filter(t=>kindOf(t)===k)}));
+ const short=t=>{let s=t.title.replace(/^快報｜/,"").replace(/（[^）]*）/g,"").trim();const c=s.indexOf("：");if(c>2)s=s.slice(0,c);return s};
+ const num=new Map();W.texts.forEach((t,n)=>num.set(t.id,n+1));
+ const chip=t=>`<button type="button" class="toc-c" data-id="${esc(t.id)}"><i>${num.get(t.id)}</i>${esc(short(t))}</button>`;
+ const nav=document.createElement("div");nav.className="toc";
+ nav.innerHTML=`<div class="seg toc-seg">${segs.map((s,k)=>`<button type="button" data-s="${k}">${esc(s.name)}<small>${s.items.length} 篇</small></button>`).join("")}</div><div class="toc-chips"></div>`;
+ sec.insertBefore(nav,tx);
+ let cur=W.texts[0].id;
+ function apply(){const t=W.texts.find(x=>x.id===cur),k=segs.findIndex(s=>s.items.includes(t)),s=segs[k];
+  W.texts.forEach(x=>{const e=$("tx-"+x.id);if(e)e.hidden=x.id!==cur});
+  tx.querySelectorAll(".tx-flashes").forEach(w=>{w.hidden=!w.querySelector(".tx:not([hidden])")});
+  nav.querySelectorAll(".toc-seg button").forEach((b,j)=>b.className=j===k?"on":"");
+  nav.querySelector(".toc-chips").innerHTML=s.items.length>1?s.items.map(chip).join(""):"";nav.classList.toggle("toc-one",s.items.length<2);
+  nav.querySelectorAll(".toc-c").forEach(b=>b.classList.toggle("on",b.dataset.id===cur))}
+ window.curText=()=>cur;
+ window.showText=(id,scroll,keepHash)=>{if(!W.texts.some(x=>x.id===id))id=cur;if(id!==cur){try{stop()}catch(e){}}cur=id;apply();
+  if(!keepHash)history.replaceState(null,"","#t/"+encodeURIComponent(cur));
+  if(scroll){const e=$("tx-"+cur);if(e)e.scrollIntoView({block:"start"})}};
+ nav.addEventListener("click",e=>{const c=e.target.closest(".toc-c");if(c){showText(c.dataset.id,false);return}
+  const b=e.target.closest(".toc-seg button");if(b){const s=segs[+b.dataset.s];showText(s.items[0].id,false)}});
+ apply();
+})();
+/* ===== 分頁（單字／課文／文法／其他）：每週頁共用；hash #v #t #t/<課文id> #g #o ===== */
 (function(){const nav=$("jump");if(!nav)return;
  const ids=[...nav.querySelectorAll("button[data-sec]")].map(b=>b.dataset.sec);
  function show(id,scroll){ids.forEach(s=>{const el=$("sec-"+s);if(el)el.hidden=s!==id});
@@ -136,7 +164,13 @@ if($("sec-g")){$("sec-g").innerHTML=grammarHTML();
   if(id==="v"&&typeof pickStart==="function")pickStart();
   if(scroll)window.scrollTo({top:0,behavior:"instant"})}
  window.showSec=show;
- nav.addEventListener("click",e=>{const b=e.target.closest("button[data-sec]");if(!b)return;history.replaceState(null,"","#"+b.dataset.sec);show(b.dataset.sec,true)});
- const init=(location.hash||"").replace("#","").replace("sec-","");
+ nav.addEventListener("click",e=>{const b=e.target.closest("button[data-sec]");if(!b)return;const id=b.dataset.sec;
+  history.replaceState(null,"",id==="t"&&window.curText?"#t/"+encodeURIComponent(curText()):"#"+id);show(id,true)});
+ const parse=()=>{const h=(location.hash||"").replace("#","").replace("sec-",""),k=h.indexOf("/");let id=k<0?h:h.slice(0,k),tid="";
+  if(k>=0){try{tid=decodeURIComponent(h.slice(k+1))}catch(e){}}return [id,tid]};
+ function apply(first){const [id,tid]=parse();if(!ids.includes(id))return;
+  if(id==="t"&&window.showText){if(tid)showText(tid,false);else showText(curText(),false)}
+  show(id,false)}
  /* 等其他 script（games.js、srs.js）初始化完再切，行為與舊的頁尾 inline script 相同 */
- if(ids.includes(init))setTimeout(()=>show(init,false),0)})();
+ setTimeout(()=>apply(true),0);
+ addEventListener("hashchange",()=>apply())})();
