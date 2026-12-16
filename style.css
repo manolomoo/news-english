@@ -301,3 +301,13 @@ body:has(.rp-mini) .ra-top{padding-right:188px}
 .gr-tr{font-size:15px;line-height:1.5;color:var(--mu)}
 .kw.gr-hl{background:#ffe9a8;color:#1b1d24}
 @media(min-width:1024px){.gr-cards{grid-template-columns:1fr 1fr}}
+
+/* ===== 💡 記憶法（memhook.js）：預設收合，點開才看 ===== */
+.mh:empty{display:none}.mh-w{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;width:100%;text-align:center}
+.mh-b{font:inherit;font-size:14px;line-height:1.4;color:var(--mu);background:transparent;border:1px solid var(--ln);border-radius:999px;padding:3px 12px;min-height:30px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mh-b:hover,.mh-b[aria-expanded="true"]{color:var(--fg);border-color:var(--ac)}
+.mh-t{width:100%;box-sizing:border-box;padding:7px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:12px;font-size:16px;font-weight:400;line-height:1.7;overflow-wrap:anywhere;text-align:left;cursor:default;user-select:text;-webkit-user-select:text}
+.mh-t[hidden]{display:none}.mh-k{display:inline-block;font-size:12px;font-weight:800;color:var(--ac);border:1px solid var(--ac);border-radius:99px;padding:0 8px;margin-bottom:2px;line-height:1.5}
+.gm-bk .mh-w,.ra-bk .mh-w{flex:none}.gm-bk .mh-t{font-size:15px;line-height:1.55;padding:5px 10px}.rv-card .mh{width:100%}.mw-pop .mh-w{align-items:flex-start}.mw-pop .mh-t{max-height:34vh;overflow:auto}
+.bc .mh{margin-top:2px}
+.gm-bk>.mh,.ra-bk>.mh{align-self:stretch}

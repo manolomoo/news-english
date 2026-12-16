@@ -5,7 +5,7 @@
    中文意思離線自動填入：本週 WEEK.groups[].cards → dict/en-zh.json（ECDICT, MIT License）→ 都沒有就讓使用者自己打。
    首頁：MW.home(el) 渲染列表區塊；單元頁：MW.bindRich(box,{sel,onTap}) 綁課文句。 */
 (function(){
-const K="neMyWords1",VER=String(window.PAGEVER||"43");
+const K="neMyWords1",VER=String(window.PAGEVER||"44");
 let MEM=null;
 const load=()=>{try{const v=localStorage.getItem(K);if(v){const a=JSON.parse(v);if(Array.isArray(a))return a.filter(x=>x&&typeof x.w==="string")}}catch(e){}return MEM||[]};
 const save=a=>{MEM=a;try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}};
@@ -128,9 +128,10 @@ async function openPop(h){
  const mine=cur;
  pop.innerHTML=`<div class="mw-ph"><div class="mw-w" id="mwW"></div><button type="button" class="mw-sp" data-a="sp" aria-label="發音">🔊</button><button type="button" class="mw-x" data-a="x" aria-label="關閉">✕</button></div>
  <div class="mw-ipa" id="mwIpa"></div><div class="mw-sub" id="mwSub"></div><input class="mw-in" id="mwZh" type="text" placeholder="中文意思（可自己輸入）" enterkeyhint="done" autocomplete="off" autocapitalize="off">
- <div class="mw-ps">${hiSent(sent,text)}</div><button type="button" class="b p mw-ok" data-a="ok"></button>`;
+ <div class="mw-ps">${hiSent(sent,text)}</div><button type="button" class="b p mw-ok" data-a="ok"></button><div class="mh" id="mwHook"></div>`;
  const $=s=>pop.querySelector(s),inp=$("#mwZh");
- const setText=x=>{mine.text=x;$("#mwW").textContent=x;$("[data-a=ok]").textContent=find(x)?"更新":"加入我的單字"};
+ const setText=x=>{mine.text=x;$("#mwW").textContent=x;$("[data-a=ok]").textContent=find(x)?"更新":"加入我的單字";
+  if(window.MemHook){const hk=$("#mwHook");if(hk&&hk.getAttribute("data-mk")!==nkey(x)+"|1")MemHook.mount(hk,x,"",true)}};
  setText(text);inp.addEventListener("input",()=>{mine.dirty=true});
  if(ex){$("#mwSub").textContent="⭐ 已在我的單字，可改意思後按「更新」";inp.value=ex.zh||""}else $("#mwSub").textContent="查詢中…";
  const hit=await lookup(text);if(cur!==mine||!pop)return;

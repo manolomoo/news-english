@@ -137,7 +137,8 @@ function runFlip(S){
  const q=shuf(cardsOf(W)).slice(0,ROUND);S.total=q.length;
  const next=()=>{if(!q.length){S.finish();return}
   const c=q[0],ip=smallIpa(c),B=S.body();S.stat();
-  B.innerHTML=`<div class="gm-flip"><div class="gm-fc"><div class="gm-face gm-front"><div class="gm-w">${esc(c.w)}</div>${ip?`<div class="gm-ip">${esc(ip)}</div>`:""}<div class="mu gm-hint">點卡片翻面</div></div><div class="gm-face gm-bk"><div class="gm-zh">${esc(zhOf(c))}</div><div class="gm-pos">${esc(posOf(c))}</div></div></div></div><div class="row gm-ans off"><button class="b gm-no">😵 忘了</button><button class="b gm-yes">😎 記得</button></div>`;
+  B.innerHTML=`<div class="gm-flip"><div class="gm-fc"><div class="gm-face gm-front"><div class="gm-w">${esc(c.w)}</div>${ip?`<div class="gm-ip">${esc(ip)}</div>`:""}<div class="mu gm-hint">點卡片翻面</div></div><div class="gm-face gm-bk"><div class="gm-zh">${esc(zhOf(c))}</div><div class="gm-pos">${esc(posOf(c))}</div>${window.MemHook?MemHook.slot(c.w,c.say):""}</div></div></div><div class="row gm-ans off"><button class="b gm-no">😵 忘了</button><button class="b gm-yes">😎 記得</button></div>`;
+  if(window.MemHook)MemHook.fill(B);
   const f=B.querySelector(".gm-flip"),fc=f.firstChild,a=B.querySelector(".gm-ans");let flipped=false,locked=false;
   f.onclick=()=>{if(flipped)return;flipped=true;unlock();fc.classList.add("on");a.classList.remove("off");say(key(c))};
   const fin=()=>{if(locked||!flipped)return false;locked=true;q.shift();return true};

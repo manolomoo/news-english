@@ -38,6 +38,7 @@ function cardKeys(c){return c.ex?[key(c),c.ex]:[key(c)]}
 function render(){const L=list();if(i>=L.length)i=0;const c=L[i];$("pl").textContent=playing?"⏸ 暫停":"▶ 回音法播放";grpLabels();
  $("ic").innerHTML=(!c.photo&&window.ICONS&&window.ICONS[c.w])||"";$("w").textContent=c.w;$("tag").innerHTML=esc(c.pos.split(/[,，（(\[]/)[0].trim());$("ipa").textContent=c.ipa||"";
  $("def").textContent="";$("zh").textContent=c.zh||"";
+ if(window.MemHook){let m=$("mh");if(!m){m=document.createElement("div");m.id="mh";m.className="mh";$("zh").insertAdjacentElement("afterend",m)}MemHook.mount(m,c.w,c.say)}
  if($("ph"))$("ph").innerHTML=c.photo?`<img src="${esc(c.photo)}" alt="" loading="lazy" onerror="this.parentNode.innerHTML=''">`:"";
  $("ex").innerHTML=c.ex?`<div class="exn">${esc(c.ex)}</div><div class="mu">${esc(c.exzh||"")}</div>`+(c.ex2?`<div class="exn" style="margin-top:6px">${esc(c.ex2)}</div><div class="mu">${esc(c.ex2zh||"")}</div>`:""):"";
  grid()}

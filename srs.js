@@ -78,11 +78,11 @@ function review(el){
     const w=load().words[Q[k]];
     if(!w){k++;return draw()}
     let h='<div class="mu rv-n">第 '+(k+1)+' / '+N+' 題</div><div class="box c rv-card" id="rvc" role="button" tabindex="0"><div class="big">'+esc(w.w)+'</div><button type="button" class="rv-sp" id="rvs" aria-label="重播單字">🔊</button>';
-    if(flip){h+='<div class="rv-zh">'+esc(w.zh)+'</div><div class="mu">'+esc(w.pos)+'</div>'+(w.ex?'<div class="rv-ex">'+esc(w.ex)+'<div class="mu">'+esc(w.exzh||"")+'</div></div>':"")}
+    if(flip){h+='<div class="rv-zh">'+esc(w.zh)+'</div><div class="mu">'+esc(w.pos)+'</div>'+(window.MemHook?MemHook.slot(w.w,w.say):"")+(w.ex?'<div class="rv-ex">'+esc(w.ex)+'<div class="mu">'+esc(w.exzh||"")+'</div></div>':"")}
     else h+='<div class="mu rv-hint">點卡片翻面</div>';
     h+='</div>';
     if(flip)h+='<div class="row rv-row"><button type="button" class="b rv-btn rv-bad" id="rvb">忘了</button><button type="button" class="b rv-btn rv-ok" id="rvo">記得</button></div>';
-    el.innerHTML=h;
+    el.innerHTML=h;if(flip&&window.MemHook)MemHook.fill(el);
     const c=document.getElementById("rvc");
     c.addEventListener("pointerdown",()=>{try{TTS.unlock()}catch(e){}},{passive:true});
     c.onclick=e=>{if(e.target.closest("#rvs"))return;if(!flip){flip=true;draw()}};
