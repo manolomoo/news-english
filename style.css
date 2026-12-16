@@ -195,10 +195,9 @@ a.nav{color:var(--ac)}
 @keyframes gmbSpin{0%,100%{transform:scaleX(1)}30%{transform:scaleX(.05)}50%{transform:scaleX(-1)}70%{transform:scaleX(.05)}}
 
 /* ===== 響應式版面 ===== */
-/* 手機（<700）：維持單欄；只讓課文標題避開右上角 HUD（.rp-mini 寬176＋右12） */
+/* 手機（<700）：維持單欄；只讓頂部列（.jump）避開右上角 HUD（.rp-mini 寬176＋右12） */
 #texts{display:flex;flex-direction:column;gap:14px}
 .tx-flashes{display:flex;flex-direction:column;gap:14px}
-.tx>b,.tx>.mu:nth-child(2){padding-right:188px}
 body:has(.rp-mini) .jump{padding-right:188px}
 .sn .et{display:inline}
 .ca .ci img,.bc .ic img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
@@ -259,7 +258,6 @@ body:has(.rp-mini) .jump{padding-right:188px}
   #sec-o{max-width:720px}.w:has(#rv){max-width:680px}
   body:has(.rp-mini){padding-right:200px}
   body:has(.rp-mini) .jump{padding-right:0}
-  .tx>b,.tx>.mu:nth-child(2){padding-right:0}
   .w{max-width:1180px}
   .tx-flashes{grid-template-columns:repeat(3,1fr)}
   .tx-flashes>.tx-flash:last-child:nth-child(odd){grid-column:auto}
