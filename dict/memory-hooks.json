@@ -1836,5 +1836,403 @@
     "src": [
       "https://en.wiktionary.org/wiki/wreckage"
     ]
+  },
+  "journey": {
+    "type": "story",
+    "lines": [
+      "源自古法文 jornee，最早的意思是「一天的路程」（拉丁文 diēs＝天）。",
+      "所以 journey 本來就是走一天的旅程，現在泛指旅程、歷程。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/journey"
+    ]
+  },
+  "comfort": {
+    "type": "root",
+    "lines": [
+      "con-（加強語氣）＋ fortis（強壯）＝讓人變強。",
+      "給人力量、讓人安心，所以是安慰、舒適。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/comfort"
+    ]
+  },
+  "symbol": {
+    "type": "story",
+    "lines": [
+      "希臘文 syn（一起）＋ ballō（丟、放）：把東西放在一起比對的記號、信物。",
+      "後來變成「象徵、符號」。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/symbol"
+    ]
+  },
+  "attractions": {
+    "type": "root",
+    "lines": [
+      "attract＝ad-（朝向）＋ trahō（拉）；attraction＝把人拉過來的東西。",
+      "景點就是把遊客「拉」來的地方。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/attraction"
+    ]
+  },
+  "heartbreak": {
+    "type": "root",
+    "lines": [
+      "heart（心）＋ break（破碎）＝心碎。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/heartbreak"
+    ]
+  },
+  "adorable": {
+    "type": "root",
+    "lines": [
+      "adore（崇拜、深愛）＋ -able（值得…的）＝值得被疼愛的。",
+      "拉丁文 adōrāre（ad＋ōrō），法文再傳進英文。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/adorable"
+    ]
+  },
+  "sensation": {
+    "type": "root",
+    "lines": [
+      "拉丁文 sensus＝感覺，加上 -ation 變成名詞。",
+      "強烈的感覺→引起轟動的事。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/sensation"
+    ]
+  },
+  "stuffed": {
+    "type": "usage",
+    "lines": [
+      "stuffed＝stuff（填塞）的過去分詞當形容詞，指填滿的。",
+      "stuffed toy＝填充玩偶；stuffed turkey＝填餡火雞；口語 I'm stuffed＝我吃撐了。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/stuffed"
+    ]
+  },
+  "orangutan": {
+    "type": "story",
+    "lines": [
+      "馬來語 orang（人）＋ hutan（森林）＝「森林裡的人」。",
+      "英文經荷蘭文借來，所以紅毛猩猩的名字直接就是「森林人」。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/orangutan"
+    ]
+  },
+  "abandon": {
+    "type": "story",
+    "lines": [
+      "古法文 a（交給）＋ bandon（管轄、控制權）：把控制權交出去。",
+      "放著不管、撒手不要，就是遺棄、放棄。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/abandon"
+    ]
+  },
+  "abandonment": {
+    "type": "root",
+    "lines": [
+      "abandon（遺棄）＋ -ment（名詞字尾）＝遺棄、拋棄。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/abandonment",
+      "https://en.wiktionary.org/wiki/abandon"
+    ]
+  },
+  "companion": {
+    "type": "story",
+    "lines": [
+      "拉丁文 com-（一起）＋ pānis（麵包）＝一起吃麵包的人。",
+      "所以 companion 是同伴，同一桌吃飯的夥伴。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/companion"
+    ]
+  },
+  "mourn": {
+    "type": "story",
+    "lines": [
+      "古英語 murnan，與法文 morne（陰沉的）同源。",
+      "心情陰沉悲傷＝哀悼。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/mourn"
+    ]
+  },
+  "resilience": {
+    "type": "root",
+    "lines": [
+      "re-（回）＋ salio（跳）＝彈回來。",
+      "受了打擊還能彈回原狀，就是復原力、韌性。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/resilience"
+    ]
+  },
+  "cling": {
+    "type": "usage",
+    "lines": [
+      "cling–clung–clung 是不規則動詞，後面常接 to：cling to＝緊緊抓住。",
+      "衣服貼身也用 cling：a clingy dress。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/cling"
+    ]
+  },
+  "rally": {
+    "type": "story",
+    "lines": [
+      "法文 rallier，拉丁文 re-（再）＋ ad（向）＋ ligare（綁）。",
+      "把人重新綁在一起、集結起來，就是集會。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/rally"
+    ]
+  },
+  "vigil": {
+    "type": "story",
+    "lines": [
+      "拉丁文 vigil＝醒著，vigilia＝守夜。",
+      "與 wake、vigor 是同一個字根（意思是醒著、有精神）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/vigil"
+    ]
+  },
+  "funeral": {
+    "type": "story",
+    "lines": [
+      "拉丁文 fūnus＝葬禮、死亡；中古法文 funerailles＝喪禮儀式。",
+      "英文早期單複數通用，後來才固定成 funeral。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/funeral"
+    ]
+  },
+  "host": {
+    "type": "story",
+    "lines": [
+      "拉丁文 hospes＝主人；也指客人。",
+      "由 hostis（陌生人）＋ potis（主人）組成：接待陌生人的主人。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/host"
+    ]
+  },
+  "rift": {
+    "type": "story",
+    "lines": [
+      "源自北歐語，與 rífa（撕裂）同族。",
+      "地面被撕開的裂縫，引申成關係上的裂痕、分歧。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/rift"
+    ]
+  },
+  "dominate": {
+    "type": "root",
+    "lines": [
+      "拉丁文 dominus＝主人、統治者，加上 -ate（動詞字尾）。",
+      "像主人一樣控制全場＝佔據主導地位。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/dominate"
+    ]
+  },
+  "emperor": {
+    "type": "story",
+    "lines": [
+      "拉丁文 imperō＝命令，imperātor＝發號施令的人。",
+      "所以皇帝就是「下命令的人」，與 imperial（帝國的）同家族。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/emperor"
+    ]
+  },
+  "empress": {
+    "type": "root",
+    "lines": [
+      "emperor（皇帝）＋ -ess（女性字尾）＝女皇、皇后。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/empress"
+    ]
+  },
+  "throne": {
+    "type": "story",
+    "lines": [
+      "希臘文 thrónos＝座位、椅子，經拉丁文傳入英文。",
+      "一把椅子，後來專指君王的王座。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/throne"
+    ]
+  },
+  "shrink": {
+    "type": "usage",
+    "lines": [
+      "shrink–shrank–shrunk 是不規則動詞：變小或使變小。",
+      "The dryer shrank my sweater.＝烘乾機把我的毛衣縮水了。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/shrink"
+    ]
+  },
+  "platform": {
+    "type": "root",
+    "lines": [
+      "法文 plate（平的）＋ forme（形狀）＝平的檯子，月台、講台都是這個意思。",
+      "網路上提供服務的社群平台，是後來才加的義項。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/platform"
+    ]
+  },
+  "addictive": {
+    "type": "usage",
+    "lines": [
+      "addictive＝會讓人上癮的，例如 addictive drugs。",
+      "也可以指好玩到停不下來：an addictive game。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/addictive"
+    ]
+  },
+  "scroll": {
+    "type": "story",
+    "lines": [
+      "古法文 escroe＝一條羊皮紙。",
+      "古代文件是捲起來的紙卷（scroll）；滑手機時手指把畫面往上「捲」，沿用了這個字。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/scroll"
+    ]
+  },
+  "feature": {
+    "type": "root",
+    "lines": [
+      "拉丁文 factūra（做出來的東西），來自 faciō（做）。",
+      "feature＝做出來的樣子，後來指特色、特徵。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/feature"
+    ]
+  },
+  "breach": {
+    "type": "story",
+    "lines": [
+      "古英語 bryċe＝斷裂、裂口，與「破壞」意思相近。",
+      "城牆被打出缺口是 breach；資料被攻破就是 data breach。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/breach"
+    ]
+  },
+  "suspicious": {
+    "type": "confuse",
+    "lines": [
+      "suspicious 有兩個方向：看起來可疑（suspicious behavior），或自己起疑心（a suspicious look）。",
+      "suspect 是名詞「嫌疑犯」或動詞「懷疑」；形容事物可疑用 suspicious。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/suspicious"
+    ]
+  },
+  "take to the street": {
+    "type": "usage",
+    "lines": [
+      "take to the streets＝一群人走上街頭，表達慶祝或抗議。",
+      "新聞裡多半是抗議。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/take to the streets"
+    ]
+  },
+  "break with": {
+    "type": "usage",
+    "lines": [
+      "break with＝與某人或某團體斷絕往來、不再遵循。",
+      "He broke with his old party.＝他與舊黨決裂。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/break with"
+    ]
+  },
+  "supply chain": {
+    "type": "usage",
+    "lines": [
+      "supply chain＝把產品從供應商送到顧客手上的整套體系：組織、人、技術與資源。",
+      "供應鏈出問題，商品就缺貨。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/supply chain"
+    ]
+  },
+  "break into a computer system": {
+    "type": "usage",
+    "lines": [
+      "break into＝非法闖入，例如駭客闖入系統。",
+      "break into 還有「突然開始」：break into tears＝突然哭了。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/break into"
+    ]
+  },
+  "coast-to-coast": {
+    "type": "usage",
+    "lines": [
+      "coast-to-coast＝從這一岸到另一岸，指橫跨整個大陸或國家。",
+      "美國新聞裡就是橫跨東西岸＝全國各地（nationwide）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/coast-to-coast"
+    ]
+  },
+  "mental health": {
+    "type": "usage",
+    "lines": [
+      "mental health＝心理健康：情緒上的安適，包括面對壓力的能力。",
+      "相對於 physical health（身體健康）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/mental health"
+    ]
+  },
+  "calls for": {
+    "type": "usage",
+    "lines": [
+      "call for（名詞用法 calls for）＝呼籲、要求，例：calls for action。",
+      "動詞用法也可指「需要」：The situation calls for patience."
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/call for"
+    ]
+  },
+  "expose the personal data": {
+    "type": "usage",
+    "lines": [
+      "expose＝揭露、使暴露在外，例如 expose a secret。",
+      "expose sb to sth＝讓人暴露在危險之下，例如暴露在輻射中。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/expose"
+    ]
+  },
+  "confirm that": {
+    "type": "root",
+    "lines": [
+      "con-（一起）＋ firm（堅固）。",
+      "拉丁文 cōnfirmāre「使堅定」：讓事情確定，就是證實、確認。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/confirm"
+    ]
   }
 }
