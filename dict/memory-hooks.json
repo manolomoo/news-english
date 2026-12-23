@@ -2234,5 +2234,485 @@
     "src": [
       "https://en.wiktionary.org/wiki/confirm"
     ]
+  },
+  "operation": {
+    "type": "root",
+    "lines": [
+      "拉丁文 operārī（工作）← opus（作品、工作）。",
+      "operate（運作）＋ -ion＝運作中的行動；同源：opera（歌劇＝「作品」）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/operation"
+    ]
+  },
+  "protect": {
+    "type": "root",
+    "lines": [
+      "pro-（在前面）＋ tegere（遮蓋）。",
+      "擋在前面遮住＝保護；同源：detect（de- 拿掉遮蓋＝察覺）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/protect"
+    ]
+  },
+  "mission": {
+    "type": "root",
+    "lines": [
+      "拉丁文 missiō（派出去）← mittere（送、派）。",
+      "被派出去要完成的事＝任務；同源：missile（發射出去的飛彈）、transmit。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/mission"
+    ]
+  },
+  "aerospace": {
+    "type": "root",
+    "lines": [
+      "aero-（空氣、航空）＋ space（太空）。",
+      "大氣層加上外太空＝航空航太；NORAD 的 A 就是 Aerospace。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/aerospace"
+    ]
+  },
+  "behind the scenes": {
+    "type": "story",
+    "lines": [
+      "scenes＝舞台布景。站在布景後面（後台），觀眾看不到。",
+      "引申為「幕後、不公開地」；放名詞前要加連字號：a behind-the-scenes look。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/behind_the_scenes"
+    ]
+  },
+  "apparently": {
+    "type": "confuse",
+    "lines": [
+      "apparent＝顯而易見的，但 apparently 多半是「據說、看來（不一定是真的）」。",
+      "Apparently, he quit.＝聽說他辭職了；不要直接想成「明顯地」。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/apparently"
+    ]
+  },
+  "apparent": {
+    "type": "root",
+    "lines": [
+      "拉丁文 appārēre（出現、顯現）＝ ad-（向）＋ pārēre（出現）。",
+      "「出現在眼前」→ 看得見的、顯而易見的；同源：appear。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/apparent"
+    ]
+  },
+  "keep track": {
+    "type": "usage",
+    "lines": [
+      "keep track of sth＝持續掌握…的動態（追蹤、記錄）。",
+      "反義：lose track of＝搞不清楚、失去聯繫，例：lose track of time（忘了時間）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/keep_track"
+    ]
+  },
+  "call centre": {
+    "type": "usage",
+    "lines": [
+      "英式 call centre，美式 call center（-re／-er 拼法差異，發音相同）。",
+      "同類：theatre／theater、metre／meter。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/call_centre"
+    ]
+  },
+  "track": {
+    "type": "story",
+    "lines": [
+      "古法文 trac＝馬的足跡、蹤跡。",
+      "順著足跡走＝追蹤；名詞 track 也是跑道、軌道（車輪壓出的痕跡）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/track"
+    ]
+  },
+  "take over": {
+    "type": "usage",
+    "lines": [
+      "take over sth＝接手、接管（工作、公司、責任）。",
+      "名詞 takeover＝接管、收購，例：a company takeover。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/take_over"
+    ]
+  },
+  "an honor": {
+    "type": "usage",
+    "lines": [
+      "honor 的 h 不發音（/ˈɑː.nɚ/），所以要用 an：an honor、an hour。",
+      "It is an honor to + V＝能…是我的榮幸；英式拼 honour。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/honor"
+    ]
+  },
+  "connect with": {
+    "type": "root",
+    "lines": [
+      "con-（一起）＋ nectere（綁）＝綁在一起。",
+      "connect with sb＝與某人連結、產生共鳴；遠親字：knot（結）、knit（編織）也都和「綁」有關。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/connect"
+    ]
+  },
+  "strand": {
+    "type": "story",
+    "lines": [
+      "strand 原意是「海岸、岸邊」（德文 Strand＝海灘）。",
+      "船被沖上岸動彈不得＝擱淺 → 被困住；be stranded＝受困、滯留。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/strand"
+    ]
+  },
+  "stranded": {
+    "type": "usage",
+    "lines": [
+      "strand（使受困）＋ -ed＝受困的、滯留的。",
+      "常見：stranded passengers（受困旅客）、be stranded at the airport。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/stranded"
+    ]
+  },
+  "cross-country": {
+    "type": "root",
+    "lines": [
+      "cross-（橫越）＋ country（國家；鄉野）。",
+      "橫越全國的；也指越野的，例：cross-country skiing（越野滑雪）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/cross-country"
+    ]
+  },
+  "trek": {
+    "type": "story",
+    "lines": [
+      "來自南非荷蘭語 trek（拉、拖），本指牛車長途遷徙。",
+      "引申為長途跋涉；動詞變化要重複 k：trekked、trekking。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/trek"
+    ]
+  },
+  "diversion": {
+    "type": "root",
+    "lines": [
+      "拉丁文 dīvertere＝ dis-（分開）＋ vertere（轉）。",
+      "轉到別的方向＝改道、轉移；英國路標 Diversion＝繞道；同源：divert、reverse。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/diversion"
+    ]
+  },
+  "strapped": {
+    "type": "usage",
+    "lines": [
+      "strapped (for cash)＝手頭拮据、缺錢（非正式）。",
+      "常見複合字：cash-strapped＝缺錢的，例：cash-strapped families。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/strapped"
+    ]
+  },
+  "detect": {
+    "type": "root",
+    "lines": [
+      "de-（拿掉）＋ tegere（遮蓋）＝把蓋子掀開。",
+      "掀開遮蓋才看得到＝察覺、偵測；detective（偵探）、detector（偵測器）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/detect"
+    ]
+  },
+  "constantly": {
+    "type": "root",
+    "lines": [
+      "constant（不變的、持續的）＋ -ly。",
+      "constant 來自拉丁文 con-（完全）＋ stāre（站）＝一直站著不動 → 持續不斷。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/constantly"
+    ]
+  },
+  "carnival": {
+    "type": "story",
+    "lines": [
+      "義大利文 carnevale，常見說法是 carne levare「把肉拿掉」。",
+      "大齋期（不吃肉）開始前最後的狂歡＝嘉年華（字源學界仍有其他說法）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/carnival"
+    ]
+  },
+  "annual": {
+    "type": "root",
+    "lines": [
+      "拉丁文 annus（年）＋ -al。",
+      "一年一次的；同源：anniversary（週年紀念）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/annual"
+    ]
+  },
+  "jockey": {
+    "type": "story",
+    "lines": [
+      "jock 是蘇格蘭對 John 的暱稱，jockey＝「小傢伙」。",
+      "後來專指賽馬的騎師；disc jockey（DJ）也是同一個字。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/jockey"
+    ]
+  },
+  "entertainment": {
+    "type": "root",
+    "lines": [
+      "entertain＝ entre（在…之間）＋ tenir（握住）＝把人「抓住」。",
+      "讓人一直被吸引住＝娛樂；entertain＋ -ment＝娛樂、表演。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/entertainment"
+    ]
+  },
+  "architect": {
+    "type": "root",
+    "lines": [
+      "希臘文 arkhi-（首席）＋ tektōn（工匠、建造者）。",
+      "首席工匠＝建築師；architecture＝建築學。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/architect"
+    ]
+  },
+  "refugee": {
+    "type": "root",
+    "lines": [
+      "法文 réfugié（尋求庇護的人）← réfugier（避難）。",
+      "refuge（避難所）＋ -ee（…的人）＝去避難的人＝難民。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/refugee"
+    ]
+  },
+  "normally": {
+    "type": "root",
+    "lines": [
+      "normal（正常的）＋ -ly＝正常地、通常。",
+      "放句首常表示「一般來說、通常」：Normally, …。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/normally"
+    ]
+  },
+  "temporary": {
+    "type": "root",
+    "lines": [
+      "拉丁文 tempus（時間）＋ -ary。",
+      "只存在一段時間的＝暫時的；同源：tempo（速度、節拍）、contemporary（同時代的）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/temporary"
+    ]
+  },
+  "shelter": {
+    "type": "story",
+    "lines": [
+      "古英文 scieldtruma＝盾牌（shield）＋ 隊伍：士兵把盾牌連成一片當屋頂。",
+      "用來擋住風雨、危險的地方＝遮蔽處、庇護所。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/shelter"
+    ]
+  },
+  "permanent": {
+    "type": "root",
+    "lines": [
+      "拉丁文 per-（一直、徹底）＋ manēre（停留）。",
+      "一直停留下來＝永久的；反義 temporary。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/permanent"
+    ]
+  },
+  "self-sustaining": {
+    "type": "root",
+    "lines": [
+      "self-（自己）＋ sustain（維持）＝自己撐得住。",
+      "sustain＝ sub-（在下面）＋ tenēre（握住）：從下面托住 → 維持。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/self-sustaining"
+    ]
+  },
+  "cat-and-mouse game": {
+    "type": "story",
+    "lines": [
+      "貓抓到老鼠常先放開再抓，反覆戲弄。",
+      "比喻雙方你追我躲、不斷較勁，例：police play a cat-and-mouse game with hackers。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/cat-and-mouse"
+    ]
+  },
+  "race against time": {
+    "type": "usage",
+    "lines": [
+      "race against time＝和時間賽跑（時間很緊迫）。",
+      "同義：race against the clock；常用 be in a race against time to + V。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/race_against_time"
+    ]
+  },
+  "stay one step ahead of": {
+    "type": "usage",
+    "lines": [
+      "one step ahead＝領先一步。",
+      "stay／keep one step ahead of sb＝始終比對手早一步，例：stay one step ahead of hackers。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/one_step_ahead"
+    ]
+  },
+  "speed up": {
+    "type": "usage",
+    "lines": [
+      "speed up＝加快、加速（反義 slow down）。",
+      "過去式可用 sped up 或 speeded up：AI has sped up this game。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/speed_up"
+    ]
+  },
+  "end up": {
+    "type": "usage",
+    "lines": [
+      "end up + V-ing＝最後落得…（常是沒計畫到的結果）。",
+      "例：We ended up staying home.；也可接地點：end up in hospital。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/end_up"
+    ]
+  },
+  "charity": {
+    "type": "root",
+    "lines": [
+      "拉丁文 cāritās（愛、珍惜）← cārus（親愛的、珍貴的）。",
+      "對他人的愛 → 慈善、救濟；同源：cherish（珍愛）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/charity"
+    ]
+  },
+  "treat [a] as [b]": {
+    "type": "usage",
+    "lines": [
+      "treat A as B＝把 A 當作 B 看待／對待。",
+      "例：Don't treat me as a child.；同義：regard A as B、see A as B。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/treat"
+    ]
+  },
+  "organizer": {
+    "type": "root",
+    "lines": [
+      "organize（組織、籌辦）＋ -er（做…的人）。",
+      "籌辦活動的人或單位＝主辦單位；英式 organiser。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/organizer"
+    ]
+  },
+  "block": {
+    "type": "story",
+    "lines": [
+      "block 原意是一大塊木頭、樹幹。",
+      "把大木頭橫在路上＝擋住、阻撓；名詞 roadblock＝路障。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/block"
+    ]
+  },
+  "false": {
+    "type": "root",
+    "lines": [
+      "拉丁文 falsus← fallere（欺騙）。",
+      "騙人的＝不實的、錯誤的；同源：fault、fail。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/false"
+    ]
+  },
+  "senior / senior citizen": {
+    "type": "root",
+    "lines": [
+      "拉丁文 senior＝年紀較大的（senex「老」的比較級）。",
+      "senior citizen＝長者、銀髮族；同源：senate（元老院）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/senior"
+    ]
+  },
+  "struggle": {
+    "type": "usage",
+    "lines": [
+      "struggle to + V＝很吃力地做…，例：struggle to pay the bills。",
+      "struggle with sth＝與…搏鬥、為…所苦。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/struggle"
+    ]
+  },
+  "inflation": {
+    "type": "root",
+    "lines": [
+      "拉丁文 īnflāre＝ in-（進去）＋ flāre（吹）＝吹進氣。",
+      "物價像氣球被吹大＝通貨膨脹；inflate（充氣）、deflation（通縮）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/inflation"
+    ]
+  },
+  "outpace": {
+    "type": "root",
+    "lines": [
+      "out-（超過、勝過）＋ pace（步伐、速度）。",
+      "速度比對方快＝跑贏、超越；同類：outrun、outgrow。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/outpace"
+    ]
+  },
+  "keep pace with": {
+    "type": "usage",
+    "lines": [
+      "pace＝步伐；keep pace with＝跟上…的步調。",
+      "否定常見於新聞：wages are not keeping pace with prices（薪水跟不上物價）。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/keep_pace"
+    ]
+  },
+  "the rising cost of living": {
+    "type": "usage",
+    "lines": [
+      "cost of living＝生活開銷（吃、住、交通等）。",
+      "rising＝不斷上升的；the cost-of-living crisis＝生活成本危機。"
+    ],
+    "src": [
+      "https://en.wiktionary.org/wiki/cost_of_living"
+    ]
   }
 }

@@ -8,7 +8,7 @@
    新增 week06 只要在 JSON 加新字，不用改程式。 */
 (function(){
 "use strict";
-var VER=String(window.PAGEVER||"50"),H=null,P=null;
+var VER=String(window.PAGEVER||"51"),H=null,P=null;
 var LABEL={root:"字根拆解",story:"字源故事",confuse:"易混字",usage:"用法對比"};
 function nk(s){return String(s==null?"":s).toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g," ").trim()}
 function load(){if(!P)P=fetch("dict/memory-hooks.json?v="+VER).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){

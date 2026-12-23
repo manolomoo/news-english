@@ -7,7 +7,8 @@ const UNITS=[
  {id:"w3",n:3,file:"week03.html",dates:"2026/11/25",name:"第 3 週",title:"梅西感恩節大遊行・快報焦點（輝達／南韓考試作弊／氣候會談）・新聞洞察（胰臟癌新藥／購物季／梵蒂岡耶誕樹）",count:"單字 50 張・課文 7 則・用法 Say it",types:["cards","story","quiz","speak"]},
  {id:"w4",n:4,file:"week04.html",dates:"2026/12/2",name:"第 4 週",title:"印度新一代西洋棋大師・快報焦點（台灣地方選舉／川普關稅／西班牙大選）・新聞洞察（聖索菲亞古隧道／鹹味零食與腸胃病／美術館裡的健身房）",count:"單字 42 張・課文 7 則・Practice／Fill in／Q&A",types:["cards","story","quiz","speak"]},
  {id:"w5",n:5,file:"week05.html",dates:"2026/12/9",name:"第 5 週",title:"巴菲特逝世與投資智慧・快報焦點（黃仁勳醜聞／俄羅斯鴿子無人機／日本 GDP 萎縮）・新聞洞察（紐約地鐵少年案／馬航 MH370 重啟搜索／羅曼太空望遠鏡）",count:"單字 55 張・課文 8 則・投資智慧／Q&A",types:["cards","story","quiz","speak"]},
- {id:"w6",n:6,file:"week06.html",dates:"2026/12/16",name:"第 6 週",title:"Punch 小猴與 IKEA 布偶・快報焦點（為 Jacky Liang 之死討公道的集會悼念／Nvidia 供應鏈／G20 晚宴）・新聞洞察（愛子公主與皇位繼承／英國 16 歲以下社群禁令／樟宜機場資料外洩）",count:"單字 60 張・課文 7 則・Q&A",types:["cards","story","quiz","speak"]}];
+ {id:"w6",n:6,file:"week06.html",dates:"2026/12/16",name:"第 6 週",title:"Punch 小猴與 IKEA 布偶・快報焦點（為 Jacky Liang 之死討公道的集會悼念／Nvidia 供應鏈／G20 晚宴）・新聞洞察（愛子公主與皇位繼承／英國 16 歲以下社群禁令／樟宜機場資料外洩）",count:"單字 60 張・課文 7 則・Q&A",types:["cards","story","quiz","speak"]},
+ {id:"w7",n:7,file:"week07.html",dates:"2026/12/23",name:"第 7 週",title:"NORAD 追蹤聖誕老人・快報焦點（西雅圖機場雪困旅客／盧特尼克否認阻撓晶片轉運報導／通膨下美國銀髮族困境）・新聞洞察（銀行對抗 AI 駭客／杜拜賽馬嘉年華無人機秀／烏干達「難民城市」）",count:"單字 60 張・課文 7 則・Q&A",types:["cards","story","quiz","speak"]}];
 const TN={cards:"單字圖卡",quiz:"小測驗",speak:"口說練習（Say it／Q&A）",hang:"吊人遊戲",story:"課文跟讀"};
 const RULE={cards:"每張單字卡都聽過一次（點卡、念單字或回音法都算）",quiz:"同一次練習中作答滿 10 題，且正確率 ≥ 80%",speak:"在 5 個不同的題目上按「看答案＋聽」並跟著說",hang:"猜對 3 個不同的單字",story:"課文每一句都聽過（每篇全文連播一次即可）"};
 const KEY="enNewsRW1";let MEM=null,LSOK=true;try{localStorage.setItem("__t","1");localStorage.removeItem("__t")}catch(e){LSOK=false}
