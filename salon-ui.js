@@ -41,7 +41,13 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("pointerdown",unlock,{passive:true,capture:true});
 
 /* ===== 路由 ===== */
-function route(){stopAudio();const h=decodeURIComponent(location.hash.slice(1));
+let routed=false;
+function route(){stopAudio();const h=decodeURIComponent(location.hash.slice(1));const P2=window.SalonP2;
+ if(P2)P2.stop();
+ /* Phase 2：#arcade／#scenario／#g/<id>；第一次進來（沒有 hash）就回到上次選的頁籤 */
+ if(P2&&!routed&&!h){routed=true;const t=P2.prefTab();if(t==="arcade"||t==="scenario"){history.replaceState(null,"","#"+t);return route()}}
+ routed=true;
+ if(P2&&P2.handles(h)){view="p2";P2.route(h,main,curUid);return}
  if(h.indexOf("a/")===0){const ak=h.slice(2);if(view==="play"&&run&&run.ak===ak)return;drawMap(ak);return}
  const U=G.units();const u=U.find(x=>x.id===h);curUid=u?u.id:(curUid||(U.length?U[U.length-1].id:null));drawHub()}
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
@@ -54,7 +60,7 @@ function weekCrowns(uid){const W=G.weeks()[uid];if(!W)return 0;const d=E.ld();re
 function drawHub(){view="hub";setPlaying(false);const U=G.units();const d=E.ld();const r=E.getResume();const wl=E.wrongList();
  let lv=null;try{const s=RPG.st(),v=RPG.lvOf(s.xp);lv={L:v.L,t:RPG.TITLES[Math.min(v.L,RPG.TITLES.length)-1]}}catch(e){}
  const crowns=E.crownCount(d);
- main.innerHTML=`<section class="sl-hero">${ladyHTML("hero")}<div class="sl-hx"><div class="sl-hk">✨ Salon de Nouvelles</div><div class="sl-ht">${lv?`歡迎光臨，${esc(lv.t[1])}`:"歡迎光臨"}</div>
+ main.innerHTML=`${window.SalonP2?SalonP2.tabsHTML("map"):""}<section class="sl-hero">${ladyHTML("hero")}<div class="sl-hx"><div class="sl-hk">✨ Salon de Nouvelles</div><div class="sl-ht">${lv?`歡迎光臨，${esc(lv.t[1])}`:"歡迎光臨"}</div>
   <div class="sl-hs">把每週課文變成闖關地圖・題型交錯・BOSS 戰・XP 直接連動貴婦養成</div><div class="sl-chips"><span>👑 精通皇冠 <b>${crowns}</b></span><span>⚔️ 錯題 <b>${wl.length}</b></span>${lv?`<span>💎 Lv <b>${lv.L}</b></span>`:""}</div></div></section>
  <div class="sl-quick">
   ${r?`<button type="button" class="sl-qb resume" id="slRes"><span class="i">▶</span><span class="x"><b>繼續上次挑戰</b><small>${esc(r.stageTitle||"")}・第 ${r.qIndex+1} / ${r.questions.length} 題</small><small class="t">${esc(r.title||"")}</small></span></button>`:""}
@@ -63,7 +69,7 @@ function drawHub(){view="hub";setPlaying(false);const U=G.units();const d=E.ld()
  </div>
  <nav class="sl-weeks" aria-label="選擇週次">${U.map(u=>{const p=weekPct(u.id);return`<button type="button" class="sl-wk ${u.id===curUid?"on":""}" data-u="${u.id}" aria-pressed="${u.id===curUid}"><b>${esc(u.name)}</b><small>${p==null?"…":p+"%"}${weekCrowns(u.id)?" 👑"+weekCrowns(u.id):""}</small><i style="width:${p||0}%"></i></button>`}).join("")}</nav>
  <div id="slInv" class="sl-invs"><div class="sl-load">💌 邀請函準備中…</div></div>`;
- ladyInit(main);
+ ladyInit(main);if(window.SalonP2)SalonP2.bindTabs(main,curUid);
  main.querySelectorAll(".sl-wk").forEach(b=>b.onclick=()=>go(b.dataset.u));
  const on=main.querySelector(".sl-wk.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}
  if($("slRes"))$("slRes").onclick=()=>resumeRun();
@@ -378,5 +384,5 @@ function init(){main=$("slMain");try{RPG.page()}catch(e){console.warn("[salon] R
  route();
  G.loadAll(wk=>{wk.W.texts.forEach(t=>{const p=G.plan(wk.uid,t.id);if(p)E.noteTotal(p)});if(view==="hub"){const b=main.querySelector(`.sl-wk[data-u="${wk.uid}"]`);if(b){const p=weekPct(wk.uid);b.querySelector("small").textContent=(p==null?"…":p+"%")+(weekCrowns(wk.uid)?" 👑"+weekCrowns(wk.uid):"");b.querySelector("i").style.width=(p||0)+"%"}}})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-window.SalonUI={route,analytics,startRevenge};
+window.SalonUI={route,analytics,startRevenge,fx:{ladyHTML,ladyInit,ladyDo,burst,floatXP,toast,audioBar,modal}};
 })();
