@@ -52,7 +52,7 @@ function speed(){try{return typeof rate==="number"&&rate>0?rate:0.85}catch(e){re
 let lastSay=0,lastTxt="";
 function say(text){if(!text||!hasAudio(text)||!window.TTS)return;
  const now=Date.now();if(text===lastTxt&&now-lastSay<400)return;lastSay=now;lastTxt=text;
- try{TTS.play(text,speed())}catch(e){}}
+ try{const p=TTS.play(text,speed());if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function xpNow(){try{return RPG.st().xp||0}catch(e){return 0}}
 /* 曝光計數：遊戲答對／記得＝ok，答錯／忘了＝bad（Expo → neExpo1；沒載入就略過） */
 function expo(c,f){try{if(c&&window.Expo&&W)Expo.inc(W.uid,key(c),f)}catch(e){}}
@@ -70,6 +70,9 @@ function mountDancer(host){
  host.appendChild(d);play();return d}
 window.GmDancer={mount:mountDancer,confetti:confetti};
 function stopAudio(){try{window.TTS&&TTS.cancel()}catch(e){}}
+/* v52 出題自動唸：夜間無聲（Phase 3）時不播；短延遲後確認元素仍在畫面上才播；先停前一段；一律走 say()→TTS.play */
+const quietNow=()=>!!(window.SalonP3&&((SalonP3.quiet&&SalonP3.quiet())||(SalonP3.isQuiet&&SalonP3.isQuiet())));
+function autoSay(text,alive){if(!text||!hasAudio(text))return;setTimeout(()=>{try{if(alive&&!alive())return;if(quietNow())return;stopAudio();say(text)}catch(e){}},150)}
 const unlock=()=>{try{window.TTS&&TTS.unlock&&TTS.unlock()}catch(e){}};
 
 function headHTML(g){const b=bestOf(W.uid,g.id);return `${g.icon} ${g.name}<span class="best">${b?"本週最高 "+b+" "+g.u:"尚無紀錄"}</span>`}
@@ -134,13 +137,16 @@ function start(id,auto){
 /* ---- 翻卡記憶 ---- */
 function smallIpa(c){const p=c.ipa||"",m=/US\s*(\/[^/]+\/)/.exec(p);return m?m[1]:(p.split(/[；;]/).length>1?"":p)}
 function runFlip(S){
- const q=shuf(cardsOf(W)).slice(0,ROUND);S.total=q.length;
+ const q=shuf(cardsOf(W)).slice(0,ROUND);S.total=q.length;let first=true;
  const next=()=>{if(!q.length){S.finish();return}
   const c=q[0],ip=smallIpa(c),B=S.body();S.stat();
   B.innerHTML=`<div class="gm-flip"><div class="gm-fc"><div class="gm-face gm-front"><div class="gm-w">${esc(c.w)}</div>${ip?`<div class="gm-ip">${esc(ip)}</div>`:""}<div class="mu gm-hint">點卡片翻面</div></div><div class="gm-face gm-bk"><div class="gm-zh">${esc(zhOf(c))}</div><div class="gm-pos">${esc(posOf(c))}</div>${window.MemHook?MemHook.slot(c.w,c.say):""}</div></div></div><div class="row gm-ans off"><button class="b gm-no">😵 忘了</button><button class="b gm-yes">😎 記得</button></div>`;
   if(window.MemHook)MemHook.fill(B);
   const f=B.querySelector(".gm-flip"),fc=f.firstChild,a=B.querySelector(".gm-ans");let flipped=false,locked=false;
   f.onclick=()=>{if(flipped)return;flipped=true;unlock();fc.classList.add("on");a.classList.remove("off");say(key(c))};
+  /* v52：新卡正面顯示英文 → 自動唸。頁面剛載入的第一張（三款同時出現、尚無使用者操作）不唸，避免和聽音選字搶 */
+  const fresh=first&&!S.auto;first=false;
+  if(!fresh&&!(navigator.userActivation&&!navigator.userActivation.hasBeenActive))autoSay(key(c),()=>!S.done&&ST[S.id]===S&&f.isConnected&&!locked);
   const fin=()=>{if(locked||!flipped)return false;locked=true;q.shift();return true};
   a.querySelector(".gm-yes").onclick=()=>{if(!fin())return;S.hit(key(c),c);S.n++;next()};
   a.querySelector(".gm-no").onclick=()=>{if(!fin())return;S.miss(c);q.splice(Math.min(q.length,2+Math.floor(Math.random()*3)),0,c);next()}};
@@ -163,13 +169,14 @@ function runQuiz(S,items,draw){
  go()}
 const optsHTML=it=>`<div class="gm-opts">${it.opts.map(o=>`<button class="b gm-opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div class="gm-fb"></div>`;
 
-/* 聽音：進題自動播一次（第一次載入頁面不播，等使用者操作過這一款才播） */
+/* 聽音：每一題進題都自動播一次（v52：頁面載入的第一題也會試著播；瀏覽器擋自動播放時安靜略過）；🔊／再聽一次可重播 */
 function runListen(S){
  const items=pickListen(W,ROUND);
  runQuiz(S,items,(body,it,auto)=>{const k=key(it.c);
   body.innerHTML=`<div class="gm-q"><button class="gm-play" type="button" aria-label="播放">🔊</button><button class="b gm-re" type="button">再聽一次</button></div>${optsHTML(it)}<div class="gm-extra"></div><button class="b p gm-nx" style="display:none"></button>`;
   const again=()=>{unlock();say(k)};body.querySelector(".gm-play").onclick=again;body.querySelector(".gm-re").onclick=again;
-  return{start:auto?again:null,reveal:()=>{const ip=smallIpa(it.c);body.querySelector(".gm-extra").innerHTML=`<div class="gm-zh2">${esc(it.c.w)} <span class="mu">${esc(ip)}</span></div><div class="mu">${esc(posOf(it.c))}　${esc(zhOf(it.c))}</div>`}}})}
+  const qEl=body.firstElementChild;
+  return{start:()=>autoSay(k,()=>!S.done&&ST[S.id]===S&&qEl.isConnected),reveal:()=>{const ip=smallIpa(it.c);body.querySelector(".gm-extra").innerHTML=`<div class="gm-zh2">${esc(it.c.w)} <span class="mu">${esc(ip)}</span></div><div class="mu">${esc(posOf(it.c))}　${esc(zhOf(it.c))}</div>`}}})}
 
 function runCloze(S){
  const items=pickCloze(W,ROUND);

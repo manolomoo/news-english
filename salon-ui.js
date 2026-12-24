@@ -169,7 +169,9 @@ function renderQ(){const q=run.questions[run.qIndex];QS={tries:0,firstDone:false
  R=RENDER[q.type]?RENDER[q.type](q):null;
  card.innerHTML=`<div class="sl-qh"><span class="sl-tb">${T.ico} ${esc(T.n)}</span><span class="sl-qn">${run.qIndex+1} / ${run.questions.length}</span></div><div class="sl-qb2">${R?R.html:"（題型載入失敗）"}</div><div class="sl-rv" id="slRv" hidden></div>`;
  if(R&&R.bind)R.bind(card);hud();
- if(R&&R.auto&&hasA(R.auto))setTimeout(()=>{if(run&&run.questions[run.qIndex]===q)say(R.auto,1)},350)}
+ /* v52：出題即自動唸（僅限畫面顯示的英文＝題目、音檔不是答案的題型；見 RENDER 的 {auto}）。夜間無聲時不播；先停前一段；被瀏覽器擋時靜默 */
+ if(R&&R.auto&&hasA(R.auto)){const Rq=R;setTimeout(()=>{if(!run||run.questions[run.qIndex]!==q||R!==Rq||(QS&&QS.done))return;if(quietNow())return;try{window.TTS&&TTS.cancel()}catch(e){}const p=say(Rq.auto,1);if(p&&p.catch)p.catch(()=>{})},150)}}
+const quietNow=()=>!!(window.SalonP3&&((SalonP3.quiet&&SalonP3.quiet())||(SalonP3.isQuiet&&SalonP3.isQuiet())));
 const curQ=()=>run.questions[run.qIndex];
 
 /* 第一次結果：寫帳本、XP、統計（每題只一次；重新整理也不會再給） */
@@ -256,17 +258,17 @@ function bigPlay(k){return hasA(k)?`<button type="button" class="sl-bigplay" dat
 function bindBig(card){card.querySelectorAll(".sl-bigplay").forEach(b=>b.onclick=()=>{unlock();b.classList.remove("ping");void b.offsetWidth;b.classList.add("ping");say(b.dataset.k,lastRate[b.dataset.k]||1)})}
 function withBig(r){const b=r.bind;r.bind=function(card){b.call(this,card);bindBig(card)};return r}
 const RENDER={
- en_to_zh:q=>mcq(q,`<div class="sl-pr">這個單字的中文意思是？</div><div class="sl-word">${esc(q.prompt)}</div><div class="sl-meta">${q.sub?`<span>${esc(q.sub)}</span>`:""}${q.ipa?`<span class="sl-ipa">${esc(ipaSm(q.ipa))}</span>`:""}</div>${audioBar(q.au)}`),
+ en_to_zh:q=>mcq(q,`<div class="sl-pr">這個單字的中文意思是？</div><div class="sl-word">${esc(q.prompt)}</div><div class="sl-meta">${q.sub?`<span>${esc(q.sub)}</span>`:""}${q.ipa?`<span class="sl-ipa">${esc(ipaSm(q.ipa))}</span>`:""}</div>${audioBar(q.au)}`,{auto:q.au}),
  zh_to_en:q=>mcq(q,`<div class="sl-pr">選出對應的英文</div><div class="sl-word zh">${esc(q.prompt)}</div>`),
  listen_word:q=>withBig(mcq(q,`<div class="sl-pr">聽 Andrew 唸，選出聽到的單字</div>${bigPlay(q.au)}${audioBar(q.au)}`,{auto:q.au})),
  listen_zh:q=>withBig(mcq(q,`<div class="sl-pr">聽音，選出正確的中文意思</div>${bigPlay(q.au)}${audioBar(q.au)}`,{auto:q.au})),
  listen_blank:q=>mcq(q,`<div class="sl-pr">聽完整句子，選出空格裡的字詞</div>${audioBar(q.au)}<div class="sl-sent">${blankify(q.text)}</div>`,{auto:q.au}),
  grammar_fill:q=>q.mode==="fill"?mcq(q,`<div class="sl-pr">文法填空</div><div class="sl-gp">⚗️ ${esc(q.pat)}</div><div class="sl-sent">${blankify(q.text)}</div>`)
-  :mcq(q,`<div class="sl-pr">這句話畫線的部分，用了哪一個文法重點？</div><div class="sl-sent">${hlify(q.text,q.hl)}</div>${audioBar(q.au)}`),
+  :mcq(q,`<div class="sl-pr">這句話畫線的部分，用了哪一個文法重點？</div><div class="sl-sent">${hlify(q.text,q.hl)}</div>${audioBar(q.au)}`,{auto:q.au}),
  text_cloze:q=>mcq(q,`<div class="sl-pr">課文原句挖空：選出關鍵字</div><div class="sl-sent">${blankify(q.text)}</div>`),
- en_to_zh_sentence:q=>mcq(q,`<div class="sl-pr">選出這句課文的正確翻譯</div><div class="sl-sent">${esc(q.text)}</div>${audioBar(q.au)}`),
+ en_to_zh_sentence:q=>mcq(q,`<div class="sl-pr">選出這句課文的正確翻譯</div><div class="sl-sent">${esc(q.text)}</div>${audioBar(q.au)}`,{auto:q.au}),
  reading_tf:q=>mcq(q,`<div class="sl-pr">根據課文，這句話正確嗎？</div><div class="sl-sent quote">${esc(q.stmt)}</div>`),
- reading_qa:q=>mcq(q,`<div class="sl-pr">課文細節問答</div><div class="sl-sent quote">❓ ${esc(q.q)}</div>${audioBar(q.au)}`),
+ reading_qa:q=>mcq(q,`<div class="sl-pr">課文細節問答</div><div class="sl-sent quote">❓ ${esc(q.q)}</div>${audioBar(q.au)}`,{auto:q.au}),
  match_pairs:q=>matchR(q),letter_scramble:q=>tilesR(q),missing_letters:q=>missR(q),spell_full:q=>spellR(q),word_order:q=>orderR(q),echo_speak:q=>echoR(q)};
 function blankify(t){return esc(t).replace("＿＿＿",'<span class="sl-blank">＿＿＿</span>')}
 function hlify(t,hl){let s=esc(t);(hl||[]).forEach(h=>{const e=esc(h);s=s.replace(e,"<u>"+e+"</u>")});return s}

@@ -18,6 +18,9 @@ const words=s=>String(s||"").split(/\s+/).filter(Boolean);
 function unlock(){try{window.TTS&&TTS.unlock()}catch(e){}}
 function say(k,r){if(!hasA(k))return Promise.resolve(null);unlock();try{return TTS.play(k,r||1)}catch(e){return Promise.resolve(null)}}
 function stopAudio(){try{window.TTS&&TTS.cancel()}catch(e){}}
+/* v52 自動唸：夜間無聲時不播；先停前一段；Promise 失敗靜默。alive() 回傳 false 時（換題／離開）不播 */
+const quietNow=()=>!!(window.SalonP3&&((SalonP3.quiet&&SalonP3.quiet())||(SalonP3.isQuiet&&SalonP3.isQuiet())));
+function autoSay(k,alive,ms){if(!hasA(k))return;setTimeout(()=>{try{if(alive&&!alive())return;if(quietNow())return;stopAudio();const p=say(k);if(p&&p.catch)p.catch(()=>{})}catch(e){}},ms==null?120:ms)}
 function toast(m){const f=FX();if(f.toast)f.toast(m)}
 function sfx(k){try{E.sfx(k)}catch(e){}}
 
@@ -155,7 +158,7 @@ function intro(g){const pf=prefs();const b=best(g.id);const bt=g.bestText?g.best
   data(prefs().week).then(D=>{if(!document.body.contains(btn))return;if(D.V.length<6){btn.disabled=false;btn.textContent="開始遊戲 ✨";toast("這個週次素材不足，換成「全部週次」試試");return}start(g,D)})
   .catch(e=>{btn.disabled=false;btn.textContent="開始遊戲 ✨";toast("資料載入失敗："+(e&&e.message||e))})}}
 function start(g,D){const s=session(g);const el=shell(g,"");const c=ctx(s,g,D,el);try{g.start(c)}catch(e){console.error("[salon-p2]",g.id,e);el.innerHTML=`<div class="sl-load">遊戲載入失敗：${esc(e.message)}</div>`}}
-function ctx(s,g,D,el){const f=FX();return{s,g,D,el,esc,shuf,nk,hasA,say,stopAudio,sfx,toast,RM,makeQ,MK,TYN,wrongV,wrongQ,vInfo,pick,key,words,prefs,setPref,
+function ctx(s,g,D,el){const f=FX();return{s,g,D,el,esc,shuf,nk,hasA,say,stopAudio,autoSay,quietNow,sfx,toast,RM,makeQ,MK,TYN,wrongV,wrongQ,vInfo,pick,key,words,prefs,setPref,
  lady(k,ms){const b=el.querySelector(".sl-lady .gm-bd");if(b&&f.ladyDo)f.ladyDo(k,ms,b)},
  bub(t,bad){const b=el.querySelector(".sl-lady .sl-bub");if(!b)return;b.textContent=t;b.classList.toggle("bad",!!bad);b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),1600)},
  ladyHTML,burst(e,n,set){if(f.burst&&e)f.burst(e,n,set)},floatXP(e,t){if(f.floatXP&&e)f.floatXP(e,t)},
@@ -190,6 +193,8 @@ function qHead(q){const au=q.au&&hasA(q.au);
   case"trans":return`<div class="p2-qt">${TYN[q.kind]}</div><div class="p2-qs">${esc(q.text)}${au?`<button type="button" class="p2-say" data-say="${esc(q.au)}" aria-label="播放">🔊</button>`:""}</div>`;
   case"qa":return`<div class="p2-qt">${TYN[q.kind]}</div><div class="p2-qs">${esc(q.text)}${au?`<button type="button" class="p2-say" data-say="${esc(q.au)}" aria-label="播放">🔊</button>`:""}</div>`;
   case"order":return`<div class="p2-qt">${TYN[q.kind]}${q.zh?"・"+esc(q.zh):""}</div>`}return""}
+/* 出題即自動唸的題型（畫面顯示的英文＝題目，不是答案）；zh2en/cloze/grammar/missing/order 播了會洩漏答案 */
+const AUTO_K=new Set(["en2zh","trans","qa","listen_word","listen_zh"]);
 /* onAns(ok,val)；回傳 {reveal()} */
 function renderQ(box,q,onAns){let done=false;
  if(q.kind==="order"){const seq=[];box.innerHTML=`<div class="p2-q">${qHead(q)}<div class="sl-ans2 p2-oa"></div><div class="p2-chips">${q.chips.map((c,i)=>`<button type="button" class="sl-chip" data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="p2-orow"><button type="button" class="sl-btn" data-act="undo">↶ 退一個</button><button type="button" class="sl-btn go" data-act="ok" disabled>確認 ✓</button></div></div>`;
@@ -203,7 +208,7 @@ function renderQ(box,q,onAns){let done=false;
   bindSay(box);return{reveal(){A.innerHTML=`<span class="p2-revans">${esc(q.ans)}</span>`}}}
  box.innerHTML=`<div class="p2-q">${qHead(q)}<div class="sl-opts p2-opts${q.long||q.opts.some(o=>String(o).length>16)?" long":""}">${q.opts.map((o,i)=>`<button type="button" class="sl-opt" data-i="${i}">${esc(o)}</button>`).join("")}</div></div>`;
  box.querySelectorAll(".sl-opt").forEach(b=>b.onclick=()=>{if(done)return;done=true;const v=q.opts[+b.dataset.i];const ok=v===q.ans;b.classList.add(ok?"right":"wrong");box.querySelectorAll(".sl-opt").forEach(x=>{if(x!==b)x.disabled=true});onAns(ok,v)});
- bindSay(box);if((q.kind==="listen_word"||q.kind==="listen_zh")&&q.au)setTimeout(()=>{if(document.body.contains(box))say(q.au)},120);
+ bindSay(box);if(AUTO_K.has(q.kind)&&q.au){const card=box.firstElementChild;autoSay(q.au,()=>!done&&document.body.contains(box)&&box.firstElementChild===card)}
  return{reveal(){box.querySelectorAll(".sl-opt").forEach(b=>{if(q.opts[+b.dataset.i]===q.ans){b.classList.add("right");b.disabled=false}})}}}
 function bindSay(root){root.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();say(b.dataset.say,+(b.dataset.r||1));b.classList.remove("ping");void b.offsetWidth;b.classList.add("ping")}))}
 
@@ -217,5 +222,5 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&CUR&&CUR.o
 pruneClaims();
 
 window.SalonP2={reg,route,handles,stop,tabsHTML,bindTabs,prefTab,prefs,setPref,best,saveBest,data,games:()=>GAMES,renderQ,bindSay,cur:()=>CUR,
- util:{esc,shuf,nk,hasA,say,stopAudio,sfx,toast,RM,makeQ,MK,TYN,wrongV,wrongQ,vInfo,pick,key,words}};
+ util:{esc,shuf,nk,hasA,say,stopAudio,autoSay,quietNow,sfx,toast,RM,makeQ,MK,TYN,wrongV,wrongQ,vInfo,pick,key,words}};
 })();

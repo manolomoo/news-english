@@ -40,6 +40,8 @@ P2.reg({id:"shop",tab:"scenario",ico:"🛍️",cls:"c-shop",name:"貴婦購物�
     <div class="p2-sec"><div class="p2-sl">印字 Print</div><div class="p2-tags">${wordOpts.map((x,i)=>`<button type="button" class="p2-tag" data-i="${i}">${esc(x.w)}</button>`).join("")}</div></div>
     <div class="p2-bag" id="sBag">👜 購物袋是空的</div><div class="p2-fb" id="sF" aria-live="polite"></div>
     <div class="p2-act"><button type="button" class="sl-btn" id="sAdd">加入購物袋 👜</button><button type="button" class="sl-btn go" id="sPay" disabled>結帳確認 ✓</button></div>`;
+   /* v52：有音檔的訂單（印字藏成 🔊 ？）＝聽力線索，客人出現就自動唸；沒音檔時播了會洩漏答案，不播 */
+   if(audio){const B0=$("sB").firstElementChild;c.autoSay(v.au,()=>s.alive&&!st.done&&$("sB")&&$("sB").firstElementChild===B0,200)}
    const B=$("sB");const sel=(cls,i)=>B.querySelectorAll("."+cls).forEach((x,j)=>{x.classList.toggle("on",j===i);x.setAttribute("aria-pressed",j===i)});
    const clearMarks=()=>B.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
    B.querySelectorAll(".p2-item").forEach(b=>b.onclick=()=>{if(st.done)return;st.item=itemOpts[+b.dataset.i];sel("p2-item",+b.dataset.i);clearMarks()});

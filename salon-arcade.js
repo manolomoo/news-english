@@ -81,6 +81,10 @@ P2.reg({id:"rain",tab:"arcade",ico:"🌧️",cls:"c-rain",name:"單字雨",desc:
   const W0=sky.clientWidth;const lanes=W0<520?3:4;
   const H=()=>sky.clientHeight;
   let drops=[],opts=[null,null,null,null],hp=3,score=0,combo=0,maxC=0,zaps=0,paused=false,over=false,last=0,acc=2.2,lv=0;
+  /* v52 自動唸：最下面（目前目標）的單字換人時唸一次；兩次之間至少 1.2 秒，不排隊補播舊目標 */
+  let saidT=null,sayAt=-1e9;const GAP=1200;
+  function autoTarget(){if(paused||over)return;let t=null;for(const d of drops)if(d.y>=0&&(!t||d.y>t.y))t=d;if(!t||t===saidT)return;const now=performance.now();if(now-sayAt<GAP)return;
+   saidT=t;if(!t.v.au||!c.hasA(t.v.au))return;sayAt=now;c.autoSay(t.v.au,()=>!paused&&!over&&drops.indexOf(t)>=0,0)}
   const laneW=()=>sky.clientWidth/lanes;
   function nextWord(){for(let g=0;g<pool.length;g++){const v=pool[qi++%pool.length];if(!drops.some(d=>d.v.zs===v.zs||d.v.w===v.w))return v}return null}
   function spawn(){const free=[...Array(lanes).keys()].filter(l=>!drops.some(d=>d.lane===l&&d.y<90));if(!free.length)return;const v=nextWord();if(!v)return;const lane=free[Math.floor(Math.random()*free.length)];
@@ -94,14 +98,14 @@ P2.reg({id:"rain",tab:"arcade",ico:"🌧️",cls:"c-rain",name:"單字雨",desc:
   function loop(ts){if(paused||over)return;const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;acc+=dt;
    const iv=Math.max(1.3,3-lv*.18);if(acc>=iv&&drops.length<lanes){acc=0;spawn()}
    const sp=speedNow(),h=H();for(const d of drops.slice()){d.y+=sp*dt;place(d);if(d.y+d.h>=h-6)missDrop(d)}
-   if(!over)s.raf(loop)}
+   if(!over){autoTarget();s.raf(loop)}}
   function hud(){$("rH").innerHTML=hearts(hp);$("rS").textContent=score;const cc=$("rC");cc.textContent=combo>=2?"🔥 "+combo:"";cc.classList.toggle("on",combo>=2)}
   function remove(d){drops=drops.filter(x=>x!==d)}
   function missDrop(d){remove(d);d.el.classList.add("miss");s.after(500,()=>d.el.remove());hp--;combo=0;hud();c.sfx("bad");c.lady("angry",900);
    const tip=document.createElement("div");tip.className="p2-tip";tip.textContent=d.v.w+" ＝ "+d.v.zs;sky.appendChild(tip);s.after(1800,()=>tip.remove());
    c.wrongV(d.v,"en_to_zh");s.award(d.v,false,"vocab");fillOpts();if(hp<=0)end()}
   function zap(d,btn){remove(d);d.el.classList.add("zap");s.after(450,()=>d.el.remove());combo++;maxC=Math.max(maxC,combo);zaps++;lv=Math.floor(zaps/4);
-   const pts=10+Math.min(combo,10)*2+lv*2;score+=pts;hud();c.sfx("ok");c.say(d.v.au);c.burst(d.el,8,["✨","💎","⭐"]);s.award(d.v,true,"vocab");
+   const pts=10+Math.min(combo,10)*2+lv*2;score+=pts;hud();c.sfx("ok");c.say(d.v.au);sayAt=performance.now();c.burst(d.el,8,["✨","💎","⭐"]);s.award(d.v,true,"vocab");
    btn.classList.add("right");s.after(250,()=>btn.classList.remove("right"));if(combo>0&&combo%5===0){c.lady("big",1200);c.bub(combo+" 連擊！")}else c.lady("cheer",600);fillOpts()}
   el.querySelectorAll(".p2-ro").forEach((b,i)=>b.onclick=()=>{if(paused||over)return;const z=opts[i];if(!z)return;const hit=drops.filter(d=>d.v.zs===z).sort((a,b2)=>b2.y-a.y)[0];
    if(hit)zap(hit,b);else{hp--;combo=0;hud();b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");s.after(400,()=>b.classList.remove("wrong"));c.sfx("bad");c.lady("angry",900);c.bub("不是這個～",true);if(hp<=0)end()}});
