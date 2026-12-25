@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>第七週新聞 3D 現場｜杜拜無人機駿馬秀 × 銀行 AI 防駭</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#ffd27a;--mint:#7df5dc;--cyan:#6fe3ff;--muted:#b9cbe0;--edge:#9cc8f03a;--red:#ff5a6e}
+html,body{height:100%;margin:0;overflow:hidden}
+body{height:100dvh;display:flex;flex-direction:column;background:#050b18;color:#f3f7ff;font:15px/1.4 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button{border:1px solid var(--edge);border-radius:11px;background:#1d3450b0;font-weight:650}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:enabled:active{transform:scale(.98)}
+header{flex:none;height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#07101fe8;border-bottom:1px solid var(--edge);position:relative;z-index:5;white-space:nowrap}
+header .back{font-size:13px;color:var(--mint);font-weight:700;padding:6px 2px}
+.tabs{display:flex;gap:4px;margin-left:auto;background:#0d1c30;border:1px solid var(--edge);border-radius:12px;padding:3px}
+.tabs button{border:0;background:transparent;font-size:13px;padding:4px 8px;min-height:30px;border-radius:9px;color:var(--muted)}
+.tabs button[aria-selected=true]{background:linear-gradient(120deg,#ffd27a,#f0a94a);color:#2a1700}
+.tabs button[data-stage=cyber][aria-selected=true]{background:linear-gradient(120deg,#7df5dc,#3fb8e8);color:#03202c}
+#zhBtn{font-size:12px;padding:4px 8px;min-height:32px;color:var(--muted)}
+#zhBtn[aria-pressed=true]{color:var(--gold);border-color:#ffd27a88}
+#view{flex:1;position:relative;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#flat{display:none}
+body.fallback #gl{display:none}body.fallback #flat{display:block}
+#cams{position:absolute;top:8px;right:8px;display:flex;gap:3px;background:#06101dcc;border:1px solid var(--edge);border-radius:11px;padding:3px;z-index:3}
+#cams button{border:0;background:transparent;font-size:12px;padding:3px 7px;min-height:28px;border-radius:8px;color:var(--muted)}
+#cams button[aria-pressed=true]{background:#ffffff22;color:#fff}
+#sceneTag{position:absolute;top:9px;left:10px;z-index:3;pointer-events:none;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--gold);text-shadow:0 1px 6px #000,0 0 12px #000}
+#sceneTag small{display:block;font-weight:500;letter-spacing:0;color:#e6eefc;font-size:11px;opacity:.85}
+#shieldMeter{position:absolute;left:10px;bottom:8px;z-index:3;display:none;gap:4px;align-items:center;font-size:11px;color:var(--cyan);text-shadow:0 1px 4px #000}
+body.cyber #shieldMeter{display:flex}
+#shieldMeter i{width:16px;height:6px;border-radius:3px;background:#6fe3ff33;display:inline-block}
+#shieldMeter i.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#panel{flex:none;position:relative;z-index:4;margin:0 6px calc(6px + env(safe-area-inset-bottom));border:1px solid #96cce94d;border-radius:18px;background:linear-gradient(140deg,#13283ff5,#081425f7 80%);box-shadow:0 -8px 40px #0008,inset 0 1px #ffffff14;padding:8px 12px 10px;overflow:hidden}
+#panel:before{content:"";position:absolute;top:-1px;left:34%;width:32%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+body.cyber #panel:before{background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
+.prow b{color:var(--gold);font-size:12px;letter-spacing:.5px}
+body.cyber .prow b{color:var(--cyan)}
+.dots{display:flex;gap:4px}.dots i{width:18px;height:4px;border-radius:2px;background:#8cb0cc33}.dots i.ok{background:var(--mint)}.dots i.now{background:var(--gold)}
+h2{margin:3px 0 2px;font-size:15px;line-height:1.3}
+.sent{font:600 16px/1.38 Georgia,"Times New Roman",serif;margin:3px 0;overflow-wrap:anywhere}
+.sent.blind{filter:blur(6px);user-select:none;opacity:.55}
+.zh{color:var(--muted);font-size:13px;margin:1px 0 2px;line-height:1.35}
+.zh[hidden]{display:none}
+.kw{color:var(--gold);border-bottom:1px dashed #ffd27a99;cursor:pointer;padding:0 1px}
+.blank{display:inline-block;min-width:64px;border-bottom:2px solid var(--gold);color:var(--gold);text-align:center;padding:0 4px}
+.opts{display:grid;gap:6px;margin-top:6px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{min-height:38px;padding:5px 10px;text-align:left;font-size:14px;font-weight:600;line-height:1.25}
+.opt small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.opt.right{background:#1f6b55;border-color:#7df5dc}
+.opt.wrong{background:#6b2333;border-color:#ff5a6e}
+.opt:disabled{opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{min-height:36px;padding:4px 10px;font-size:14px;border-radius:10px}
+.chip.used{opacity:.3}
+.built{min-height:40px;border:1px dashed #ffd27a77;border-radius:10px;padding:4px 6px;display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}
+.built .chip{background:#3a2f14;border-color:#ffd27a88;color:var(--gold)}
+.built em{font-style:normal;color:#8aa3bd;font-size:13px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.pairs .opt{text-align:center}
+.pairs .opt.sel{border-color:var(--gold);background:#3a2f14}
+.pairs .opt.done{background:#1f6b55;border-color:#7df5dc;opacity:.7}
+.arow{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.arow button{min-height:34px;padding:3px 10px;font-size:13px}
+.listen{background:linear-gradient(110deg,#ffe1a0,#f2b454);color:#2a1700;border:0}
+body.cyber .listen{background:linear-gradient(110deg,#9ff7e6,#4cc6ee);color:#03202c}
+.next{margin-left:auto;background:linear-gradient(110deg,#94ffde,#4adcc6);color:#052838;border:0}
+.fb{font-size:13px;margin-top:5px;min-height:18px;line-height:1.35}
+.fb.good{color:var(--mint)}.fb.bad{color:#ff9aa8}
+#tip{position:fixed;z-index:20;max-width:260px;background:#0b1a2df5;border:1px solid #ffd27a88;border-radius:12px;padding:8px 10px;box-shadow:0 8px 30px #000a;font-size:13px;display:none}
+#tip b{color:var(--gold);font-size:15px}#tip .ipa{font-family:ui-monospace,Consolas,monospace;color:var(--cyan);font-size:12px;display:block}
+#tip button{margin-top:5px;min-height:30px;padding:2px 9px;font-size:12px}
+.recap{display:grid;gap:4px;margin-top:4px}
+.ritem{display:flex;align-items:center;gap:6px;background:#0d1f34aa;border:1px solid var(--edge);border-radius:10px;padding:3px 6px}
+.ritem .t{flex:1;min-width:0;font-size:13px;line-height:1.25}
+.ritem .t b{color:var(--gold);font-weight:700}
+.ritem .t span{display:block;color:var(--muted);font-size:12px}
+.ritem button{min-height:30px;padding:2px 7px;font-size:12px;white-space:nowrap}
+.rp{font-size:12px;color:var(--muted);font-weight:500}
+.recap.words{grid-template-columns:1fr 1fr}
+.recap.words .ritem{flex-wrap:wrap}
+.recap.words .ritem .t{flex-basis:calc(100% - 40px)}
+.recap.words .ritem button[data-save]{margin-left:auto}
+.ritem button[aria-pressed=true]{color:var(--mint);border-color:#7df5dc88}
+#fallbackNote{position:absolute;bottom:6px;right:8px;font-size:11px;color:#cfe;background:#0008;padding:2px 6px;border-radius:6px;display:none;z-index:3}
+body.fallback #fallbackNote{display:block}
+@media(max-width:480px){header{gap:4px;padding:0 6px}header .back{font-size:11.5px}.tabs button{font-size:11.5px;padding:4px 5px}#zhBtn{font-size:11px;padding:4px 5px}}
+@media(min-width:900px){
+ header{height:52px;padding:0 18px;gap:14px}header .back{font-size:15px}
+ .tabs button{font-size:15px;padding:6px 14px}#zhBtn{font-size:14px;padding:6px 12px}
+ #panel{position:absolute;right:18px;top:70px;width:470px;margin:0;padding:16px 18px 18px;max-height:calc(100dvh - 90px)}
+ h2{font-size:19px}.sent{font-size:20px}.opt{font-size:16px;min-height:44px}.zh{font-size:14px}
+ #sceneTag{font-size:15px;left:20px;top:16px}#sceneTag small{font-size:13px}
+ #cams{top:16px;right:auto;left:50%;transform:translateX(-80%)}#cams button{font-size:14px;padding:5px 12px}
+ #shieldMeter{left:20px;bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+ <a class="back" href="week07-codex.html">← 回第七週圖解版</a>
+ <div class="tabs" role="tablist">
+  <button role="tab" data-stage="dubai" aria-selected="true">🐎 杜拜無人機秀</button>
+  <button role="tab" data-stage="cyber" aria-selected="false">🛡️ 銀行 AI 防駭</button>
+ </div>
+ <button id="zhBtn" aria-pressed="false">中文提示</button>
+</header>
+<div id="view">
+ <canvas id="gl"></canvas>
+ <canvas id="flat"></canvas>
+ <div id="sceneTag"></div>
+ <div id="cams" role="group" aria-label="運鏡模式">
+  <button data-cam="0" aria-pressed="true">🎬 電影</button>
+  <button data-cam="1" aria-pressed="false">🎯 特寫</button>
+  <button data-cam="2" aria-pressed="false">🖐 自由</button>
+ </div>
+ <div id="shieldMeter"><span>防護罩</span><i></i><i></i><i></i><i></i></div>
+ <div id="fallbackNote">2D 模式</div>
+</div>
+<main id="panel" aria-live="polite"></main>
+<div id="tip" role="dialog"></div>
+<script src="week07-audio.js"></script>
+<script src="speech.js"></script>
+<script type="module">
+import * as T from 'three';
+
+/* ======================= 內容資料（第七週 dubai / aibank） ======================= */
+const S = {
+ d1:"The Dubai Racing Carnival is a famous annual horse racing event held in Dubai, featuring some of the best horses and jockeys from around the world.",
+ d2:"Traditionally, horse racing is mostly about watching the races, but this year the carnival is changing what a \"race day\" looks like.",
+ d3:"As you can see in the picture, organizers are adding massive, high-tech entertainment—like giant 3D drone shows in the shape of a running horse and spectacular fireworks displays.",
+ d4:"By turning the races into a huge festival with lights, technology, and music, the event is designed to attract not just sports fans, but also families, tourists, and younger crowds.",
+ b1:"Right now, banks are working very hard to protect their customers' money from online criminals.",
+ b2:"This is because hackers are starting to use Artificial Intelligence (AI) to create faster, smarter, and harder-to-detect cyberattacks.",
+ b3:"In the past, security experts and hackers played a \"cat-and-mouse game,\" where one side would create a new trick and the other would learn how to stop it.",
+ b4:"Now, AI has sped up this game, forcing banks to \"race against time\" to build stronger security systems.",
+ b5:"To keep your money safe, banks must constantly update their technology to stay one step ahead of these modern criminals."
+};
+// 金色片語：顯示字 → {audio: UNIT_C 鍵, ipa, zh}
+const KW = {
+ 'carnival':{a:'carnival',ipa:'US /ˈkɑːr.nə.vᵊl/',zh:'嘉年華'},
+ 'annual':{a:'annual',ipa:'US /ˈæn.ju.əl/',zh:'一年一度的'},
+ 'featuring':{a:'feature',ipa:'US /ˈfiː.tʃɚ.ɪŋ/',zh:'以…為特色（feature 的現在分詞）'},
+ 'jockeys':{a:'jockey',ipa:'US /ˈdʒɑː.kiz/',zh:'騎師'},
+ 'organizers':{a:'organizer',ipa:'US /ˈɔːr.ɡə.naɪ.zɚz/',zh:'主辦單位'},
+ 'entertainment':{a:'entertainment',ipa:'US /en.t̬ɚˈteɪn.mənt/',zh:'娛樂表演'},
+ 'spectacular':{a:'spectacular',ipa:'US /spekˈtæk.jə.lɚ/',zh:'壯觀的'},
+ 'in the shape of':{a:'organizer',ipa:'US /ɪn ðə ˈʃeɪp əv/',zh:'呈…的形狀',note:'🔊 播放：The organizers added a drone show this year.'},
+ 'turning the races into':{a:'turn A into B',ipa:'US /tɝːn eɪ ˈɪn.tuː biː/',zh:'turn A into B：把 A 變成 B'},
+ 'not just sports fans, but also':{a:'carnival',ipa:'US /nɑːt dʒʌst … bət ˈɔːl.soʊ/',zh:'不只 A，也 B',note:'🔊 播放單字 carnival'},
+ 'protect their customers\' money from online criminals':{a:'protect',ipa:'US /prəˈtekt/',zh:'protect A from B：保護 A 不受 B 侵害'},
+ 'harder-to-detect cyberattacks':{a:'detect',ipa:'US /ˌhɑːr.dɚ.tə.dɪˈtekt/',zh:'更難被察覺的網路攻擊（連字號複合形容詞）'},
+ 'cat-and-mouse game':{a:'cat-and-mouse game',ipa:'US /ˌkæt.ənˈmaʊs ˌɡeɪm/',zh:'貓捉老鼠的遊戲（你追我躲、反覆較勁）'},
+ 'sped up':{a:'speed up',ipa:'US /ˌspiːd ˈʌp/',zh:'加快（speed up 的過去分詞）'},
+ 'race against time':{a:'race against time',ipa:'US /ˌreɪs əˈɡenst ˈtaɪm/',zh:'與時間賽跑'},
+ 'constantly':{a:'constantly',ipa:'US /ˈkɑːn.stᵊnt.li/',zh:'不斷地'},
+ 'stay one step ahead of':{a:'stay one step ahead of',ipa:'US /ˌsteɪ ˌwʌn ˌstep əˈhed əv/',zh:'比…領先一步'}
+};
+const stages = {
+ dubai:{
+  tag:'🐎 杜拜賽馬嘉年華', sub:'夜間賽道 × 3D 駿馬無人機秀',
+  tasks:[
+   {type:'listen', kind:'🎧 聽力填空', title:'聽 Andrew 原音，選出空格裡的字', audio:S.d1,
+    text:'… a famous annual horse racing event held in Dubai, <span class="blank" id="blank">?</span> some of the best horses and <span class="kw" data-k="jockeys">jockeys</span> from around the world.',
+    zh:'杜拜賽馬嘉年華是在杜拜舉行、一年一度的知名賽馬盛事，匯集了來自世界各地最頂尖的一些賽馬與騎師。',
+    opts:['featuring','featured by','features of'], ans:0,
+    why:'featuring …＝以…為特色，現在分詞片語補充說明這項賽事。', ok:'答對！featuring＝以…為特色。'},
+   {type:'build', kind:'🧩 點詞組句', title:'依序點選，拼出 turn A into B 的句子', audio:S.d4,
+    text:'By <span class="kw" data-k="turning the races into">turning the races into</span> a huge festival with lights, technology, and music …',
+    zh:'藉由把賽事變成一場充滿燈光、科技與音樂的盛大節慶…',
+    chunks:['turning','the races','into','a huge festival'],
+    why:'turn A into B＝把 A 變成 B；By + V-ing 表示「藉由…」。', ok:'答對！turn the races into a huge festival＝把賽事變成盛大節慶。'},
+   {type:'choice', kind:'⚖️ 文法對比', title:'哪一句正確表達「不只 A，也 B」？', audio:S.d4,
+    text:'… the event is designed to attract <span class="kw" data-k="not just sports fans, but also">not just sports fans, but also</span> families, tourists, and younger crowds.',
+    zh:'這項活動的設計不只要吸引運動迷，也要吸引家庭、觀光客和更年輕的族群。',
+    opts:['not just sports fans, but also families','not just sports fans, and also families','not just sports fans, but also attract families'], ans:0,
+    why:'固定搭配是 not just A, but also B；B 要和 A 詞性一致（都是名詞）。', ok:'答對！not just A, but also B＝不只 A，也 B。'},
+   {type:'blind', kind:'🙈 盲聽理解', title:'句子先遮住！聽原音，選出主辦單位加入了什麼', audio:S.d3,
+    text:'<span class="kw" data-k="organizers">organizers</span> are adding massive, high-tech <span class="kw" data-k="entertainment">entertainment</span>—like giant 3D drone shows <span class="kw" data-k="in the shape of">in the shape of</span> a running horse and <span class="kw" data-k="spectacular">spectacular</span> fireworks displays.',
+    zh:'主辦單位加入了大規模的高科技娛樂——像是排成奔馳駿馬造型的巨型 3D 無人機表演，以及壯觀的煙火秀。',
+    opts:['排成奔馳駿馬造型的巨型 3D 無人機秀＋壯觀煙火','只有現場樂團表演','新的賽馬跑道與看台'], ans:0,
+    why:'聽到 drone shows in the shape of a running horse 和 fireworks displays 就是答案。', ok:'答對！抬頭看看夜空中的無人機駿馬與煙火！'}
+  ],
+  recap:[
+   ['carnival','嘉年華','carnival'],['annual','一年一度的','annual'],['feature','以…為特色','feature'],['jockey','騎師','jockey'],
+   ['organizer','主辦單位','organizer'],['entertainment','娛樂表演','entertainment'],['spectacular','壯觀的','spectacular'],['turn A into B','把 A 變成 B','turn A into B'],
+   [S.d1,'杜拜賽馬嘉年華是…匯集頂尖賽馬與騎師。',S.d1],[S.d3,'主辦單位加入駿馬造型無人機秀與煙火。',S.d3],[S.d4,'把賽事變成節慶，不只吸引運動迷，也吸引家庭與觀光客。',S.d4]
+  ]
+ },
+ cyber:{
+  tag:'🛡️ 銀行 vs AI 駭客', sub:'數位金庫 × 六角能量防護罩',
+  tasks:[
+   {type:'choice', kind:'🔗 複合形容詞', title:'哪個寫法正確？', audio:S.b2,
+    text:'… hackers are starting to use AI to create faster, smarter, and <span class="kw" data-k="harder-to-detect cyberattacks">harder-to-detect cyberattacks</span>.',
+    zh:'駭客開始利用人工智慧，發動更快、更聰明、也更難被察覺的網路攻擊。',
+    opts:['harder-to-detect cyberattacks','harder to detect cyberattacks','harder-detecting cyberattacks'], ans:0,
+    why:'放在名詞前當形容詞時要用連字號連起來：harder-to-detect cyberattacks。', ok:'答對！連字號複合形容詞放在名詞前面。'},
+   {type:'pairs', kind:'🔀 片語配對', title:'點左邊英文，再點右邊中文配對', audio:S.b3,
+    text:'… security experts and hackers played a "<span class="kw" data-k="cat-and-mouse game">cat-and-mouse game</span>" …',
+    zh:'資安專家和駭客玩的是一場「貓捉老鼠的遊戲」。',
+    pairs:[['cat-and-mouse game','貓捉老鼠的遊戲'],['race against time','與時間賽跑'],['stay one step ahead of','比…領先一步']],
+    why:'cat-and-mouse game 指雙方你追我躲、輪流較勁的局面。', ok:'全部配對成功！防護罩能量上升！'},
+   {type:'choice', kind:'⚖️ 動詞／分詞對比', title:'選出正確的動詞與分詞形式', audio:S.b4,
+    text:'Now, AI has <span class="kw" data-k="sped up">sped up</span> this game, forcing banks to "<span class="kw" data-k="race against time">race against time</span>" …',
+    zh:'如今，AI 讓這場遊戲加速進行，迫使銀行必須「與時間賽跑」。',
+    opts:['has sped up … forcing banks to race','has speed up … forcing banks to race','has sped up … forcing banks racing'], ans:0,
+    why:'has + 過去分詞 sped；forcing 是分詞片語表結果，force + 人 + to V。', ok:'答對！has sped up＋forcing banks to race。'},
+   {type:'blind', kind:'🎯 目的不定詞・盲聽', title:'句子先遮住！聽原音，銀行為什麼要不斷更新技術？', audio:S.b5,
+    text:'To keep your money safe, banks must <span class="kw" data-k="constantly">constantly</span> update their technology to <span class="kw" data-k="stay one step ahead of">stay one step ahead of</span> these modern criminals.',
+    zh:'為了保障你的錢，銀行必須不斷更新技術，才能比這些現代罪犯領先一步。',
+    opts:['To keep your money safe','To make cyberattacks faster','To play a cat-and-mouse game'], ans:0,
+    why:'句首 To keep your money safe 是不定詞表目的：「為了保障你的錢」。', ok:'答對！To keep your money safe＝為了保障你的錢。'}
+  ],
+  recap:[
+   ['protect',"保護（protect A from B）",'protect'],['detect','察覺；發現','detect'],['cat-and-mouse game','貓捉老鼠的遊戲','cat-and-mouse game'],
+   ['speed up','加快（過去分詞 sped up）','speed up'],['race against time','與時間賽跑','race against time'],['stay one step ahead of','比…領先一步','stay one step ahead of'],['constantly','不斷地','constantly'],
+   [S.b1,'銀行努力保護客戶的錢，不讓網路罪犯得手。',S.b1],[S.b2,'駭客用 AI 發動更難察覺的網路攻擊。',S.b2],[S.b4,'AI 加速這場遊戲，迫使銀行與時間賽跑。',S.b4],[S.b5,'為了保障你的錢，銀行不斷更新技術。',S.b5]
+  ]
+ }
+};
+
+/* ======================= 狀態 ======================= */
+const $ = id => document.getElementById(id);
+const panel = $('panel'), tip = $('tip');
+let stage = 'dubai', step = 0, solved = [false,false,false,false], zhOn = false, done = false;
+let power = {dubai:0, cyber:0}; // 0..4 視覺進度
+let celebrate = 0; // 答對特效計時
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function play(key){ try{ if(window.TTS){ TTS.unlock(); TTS.play(key,1);} }catch(e){} }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+/* ======================= UI ======================= */
+function progressHTML(){
+ return '<div class="prow"><b>'+stages[stage].tag+'</b><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(solved[i]?'ok':(i===step&&!done?'now':''))+'"></i>').join('')+'</div><span>'+(done?'完成':'第 '+(step+1)+' / 4 題')+'</span></div>';
+}
+function render(){
+ document.body.classList.toggle('cyber', stage==='cyber');
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.stage===stage)));
+ $('sceneTag').innerHTML = stages[stage].tag + '<small>'+stages[stage].sub+'</small>';
+ updateMeter();
+ if(done){ renderRecap(); return; }
+ const t = stages[stage].tasks[step];
+ let h = progressHTML();
+ h += '<h2>'+t.kind+'｜'+t.title+'</h2>';
+ h += '<p class="sent'+(t.type==='blind'?' blind':'')+'" id="sent">'+t.text+'</p>';
+ h += '<p class="zh" id="zhLine"'+(zhOn?'':' hidden')+'>'+t.zh+'</p>';
+ if(t.type==='build'){
+  h += '<div class="built" id="built"><em>點下面的詞塊，依序組成句子</em></div><div class="chips" id="chips"></div>';
+ } else if(t.type==='pairs'){
+  h += '<div class="pairs" id="pairs"></div>';
+ } else {
+  h += '<div class="opts'+(t.type==='listen'?'':'')+'" id="opts"></div>';
+ }
+ h += '<div class="arow"><button class="listen" id="listenBtn">🔊 '+(t.type==='blind'?'再聽一次':'聽原音')+'</button>'+(t.type==='build'?'<button id="resetBtn">↺ 重排</button>':'')+'<button class="next" id="nextBtn" hidden>下一題 ›</button></div>';
+ h += '<div class="fb" id="fb"></div>';
+ panel.innerHTML = h;
+ $('listenBtn').onclick = ()=>play(t.audio);
+ $('nextBtn').onclick = next;
+ if(t.type==='build') buildSetup(t);
+ else if(t.type==='pairs') pairsSetup(t);
+ else choiceSetup(t);
+ bindKW();
+ fitPanel();
+}
+function choiceSetup(t){
+ const box = $('opts');
+ t.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o; b.dataset.i=i;
+  b.onclick=()=>{ if(solved[step]) return;
+   if(i===t.ans){ b.classList.add('right'); box.querySelectorAll('button').forEach(x=>x.disabled=true); const bl=$('blank'); if(bl) bl.textContent=t.opts[t.ans]; correct(t); }
+   else { b.classList.add('wrong'); b.disabled=true; wrong(t); } };
+  box.appendChild(b); });
+}
+function buildSetup(t){
+ let order = shuffle(t.chunks.map((c,i)=>i));
+ if(order.every((v,i)=>v===i)) order = order.reverse();
+ const placed = [];
+ const chips = $('chips'), built = $('built');
+ function draw(){
+  chips.innerHTML=''; built.innerHTML='';
+  if(!placed.length) built.innerHTML='<em>點下面的詞塊，依序組成句子</em>';
+  placed.forEach((ci,pi)=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=t.chunks[ci]; b.onclick=()=>{ if(solved[step])return; placed.splice(pi,1); draw(); }; built.appendChild(b); });
+  order.forEach(ci=>{ const b=document.createElement('button'); b.className='chip'+(placed.includes(ci)?' used':''); b.textContent=t.chunks[ci]; b.disabled=placed.includes(ci);
+   b.onclick=()=>{ if(solved[step]||placed.includes(ci))return; placed.push(ci); draw();
+    if(placed.length===t.chunks.length){ if(placed.every((v,i)=>v===i)){ correct(t); } else { wrong(t); placed.length=0; setTimeout(draw,650); } } };
+   chips.appendChild(b); });
+ }
+ draw();
+ $('resetBtn').onclick=()=>{ if(solved[step])return; placed.length=0; draw(); };
+}
+function pairsSetup(t){
+ const box=$('pairs'); const L=shuffle(t.pairs.map((p,i)=>i)), R=shuffle(t.pairs.map((p,i)=>i));
+ let sel=null, matched=0, miss=false;
+ L.forEach(i=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=t.pairs[i][0]; b.dataset.l=i;
+  b.onclick=()=>{ if(b.classList.contains('done'))return; box.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i; }; box.appendChild(b);
+  const j=R[L.indexOf(i)]; const r=document.createElement('button'); r.className='opt'; r.textContent=t.pairs[j][1]; r.dataset.r=j;
+  r.onclick=()=>{ if(r.classList.contains('done')||sel===null)return;
+   if(sel===j){ r.classList.add('done'); const lb=box.querySelector('[data-l="'+j+'"]'); lb.classList.add('done'); lb.classList.remove('sel'); play(t.pairs[j][0]); matched++; sel=null; if(matched===t.pairs.length) correct(t); }
+   else { r.classList.add('wrong'); setTimeout(()=>r.classList.remove('wrong'),600); wrong(t); } };
+  box.appendChild(r);
+  // 交錯排列：左、右
+ });
+ // 重新排成兩欄
+ const left=[...box.querySelectorAll('[data-l]')], right=[...box.querySelectorAll('[data-r]')];
+ box.innerHTML=''; left.forEach((l,k)=>{ box.appendChild(l); box.appendChild(right[k]); });
+}
+function wrong(t){ const fb=$('fb'); fb.className='fb bad'; fb.textContent='再試一次：'+t.why; attackPulse = 1; }
+function correct(t){
+ solved[step]=true; power[stage]=solved.filter(Boolean).length; celebrate = 1; celebrateFX();
+ const fb=$('fb'); fb.className='fb good'; fb.textContent='✓ '+t.ok;
+ const s=$('sent'); if(s) s.classList.remove('blind');
+ play(t.audio);
+ const n=$('nextBtn'); n.hidden=false; n.textContent = step===3 ? '看本關複習 ›' : '下一題 ›';
+ document.querySelectorAll('.dots i')[step].className='ok';
+ updateMeter(); fitPanel();
+}
+function next(){ if(step<3){ step++; render(); play(stages[stage].tasks[step].audio); } else { done=true; render(); } }
+let recapPage = 0;
+function renderRecap(){
+ const R = stages[stage].recap;
+ const idx = R.map((r,i)=>[r,i]);
+ const words = idx.filter(([r])=>r[0].split(' ').length<=6 && r[0].length<32);
+ const sents = idx.filter(x=>!words.includes(x));
+ const mobile = innerWidth < 900;
+ const list = mobile ? (recapPage===0 ? words : sents) : idx;
+ let h = progressHTML();
+ h += '<h2>🎉 '+(stage==='dubai'?'杜拜無人機秀':'銀行 AI 防駭')+'｜本關學到的英文'+(mobile?'<span class="rp">　'+(recapPage===0?'單字片語':'課文金句')+' '+(recapPage+1)+'/2</span>':'')+'</h2><div class="recap'+(mobile&&recapPage===0?' words':'')+'">';
+ list.forEach(([r,i])=>{ h += '<div class="ritem"><button data-say="'+i+'" aria-label="播放">🔊</button><div class="t"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div><button data-save="'+i+'" aria-pressed="false">＋ 我的單字</button></div>'; });
+ h += '</div><div class="arow">'+(mobile?'<button id="rpBtn">'+(recapPage===0?'課文金句 ›':'‹ 單字片語')+'</button>':'')+'<button id="replayBtn">↺ 再玩一次</button><button class="next" id="otherBtn">'+(stage==='dubai'?'🛡️ 銀行 AI 防駭 ›':'🐎 杜拜無人機秀 ›')+'</button></div><div class="fb" id="saveStatus"></div>';
+ panel.innerHTML = h;
+ panel.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>play(R[+b.dataset.say][2]));
+ panel.querySelectorAll('[data-save]').forEach(b=>{ const r=R[+b.dataset.save]; syncSave(b,r[0]); b.onclick=()=>toggleSave(b,r); });
+ if(mobile) $('rpBtn').onclick=()=>{ recapPage = 1-recapPage; render(); };
+ $('replayBtn').onclick=()=>{ step=0; solved=[false,false,false,false]; done=false; power[stage]=0; recapPage=0; render(); };
+ $('otherBtn').onclick=()=>{ recapPage=0; switchStage(stage==='dubai'?'cyber':'dubai'); };
+ fitPanel();
+}
+const norm = w => w.trim().toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
+function mine(){ const a=JSON.parse(localStorage.getItem('neMyWords1')||'[]'); return Array.isArray(a)?a:[]; }
+function syncSave(b,w){ try{ const has=mine().some(x=>norm(x.w)===norm(w)); b.textContent=has?'✓ 已收藏':'＋ 我的單字'; b.setAttribute('aria-pressed',String(has)); }catch(e){} }
+function toggleSave(b,[w,zh,s]){
+ try{ const a=mine(), f=a.filter(x=>norm(x.w)!==norm(w)), add=a.length===f.length;
+  if(add) f.unshift({w,zh,s,l:'week07',n:7,t:Date.now()});
+  localStorage.setItem('neMyWords1',JSON.stringify(f)); syncSave(b,w);
+ }catch(e){ $('saveStatus').textContent='無法存取收藏，請確認瀏覽器允許本機儲存。'; }
+}
+function switchStage(s){ if(s===stage) return; stage=s; step=0; solved=[false,false,false,false]; done=false; power[stage]=0; setStageScene(); render(); }
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchStage(b.dataset.stage));
+$('zhBtn').onclick=()=>{ zhOn=!zhOn; $('zhBtn').setAttribute('aria-pressed',String(zhOn)); const z=$('zhLine'); if(z) z.hidden=!zhOn; fitPanel(); };
+function updateMeter(){ const n=power.cyber; $('shieldMeter').querySelectorAll('i').forEach((el,i)=>el.classList.toggle('on', i<n)); }
+// 若面板內容超出，逐步縮小字級（確保 390×640 零捲動）
+function fitPanel(){
+ panel.style.fontSize='';
+ if(innerWidth>=900) return;
+ let k=0; while(panel.scrollHeight>panel.clientHeight+1 && k<6){ const fs=parseFloat(getComputedStyle(panel).fontSize); panel.style.fontSize=(fs-0.7)+'px'; k++; }
+}
+addEventListener('resize', ()=>fitPanel());
+
+/* 金色片語 tooltip */
+function bindKW(){
+ panel.querySelectorAll('.kw').forEach(el=>{ el.onclick = e => { e.stopPropagation(); const k=KW[el.dataset.k]; if(!k) return; showTip(el, el.dataset.k, k); }; });
+}
+function showTip(el, word, k){
+ play(k.a);
+ tip.innerHTML = '<b>'+esc(word)+'</b><span class="ipa">'+esc(k.ipa)+'</span><div>'+esc(k.zh)+'</div>'+(k.note?'<div style="color:#9fb4cc;font-size:11px">'+esc(k.note)+'</div>':'')+'<button>🔊 再聽一次</button>';
+ tip.style.display='block';
+ const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight;
+ let x = Math.min(Math.max(6, r.left + r.width/2 - tw/2), innerWidth - tw - 6);
+ let y = r.top - th - 8; if(y < 48) y = r.bottom + 8;
+ tip.style.left = x+'px'; tip.style.top = y+'px';
+ tip.querySelector('button').onclick = e => { e.stopPropagation(); play(k.a); };
+}
+document.addEventListener('click', e => { if(!tip.contains(e.target)) tip.style.display='none'; });
+
+/* ======================= 3D ======================= */
+const view = $('view');
+let renderer = null, scene, camera, rig, dubaiG, cyberG, clock = new T.Clock();
+let attackPulse = 0;
+const glowTex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); const grd=g.createRadialGradient(32,32,0,32,32,32); grd.addColorStop(0,'rgba(255,255,255,1)'); grd.addColorStop(.25,'rgba(255,255,255,.75)'); grd.addColorStop(.6,'rgba(255,255,255,.18)'); grd.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=grd; g.fillRect(0,0,64,64); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; return t; })();
+
+function skyDome(top, mid, bottom){
+ const m = new T.ShaderMaterial({side:T.BackSide, depthWrite:false, uniforms:{a:{value:new T.Color(top)},b:{value:new T.Color(mid)},c:{value:new T.Color(bottom)}},
+  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 a,b,c;varying vec3 vP;void main(){float h=normalize(vP).y;vec3 col=h>0.0?mix(b,a,pow(h,.7)):mix(b,c,pow(-h,.5));gl_FragColor=vec4(col,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+ const s = new T.Mesh(new T.SphereGeometry(180, 32, 16), m); return s;
+}
+function stars(n, color, y0){
+ const p = new Float32Array(n*3); for(let i=0;i<n;i++){ const th=Math.random()*Math.PI*2, ph=Math.acos(Math.random()*(1-y0)+y0*0+ (1)*0.0 + 0); const y = y0 + Math.random()*(1-y0); const r=Math.sqrt(1-y*y); p[i*3]=Math.cos(th)*r*160; p[i*3+1]=y*160; p[i*3+2]=Math.sin(th)*r*160; }
+ const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p,3));
+ return new T.Points(g, new T.PointsMaterial({color, size:1.6, sizeAttenuation:false, transparent:true, opacity:.85, depthWrite:false}));
+}
+
+/* ---- 駿馬造型（程序建模） ---- */
+function makeHorse(bodyColor, silk){
+ const g = new T.Group();
+ const body = new T.MeshStandardMaterial({color:bodyColor, roughness:.42, metalness:.15});
+ const dark = new T.MeshStandardMaterial({color:0x1a0f0a, roughness:.7});
+ const torso = new T.Mesh(new T.CapsuleGeometry(.42,.95,6,14), body); torso.rotation.z=Math.PI/2; torso.position.y=1.25; torso.castShadow=true; g.add(torso);
+ const chest = new T.Mesh(new T.SphereGeometry(.44,14,10), body); chest.position.set(.55,1.28,0); chest.castShadow=true; g.add(chest);
+ const neck = new T.Mesh(new T.CylinderGeometry(.2,.32,.95,10), body); neck.position.set(.78,1.78,0); neck.rotation.z=-.62; neck.castShadow=true; g.add(neck);
+ const head = new T.Mesh(new T.CapsuleGeometry(.17,.42,4,10), body); head.position.set(1.2,2.18,0); head.rotation.z=Math.PI/2+.55; head.castShadow=true; g.add(head);
+ for(const s of [-1,1]){ const ear=new T.Mesh(new T.ConeGeometry(.06,.22,6), body); ear.position.set(1.02,2.46,s*.09); ear.rotation.z=.2; g.add(ear); }
+ const mane = new T.Mesh(new T.BoxGeometry(.12,.8,.1), dark); mane.position.set(.62,1.9,0); mane.rotation.z=-.62; g.add(mane);
+ const tail = new T.Mesh(new T.CapsuleGeometry(.09,.7,4,8), dark); tail.position.set(-1.02,1.25,0); tail.rotation.z=-.9; g.add(tail);
+ const legs=[];
+ const legPos=[[.55,.2],[.55,-.2],[-.55,.2],[-.55,-.2]];
+ legPos.forEach(([x,z],i)=>{ const hip=new T.Group(); hip.position.set(x,1.05,z); const up=new T.Mesh(new T.CylinderGeometry(.1,.075,.62,8), body); up.position.y=-.31; up.castShadow=true; hip.add(up);
+  const knee=new T.Group(); knee.position.y=-.6; const lo=new T.Mesh(new T.CylinderGeometry(.07,.055,.58,8), body); lo.position.y=-.29; lo.castShadow=true; knee.add(lo);
+  const hoof=new T.Mesh(new T.CylinderGeometry(.08,.085,.1,8), dark); hoof.position.y=-.58; knee.add(hoof); hip.add(knee); g.add(hip); legs.push({hip,knee,i}); });
+ // 騎師
+ const rider = new T.Group(); rider.position.set(-.05,1.62,0);
+ const shirt = new T.MeshStandardMaterial({color:silk, roughness:.5});
+ const rt = new T.Mesh(new T.CapsuleGeometry(.17,.34,4,10), shirt); rt.position.set(.08,.36,0); rt.rotation.z=.75; rt.castShadow=true; rider.add(rt);
+ const rh = new T.Mesh(new T.SphereGeometry(.15,12,10), new T.MeshStandardMaterial({color:0xf1c9a5, roughness:.6})); rh.position.set(.36,.66,0); rider.add(rh);
+ const helmet = new T.Mesh(new T.SphereGeometry(.165,12,8,0,Math.PI*2,0,Math.PI*.55), shirt); helmet.position.set(.35,.69,0); rider.add(helmet);
+ for(const s of [-1,1]){ const lg=new T.Mesh(new T.CapsuleGeometry(.07,.36,3,8), new T.MeshStandardMaterial({color:0xf4f1ea, roughness:.6})); lg.position.set(.02,.02,s*.3); lg.rotation.x=s*.35; rider.add(lg);
+  const arm=new T.Mesh(new T.CapsuleGeometry(.05,.34,3,6), shirt); arm.position.set(.36,.42,s*.14); arm.rotation.z=1.25; rider.add(arm); }
+ g.add(rider);
+ g.userData.legs = legs; g.userData.rider = rider;
+ return g;
+}
+function animateHorse(h, t, speed){
+ const legs = h.userData.legs; const ph=[0, .5, 2.4, 2.9];
+ legs.forEach(l=>{ const a = t*speed + ph[l.i]; l.hip.rotation.z = Math.sin(a)*.75; l.knee.rotation.z = Math.max(0, Math.sin(a+1.2))*.9 - .1; });
+ h.userData.rider.position.y = 1.62 + Math.abs(Math.sin(t*speed))*.06;
+ h.position.y = Math.abs(Math.sin(t*speed))*.08;
+}
+
+/* ---- 無人機駿馬：在離線畫布畫出奔馳駿馬剪影並取樣 ---- */
+function horseSilhouettePoints(phase, count){
+ // 參數化奔馳駿馬：每個部位固定數量的無人機，腿部依相位擺動，點的身分在各影格間保持一致
+ const parts = [];
+ const ell = (cx,cy,rx,ry,rot,n,fill)=>{ const o=[]; for(let i=0;i<n;i++){ let x,y; if(fill){ const rr=Math.sqrt((i+.5)/n), a=i*2.39996; x=Math.cos(a)*rr*rx; y=Math.sin(a)*rr*ry; } else { const a=i/n*Math.PI*2; x=Math.cos(a)*rx; y=Math.sin(a)*ry; } o.push([cx+x*Math.cos(rot)-y*Math.sin(rot), cy+x*Math.sin(rot)+y*Math.cos(rot)]); } return o; };
+ const seg = (x1,y1,x2,y2,n,w)=>{ const o=[]; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1; const nx=-dy/L, ny=dx/L; for(let i=0;i<n;i++){ const t=(i+.5)/n; const off=((i%3)-1)*w; o.push([x1+dx*t+nx*off, y1+dy*t+ny*off]); } return o; };
+ parts.push(ell(-5,0,76,30,-.05,64,true));
+ parts.push(ell(58,-4,28,28,0,16,true));
+ parts.push(seg(58,-14,100,-78,22,9));
+ parts.push(ell(112,-80,26,12,-.25,18,true));
+ parts.push(seg(96,-90,90,-108,4,2));
+ parts.push(seg(84,-78,50,-22,12,3));
+ const tw = Math.sin(phase)*6;
+ parts.push(seg(-78,-8,-150,-4+tw,16,5));
+ parts.push(seg(-120,-8+tw*.5,-156,-26+tw,8,4));
+ const sw = Math.sin(phase), sw2 = Math.cos(phase);
+ const legs=[[52,.95*sw,.55*Math.max(0,Math.cos(phase+.6))],[40,.8*sw2,.55*Math.max(0,Math.cos(phase+2.2))],[-50,-.55+.8*sw2,.5*Math.max(0,-sw2)],[-64,-.35+.85*sw,.5*Math.max(0,-sw)]];
+ legs.forEach(([x,a,b])=>{ const kx=x+Math.sin(a)*42, ky=20+Math.cos(a)*42; const a2=a-b-.15; const fx=kx+Math.sin(a2)*38, fy=ky+Math.cos(a2)*38; parts.push(seg(x,20,kx,ky,9,4)); parts.push(seg(kx,ky,fx,fy,7,2.5)); });
+ const all = parts.flat();
+ while(all.length<count) all.push(all[all.length%Math.max(1,all.length)]);
+ return all.slice(0,count).map(([x,y])=>[x/17, -y/17]);
+}
+/* ---- 煙火 ---- */
+const fireworks = [];
+function burst(pos, color, n=90){
+ const p = new Float32Array(n*3), v=[];
+ for(let i=0;i<n;i++){ p[i*3]=pos.x; p[i*3+1]=pos.y; p[i*3+2]=pos.z; const th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1), s=3+Math.random()*4; v.push(new T.Vector3(Math.sin(ph)*Math.cos(th)*s, Math.cos(ph)*s, Math.sin(ph)*Math.sin(th)*s)); }
+ const g=new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p,3));
+ const m=new T.PointsMaterial({color, size:1.7, map:glowTex, transparent:true, blending:T.AdditiveBlending, depthWrite:false, sizeAttenuation:true});
+ const pts=new T.Points(g,m); scene.add(pts); fireworks.push({pts, v, life:0, max:2.2});
+}
+
+/* ---- 杜拜場景 ---- */
+let drones, droneFrames=[], droneN=230, droneMix=1, horses=[], fwTimer=0, floodBeams=[];
+function buildDubai(){
+ const G = new T.Group();
+ G.add(skyDome(0x050a22, 0x1a2450, 0x3a2a3a));
+ G.add(stars(700, 0xdfe8ff, .08));
+ // 地面
+ const ground = new T.Mesh(new T.CircleGeometry(120, 48), new T.MeshStandardMaterial({color:0x0d1424, roughness:.95})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; G.add(ground);
+ // 天際線
+ const sky = new T.Group();
+ const bmat = new T.MeshStandardMaterial({color:0x0a1226, roughness:.8, metalness:.2});
+ const winTex = (()=>{ const c=document.createElement('canvas'); c.width=64;c.height=128; const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,64,128); for(let y=4;y<128;y+=8) for(let x=3;x<64;x+=7){ if(Math.random()<.55){ g.fillStyle = Math.random()<.3?'#ffd98a':'#9fd8ff'; g.globalAlpha=.5+Math.random()*.5; g.fillRect(x,y,3,4);} } const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=T.RepeatWrapping; return t; })();
+ for(let i=0;i<46;i++){
+  const a = -Math.PI*.15 + (i/46)*Math.PI*1.3 + Math.PI*.85; const r = 62 + Math.random()*22;
+  const w = 2.5+Math.random()*4, h = 6+Math.random()*22, d=w;
+  const m = new T.MeshStandardMaterial({color:0x0b1428, roughness:.7, metalness:.3, emissive:0xffffff, emissiveMap:winTex, emissiveIntensity:.9});
+  const b = new T.Mesh(new T.BoxGeometry(w,h,d), m); b.position.set(Math.cos(a)*r, h/2, Math.sin(a)*r - 10); b.rotation.y=Math.random(); sky.add(b);
+ }
+ // 哈里發塔
+ const burj = new T.Group();
+ const bm = new T.MeshStandardMaterial({color:0x18243e, roughness:.35, metalness:.6, emissive:0x88bbff, emissiveIntensity:.18});
+ [[5,14],[4,12],[3.1,10],[2.3,8],[1.5,6]].forEach(([r,h],i)=>{ const s=new T.Mesh(new T.CylinderGeometry(r*.82,r,h,6), bm); s.position.y = [0,14,26,36,44][i] + h/2; burj.add(s); });
+ const spire = new T.Mesh(new T.CylinderGeometry(.08,.5,14,6), new T.MeshStandardMaterial({color:0xaac8ff, emissive:0x88aaff, emissiveIntensity:.6, metalness:.8, roughness:.3})); spire.position.y=55; burj.add(spire);
+ const beacon = new T.Sprite(new T.SpriteMaterial({map:glowTex, color:0xff5566, blending:T.AdditiveBlending, depthWrite:false})); beacon.scale.setScalar(3); beacon.position.y=62; burj.add(beacon);
+ burj.position.set(-26, 0, -62); sky.add(burj);
+ G.add(sky);
+ // 看台（梅丹）
+ const stand = new T.Group();
+ const sm = new T.MeshStandardMaterial({color:0x2a3550, roughness:.6, metalness:.2});
+ for(let i=0;i<5;i++){ const tier=new T.Mesh(new T.BoxGeometry(34, 1.1, 2.2), sm); tier.position.set(0, .55+i*1.1, -17 - i*2.2); tier.receiveShadow=true; stand.add(tier); }
+ const roof = new T.Mesh(new T.BoxGeometry(38, .5, 13), new T.MeshStandardMaterial({color:0xdfe6f2, roughness:.4, metalness:.3})); roof.position.set(0, 9.2, -22); roof.rotation.x=-.08; stand.add(roof);
+ for(const x of [-17,17]){ const col=new T.Mesh(new T.CylinderGeometry(.3,.3,9,8), sm); col.position.set(x,4.5,-27); stand.add(col); }
+ // 觀眾（彩色小點）
+ const crowdN=260, cp=new Float32Array(crowdN*3), cc=new Float32Array(crowdN*3); const pal=[0xffd27a,0xff6b81,0x6fe3ff,0xffffff,0x9dffb0];
+ for(let i=0;i<crowdN;i++){ const row=Math.floor(Math.random()*5); cp[i*3]=(Math.random()-.5)*32; cp[i*3+1]=1.3+row*1.1; cp[i*3+2]=-17-row*2.2+(Math.random()-.5)*1.2; const c=new T.Color(pal[i%pal.length]); cc[i*3]=c.r; cc[i*3+1]=c.g; cc[i*3+2]=c.b; }
+ const cg=new T.BufferGeometry(); cg.setAttribute('position', new T.BufferAttribute(cp,3)); cg.setAttribute('color', new T.BufferAttribute(cc,3));
+ stand.add(new T.Points(cg, new T.PointsMaterial({size:.45, vertexColors:true, map:glowTex, transparent:true, depthWrite:false})));
+ G.add(stand);
+ // 賽道（橢圓環）
+ const trackShape = new T.Shape(); trackShape.absellipse(0,0,24,13,0,Math.PI*2,false);
+ const hole = new T.Path(); hole.absellipse(0,0,17.5,7.5,0,Math.PI*2,true); trackShape.holes.push(hole);
+ const track = new T.Mesh(new T.ShapeGeometry(trackShape, 96), new T.MeshStandardMaterial({color:0x6b4a2c, roughness:.85})); track.rotation.x=-Math.PI/2; track.position.y=.02; track.receiveShadow=true; G.add(track);
+ const infield = new T.Mesh(new T.CircleGeometry(1,64), new T.MeshStandardMaterial({color:0x143d24, roughness:.9})); infield.scale.set(17.5,7.5,1); infield.rotation.x=-Math.PI/2; infield.position.y=.03; infield.receiveShadow=true; G.add(infield);
+ // 內外欄杆（發光）
+ const railMat = new T.MeshStandardMaterial({color:0xffffff, emissive:0xfff1c8, emissiveIntensity:.8, roughness:.4});
+ [[24.2,13.2],[17.3,7.3]].forEach(([rx,rz])=>{ const pts=[]; for(let i=0;i<=128;i++){ const a=i/128*Math.PI*2; pts.push(new T.Vector3(Math.cos(a)*rx, .55, Math.sin(a)*rz)); } const curve=new T.CatmullRomCurve3(pts,true); G.add(new T.Mesh(new T.TubeGeometry(curve, 160, .06, 6, true), railMat)); });
+ // 終點線
+ const finish = new T.Mesh(new T.PlaneGeometry(6.5,.5), new T.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:.3})); finish.rotation.x=-Math.PI/2; finish.position.set(0,.05,10.2); G.add(finish);
+ // 泛光燈塔
+ const towerMat = new T.MeshStandardMaterial({color:0x55627a, metalness:.6, roughness:.4});
+ [[-30,-8],[30,-8],[-27,12],[27,12]].forEach(([x,z],i)=>{
+  const pole=new T.Mesh(new T.CylinderGeometry(.25,.4,16,8), towerMat); pole.position.set(x,8,z); pole.castShadow=true; G.add(pole);
+  const head=new T.Mesh(new T.BoxGeometry(3.2,1.6,.6), new T.MeshStandardMaterial({color:0xfff4d0, emissive:0xffe6a8, emissiveIntensity:2.2})); head.position.set(x,16.4,z); head.lookAt(0,0,0); G.add(head);
+  const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex, color:0xffe2a0, blending:T.AdditiveBlending, depthWrite:false, opacity:.9})); glow.scale.setScalar(6); glow.position.set(x,16.4,z); G.add(glow);
+  const beam=new T.Mesh(new T.ConeGeometry(7,18,24,1,true), new T.MeshBasicMaterial({color:0xffe2a8, transparent:true, opacity:.06, blending:T.AdditiveBlending, depthWrite:false, side:T.DoubleSide}));
+  const dir=new T.Vector3(0,1,0), to=new T.Vector3(-x*.3, -16, -z*.3).normalize(); beam.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0), to); beam.position.set(x-x*.15, 8.4, z-z*.15); G.add(beam); floodBeams.push(beam);
+ });
+ const spot = new T.SpotLight(0xffe3b0, 900, 90, .8, .6, 1.4); spot.position.set(-26,18,-8); spot.target.position.set(0,0,4); spot.castShadow=true; spot.shadow.mapSize.set(1024,1024); spot.shadow.bias=-.0005; spot.shadow.normalBias=.02; G.add(spot); G.add(spot.target);
+ const spot2 = new T.SpotLight(0xcfe4ff, 500, 90, .9, .7, 1.4); spot2.position.set(26,18,12); spot2.target.position.set(0,0,0); G.add(spot2); G.add(spot2.target);
+ // 賽馬
+ const cols=[[0x6b3a1e,0xe63946],[0x2b1a12,0x2a9d8f],[0x8a5a2b,0xf4d35e],[0x4a2c1a,0x6a4cff]];
+ cols.forEach(([bc,sc],i)=>{ const h=makeHorse(bc,sc); h.scale.setScalar(1.35); G.add(h); horses.push({h, off:i*1.55, lane: i%2? 20.6: 22.4, sp: 1.0 + (i%2)*.04}); });
+ // 無人機群
+ droneFrames = [0,1,2,3].map(k => horseSilhouettePoints(k/4*Math.PI*2, droneN));
+ const dp = new Float32Array(droneN*3), dc = new Float32Array(droneN*3);
+ for(let i=0;i<droneN;i++){ dp[i*3]=droneFrames[0][i][0]*1.25; dp[i*3+1]=19.5+droneFrames[0][i][1]*1.25; dp[i*3+2]=-12; const c=new T.Color(i%3===0?0x6fe3ff:(i%3===1?0xffd27a:0xfff1c0)); dc[i*3]=c.r; dc[i*3+1]=c.g; dc[i*3+2]=c.b; }
+ const dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(dp,3)); dg.setAttribute('color', new T.BufferAttribute(dc,3));
+ drones = new T.Points(dg, new T.PointsMaterial({size:1.6, map:glowTex, vertexColors:true, transparent:true, blending:T.AdditiveBlending, depthWrite:false}));
+ drones.frustumCulled=false; G.add(drones);
+ return G;
+}
+function updateDubai(t, dt){
+ horses.forEach(o=>{ const a = t*.32*o.sp + o.off*.0 + o.off/ (o.lane/3.2) ; const rx=o.lane, rz=o.lane*.545;
+  const x=Math.cos(a)*rx, z=Math.sin(a)*rz; o.h.position.x=x; o.h.position.z=z;
+  const tx=-Math.sin(a)*rx, tz=Math.cos(a)*rz; o.h.rotation.y = Math.atan2(tx, tz) - Math.PI/2 + Math.PI; // 面向切線
+  animateHorse(o.h, t, 9);
+ });
+ // 無人機：隨進度組成駿馬；未開始時散佈成雲
+ const target = 1;
+ droneMix = T.MathUtils.damp(droneMix, target, 1.6, dt);
+ const f = (t*.9) % 4; const f0 = Math.floor(f), f1=(f0+1)%4, k = reduced.matches ? 0 : (f-f0);
+ const A = droneFrames[f0], B = droneFrames[f1];
+ const arr = drones.geometry.attributes.position.array;
+ const por = camera.aspect<1; const hs = por?1.6:1.75; const cx = por?0:-8, cy = por?19.5:18, cz = -12;
+ for(let i=0;i<droneN;i++){
+  const hx = (A[i][0]*(1-k) + B[i][0]*k)*hs, hy = (A[i][1]*(1-k) + B[i][1]*k)*hs;
+  const cloudA = t*.15 + i*.37; const sx = Math.cos(cloudA)*16 + Math.sin(i)*3, sy = 18 + Math.sin(cloudA*1.3+i)*4, sz = -16 + Math.cos(i*1.7)*5;
+  const gx = cx + hx, gy = cy + hy + (reduced.matches?0:Math.sin(t*2+i)*.06), gz = cz + (reduced.matches?0:Math.sin(t*1.5+i*.5)*.25);
+  const tx = sx*(1-droneMix) + gx*droneMix, ty = sy*(1-droneMix) + gy*droneMix, tz = sz*(1-droneMix) + gz*droneMix;
+  const j = i*3; const s = 1 - Math.exp(-3.5*dt);
+  arr[j] += (tx-arr[j])*s; arr[j+1] += (ty-arr[j+1])*s; arr[j+2] += (tz-arr[j+2])*s;
+ }
+ drones.geometry.attributes.position.needsUpdate = true;
+ drones.material.size = (camera.aspect<1?2.3:1.9) + (celebrate>0? celebrate*.6 : 0);
+ // 煙火：進度越高越熱鬧，答對時連續施放
+ fwTimer -= dt;
+ const rate = celebrate>0 ? .18 : (power.dubai>=4 ? .9 : 3.5);
+ if(fwTimer<=0 && !reduced.matches){ fwTimer = rate; const pal=[0xffd27a,0xff6b81,0x6fe3ff,0x9dffb0,0xffffff,0xd28bff]; burst(new T.Vector3((Math.random()-.5)*40, 22+Math.random()*9, -26-Math.random()*8), pal[Math.floor(Math.random()*pal.length)], 130); }
+ if(celebrate>0 && fwTimer> .2 && celebrate>.9){ fwTimer=.2; }
+}
+
+/* ---- 銀行防駭場景 ---- */
+let vaultDoor, shieldHex = [], shieldSphere, attacks, attackData=[], counterRings=[], vaultGlow, coreLight, dataRain;
+function hexRing(radius, tube, color, opacity){
+ const pts=[]; for(let i=0;i<=6;i++){ const a=i/6*Math.PI*2 + Math.PI/6; pts.push(new T.Vector3(Math.cos(a)*radius, Math.sin(a)*radius, 0)); }
+ const curve = new T.CatmullRomCurve3(pts, true, 'catmullrom', 0);
+ return new T.Mesh(new T.TubeGeometry(curve, 6, tube, 6, true), new T.MeshStandardMaterial({color, emissive:color, emissiveIntensity:1.6, transparent:true, opacity, roughness:.3, metalness:.4}));
+}
+function buildCyber(){
+ const G = new T.Group();
+ G.add(skyDome(0x02040c, 0x061428, 0x020812));
+ G.add(stars(400, 0x6fa8ff, .0));
+ const floor = new T.Mesh(new T.CircleGeometry(60, 64), new T.MeshStandardMaterial({color:0x050c1a, roughness:.35, metalness:.7})); floor.rotation.x=-Math.PI/2; floor.position.y=-4.2; floor.receiveShadow=true; G.add(floor);
+ const grid = new T.GridHelper(120, 60, 0x1d6fa8, 0x0d2f4f); grid.position.y=-4.18; grid.material.transparent=true; grid.material.opacity=.55; G.add(grid);
+ // 金庫
+ const vault = new T.Group();
+ const steel = new T.MeshStandardMaterial({color:0x3b4a66, roughness:.32, metalness:.85});
+ const brass = new T.MeshStandardMaterial({color:0xd9b25a, roughness:.28, metalness:.9});
+ const body = new T.Mesh(new T.CylinderGeometry(4.2,4.2,3.2,48), steel); body.rotation.x=Math.PI/2; body.position.z=-1.6; body.castShadow=true; body.receiveShadow=true; vault.add(body);
+ const frame = new T.Mesh(new T.TorusGeometry(4.25,.32,12,64), brass); frame.position.z=.05; vault.add(frame);
+ vaultDoor = new T.Group();
+ const door = new T.Mesh(new T.CylinderGeometry(3.9,3.9,.5,48), new T.MeshStandardMaterial({color:0x54688c, roughness:.25, metalness:.9})); door.rotation.x=Math.PI/2; door.castShadow=true; vaultDoor.add(door);
+ const ring2 = new T.Mesh(new T.TorusGeometry(3.1,.12,10,64), brass); ring2.position.z=.28; vaultDoor.add(ring2);
+ const hub = new T.Mesh(new T.CylinderGeometry(.7,.8,.5,24), brass); hub.rotation.x=Math.PI/2; hub.position.z=.45; vaultDoor.add(hub);
+ for(let i=0;i<3;i++){ const spoke=new T.Mesh(new T.BoxGeometry(4.6,.18,.18), brass); spoke.position.z=.5; spoke.rotation.z=i*Math.PI/3; vaultDoor.add(spoke); const knob=new T.Mesh(new T.SphereGeometry(.22,12,8), brass); knob.position.set(Math.cos(i*Math.PI/3)*2.3, Math.sin(i*Math.PI/3)*2.3, .55); vaultDoor.add(knob); const knob2=knob.clone(); knob2.position.multiplyScalar(-1); knob2.position.z=.55; vaultDoor.add(knob2); }
+ for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; const bolt=new T.Mesh(new T.CylinderGeometry(.14,.14,.2,10), brass); bolt.rotation.x=Math.PI/2; bolt.position.set(Math.cos(a)*3.55, Math.sin(a)*3.55, .3); vaultDoor.add(bolt); }
+ vaultDoor.position.z=.1; vault.add(vaultDoor);
+ // 金庫上方標誌：發光盾牌符號
+ vaultGlow = new T.Sprite(new T.SpriteMaterial({map:glowTex, color:0x6fe3ff, blending:T.AdditiveBlending, depthWrite:false, opacity:.55})); vaultGlow.scale.setScalar(11); vaultGlow.position.z=.6; vault.add(vaultGlow);
+ vault.position.set(0,0,-1); G.add(vault);
+ // 六角能量防護罩
+ for(let i=0;i<4;i++){ const h = hexRing(5.4 + i*.55, .07, i%2?0x6fe3ff:0x7df5dc, .9); h.rotation.z = i*.26; shieldHex.push(h); G.add(h); }
+ shieldSphere = new T.Mesh(new T.IcosahedronGeometry(6.2, 2), new T.MeshBasicMaterial({color:0x4fd8ff, wireframe:true, transparent:true, opacity:.12, blending:T.AdditiveBlending, depthWrite:false})); G.add(shieldSphere);
+ const shell = new T.Mesh(new T.SphereGeometry(6.1, 32, 24), new T.MeshBasicMaterial({color:0x2fb8ff, transparent:true, opacity:.05, blending:T.AdditiveBlending, depthWrite:false, side:T.DoubleSide})); G.add(shell); shieldSphere.userData.shell = shell; G.add(shell);
+ // 紅色攻擊流
+ const AN = 140; const ap = new Float32Array(AN*3); attackData=[];
+ for(let i=0;i<AN;i++){ attackData.push(spawnAttack(i/AN)); }
+ const ag = new T.BufferGeometry(); ag.setAttribute('position', new T.BufferAttribute(ap,3));
+ attacks = new T.Points(ag, new T.PointsMaterial({color:0xff3b55, size:1.0, map:glowTex, transparent:true, blending:T.AdditiveBlending, depthWrite:false})); attacks.frustumCulled=false; G.add(attacks);
+ // 資料雨（背景）
+ const RN=300, rp=new Float32Array(RN*3); for(let i=0;i<RN;i++){ rp[i*3]=(Math.random()-.5)*70; rp[i*3+1]=Math.random()*40-5; rp[i*3+2]=-20-Math.random()*25; }
+ const rg=new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(rp,3));
+ dataRain = new T.Points(rg, new T.PointsMaterial({color:0x2f7fd0, size:.35, map:glowTex, transparent:true, opacity:.7, blending:T.AdditiveBlending, depthWrite:false})); G.add(dataRain);
+ // 反擊環池
+ for(let i=0;i<4;i++){ const r=new T.Mesh(new T.TorusGeometry(1,.08,8,64), new T.MeshBasicMaterial({color:0x7df5dc, transparent:true, opacity:0, blending:T.AdditiveBlending, depthWrite:false})); r.userData.life=99; counterRings.push(r); G.add(r); }
+ coreLight = new T.PointLight(0x6fe3ff, 60, 40, 1.6); coreLight.position.set(0,1,6); G.add(coreLight);
+ const red = new T.PointLight(0xff3050, 40, 50, 1.6); red.position.set(-12,6,10); G.add(red);
+ const key = new T.DirectionalLight(0xbcd8ff, 2.2); key.position.set(6,10,12); key.castShadow=true; key.shadow.mapSize.set(1024,1024); key.shadow.camera.left=-14; key.shadow.camera.right=14; key.shadow.camera.top=14; key.shadow.camera.bottom=-14; key.shadow.bias=-.0006; G.add(key);
+ return G;
+}
+function spawnAttack(u){
+ const side = Math.random(); const from = new T.Vector3();
+ if(side<.5){ from.set((Math.random()<.5?-1:1)*(16+Math.random()*8), (Math.random()-.5)*14, 6+Math.random()*10); }
+ else { from.set((Math.random()-.5)*30, 8+Math.random()*8, 4+Math.random()*12); }
+ return {from, u: u||0, sp: .18+Math.random()*.16, hit:false, ang: Math.random()*Math.PI*2};
+}
+let ringIdx=0, ringTimer=0;
+function updateCyber(t, dt){
+ const p = power.cyber; // 0..4
+ vaultDoor.rotation.z = reduced.matches ? 0 : t*.25;
+ shieldHex.forEach((h,i)=>{ const active = i < p; h.visible = true; h.material.opacity = active ? .95 : .18; h.material.emissiveIntensity = active ? 1.8 + Math.sin(t*3+i)*.4 : .3;
+  const dir = i%2 ? 1 : -1; if(!reduced.matches){ h.rotation.z += dir*dt*(.25+i*.08); h.rotation.x = Math.sin(t*.4+i)*.25; h.rotation.y = Math.cos(t*.3+i)*.35; } });
+ const strength = .08 + p*.2;
+ shieldSphere.material.opacity = strength*.6; shieldSphere.userData.shell.material.opacity = .03 + p*.035;
+ if(!reduced.matches){ shieldSphere.rotation.y = t*.15; shieldSphere.rotation.x = t*.08; }
+ vaultGlow.material.opacity = .35 + p*.12 + (celebrate>0?celebrate*.4:0);
+ coreLight.intensity = 40 + p*25;
+ // 攻擊
+ const arr = attacks.geometry.attributes.position.array;
+ const shieldR = 5.6;
+ attackData.forEach((a,i)=>{
+  a.u += dt*a.sp*(1 + (attackPulse>0?.8:0));
+  const e = a.u; const x = a.from.x*(1-e), y = a.from.y*(1-e), z = a.from.z*(1-e) + .5*e;
+  const r = Math.hypot(x,y,z);
+  const blocked = p>0 && r < shieldR + .3 && e < 1;
+  if(e>=1 || blocked){ if(blocked && p>=2 && Math.random()<.25){ launchRing(); } attackData[i] = spawnAttack(0); return; }
+  arr[i*3]=x; arr[i*3+1]=y; arr[i*3+2]=z;
+ });
+ attacks.geometry.attributes.position.needsUpdate = true;
+ attacks.material.color.setHex(p>=3 ? 0xff5a6e : 0xff2f4a);
+ // 反擊環
+ ringTimer -= dt; if(p>=1 && ringTimer<=0 && !reduced.matches){ ringTimer = 1.6 - p*.25; launchRing(); }
+ counterRings.forEach(r=>{ r.userData.life += dt; const L=r.userData.life; if(L<1.4){ const k=L/1.4; r.scale.setScalar(1 + k*16); r.material.opacity = (1-k)*.8; } else r.material.opacity=0; });
+ // 資料雨
+ if(!reduced.matches){ const rp = dataRain.geometry.attributes.position.array; for(let i=0;i<rp.length/3;i++){ rp[i*3+1] -= dt*6; if(rp[i*3+1] < -6) rp[i*3+1] = 34; } dataRain.geometry.attributes.position.needsUpdate = true; }
+}
+function celebrateFX(){ if(!scene || reduced.matches) return; if(stage==='dubai'){ const pal=[0xffd27a,0xff6b81,0x6fe3ff,0x9dffb0,0xffffff,0xd28bff]; [[-14,24,-24],[12,27,-26],[0,31,-30],[-22,20,-22],[20,22,-28]].forEach((q,i)=>setTimeout(()=>{ if(stage==='dubai') burst(new T.Vector3(...q), pal[(i+power.dubai)%pal.length], 150); }, i*260)); } else { for(let i=0;i<3;i++) setTimeout(launchRing, i*220); } }
+function launchRing(){ const r = counterRings[ringIdx++ % counterRings.length]; r.userData.life = 0; r.scale.setScalar(1); }
+
+/* ---- 鏡頭 Rig ---- */
+rig = { mode:0, yaw:.0, pitch:.25, dist:1, sph:new T.Spherical(30,.9,0), goalSph:new T.Spherical(), pos:new T.Vector3(), look:new T.Vector3(0,6,0), goalPos:new T.Vector3(), goalLook:new T.Vector3(), free:{theta:.3, phi:1.1, radius:30}, pointers:new Map(), pinch:0 };
+const camPresets = {
+ dubai:{ cine:{look:[0,8,-4]}, close:{look:[1.5,16,-12]} },
+ cyber:{ cine:{look:[0,0,0]}, close:{look:[0,0,0]} }
+};
+function desiredCamera(t, aspect){
+ const portrait = aspect < 1; const quiet = reduced.matches;
+ const k = portrait ? 1.55 : 1;
+ if(rig.mode===2){ const s=rig.free; return { pos:new T.Vector3().setFromSpherical(new T.Spherical(s.radius, s.phi, s.theta)).add(new T.Vector3(...camPresets[stage].cine.look)), look:new T.Vector3(...camPresets[stage].cine.look) }; }
+ if(stage==='dubai'){
+  if(rig.mode===0){ const a = quiet ? .35 : .35 + Math.sin(t*.07)*.45; const r = portrait ? 43 : 40; return { pos:new T.Vector3(Math.sin(a)*r, (portrait?15:12), Math.cos(a)*r + 2), look:new T.Vector3(portrait?0: -3, portrait?12.5:9.5, -5) }; }
+  const a = quiet ? .1 : .1 + Math.sin(t*.12)*.18; const r = (portrait? 24 : 19); return { pos:new T.Vector3(1.5 + Math.sin(a)*r, 16.5 + (portrait?1:0), -12 + Math.cos(a)*r), look:new T.Vector3(1.5, 17, -12) };
+ }
+ if(rig.mode===0){ const a = quiet ? .25 : .25 + Math.sin(t*.09)*.5; const r = 19*k; return { pos:new T.Vector3(Math.sin(a)*r, (portrait?4:3) + Math.sin(t*.2)*.6, Math.cos(a)*r), look:new T.Vector3(portrait?0:-1.5, portrait?1.2:0, 0) }; }
+ const a = quiet ? -.2 : -.2 + Math.sin(t*.15)*.15; const r = portrait? 15 : 12.5; return { pos:new T.Vector3(Math.sin(a)*r, 1.5, Math.cos(a)*r), look:new T.Vector3(0, .3, 0) };
+}
+function setCamMode(m){ rig.mode=m; document.querySelectorAll('#cams button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.cam===m))); if(m===2){ // 從目前位置開始
+  const look = new T.Vector3(...camPresets[stage].cine.look); const off = camera.position.clone().sub(look); const s = new T.Spherical().setFromVector3(off); rig.free.theta=s.theta; rig.free.phi=s.phi; rig.free.radius=s.radius; } }
+document.querySelectorAll('#cams button').forEach(b=>b.onclick=()=>setCamMode(+b.dataset.cam));
+
+function bindFreeControls(el){
+ el.addEventListener('pointerdown', e=>{ rig.pointers.set(e.pointerId, {x:e.clientX, y:e.clientY}); el.setPointerCapture?.(e.pointerId); });
+ el.addEventListener('pointermove', e=>{ if(!rig.pointers.has(e.pointerId)) return; const p=rig.pointers.get(e.pointerId); const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+  if(rig.mode!==2) setCamMode(2);
+  if(rig.pointers.size===1){ rig.free.theta -= dx*.006; rig.free.phi = Math.min(1.5, Math.max(.25, rig.free.phi - dy*.006)); }
+  else if(rig.pointers.size===2){ const pts=[...rig.pointers.values()]; const d=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y); if(rig.pinch) rig.free.radius = Math.min(80, Math.max(6, rig.free.radius * rig.pinch/d)); rig.pinch=d; }
+ });
+ const end = e=>{ rig.pointers.delete(e.pointerId); if(rig.pointers.size<2) rig.pinch=0; };
+ el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+ el.addEventListener('wheel', e=>{ e.preventDefault(); if(rig.mode!==2) setCamMode(2); rig.free.radius = Math.min(80, Math.max(6, rig.free.radius * (1 + Math.sign(e.deltaY)*.08))); }, {passive:false});
+}
+
+function setStageScene(){ if(!scene) return; dubaiG.visible = stage==='dubai'; cyberG.visible = stage==='cyber'; scene.fog.color.setHex(stage==='dubai'?0x141a36:0x04101f); renderer.setClearColor(stage==='dubai'?0x0a1030:0x02060f); snapCam = true; }
+let snapCam = true, elapsed = 0, attackPulseDummy;
+
+function resize(){
+ const w = view.clientWidth, h = view.clientHeight; if(!w||!h) return;
+ const mobile = Math.min(innerWidth, innerHeight) < 700 || innerWidth < 900;
+ if(renderer){ renderer.setPixelRatio(Math.min(devicePixelRatio||1, mobile?1.75:2)); renderer.setSize(w,h,false); }
+ if(camera){ camera.aspect = w/h; camera.fov = camera.aspect<1 ? 62 : 48; camera.updateProjectionMatrix(); }
+ const f=$('flat'); f.width=Math.floor(w*Math.min(devicePixelRatio||1,1.75)); f.height=Math.floor(h*Math.min(devicePixelRatio||1,1.75));
+}
+function frame(){
+ const dt = Math.min(clock.getDelta(), .05); if(!document.hidden) elapsed += dt;
+ const t = elapsed;
+ if(celebrate>0) celebrate = Math.max(0, celebrate - dt*.45);
+ if(attackPulse>0) attackPulse = Math.max(0, attackPulse - dt*1.2);
+ if(stage==='dubai') updateDubai(t, dt); else updateCyber(t, dt);
+ // 煙火更新（共用）
+ for(let i=fireworks.length-1;i>=0;i--){ const f=fireworks[i]; f.life+=dt; const a=f.pts.geometry.attributes.position.array; for(let j=0;j<f.v.length;j++){ a[j*3]+=f.v[j].x*dt; a[j*3+1]+=f.v[j].y*dt - dt*f.life*1.2; a[j*3+2]+=f.v[j].z*dt; f.v[j].multiplyScalar(1-dt*1.1); } f.pts.geometry.attributes.position.needsUpdate=true; f.pts.material.opacity = Math.max(0, 1-f.life/f.max); if(f.life>f.max){ scene.remove(f.pts); f.pts.geometry.dispose(); f.pts.material.dispose(); fireworks.splice(i,1); } }
+ const d = desiredCamera(t, camera.aspect);
+ if(snapCam || reduced.matches){ camera.position.copy(d.pos); rig.look.copy(d.look); snapCam=false; }
+ else { const l = 1-Math.exp(-2.6*dt); camera.position.lerp(d.pos, l); rig.look.lerp(d.look, l); }
+ camera.lookAt(rig.look);
+ renderer.render(scene, camera);
+}
+function syncLoop(){ if(!renderer) return; if(document.hidden){ renderer.setAnimationLoop(null); } else { clock.getDelta(); renderer.setAnimationLoop(frame); } }
+document.addEventListener('visibilitychange', syncLoop);
+
+/* ---- 2D 備援 ---- */
+let flatRAF = 0;
+function start2D(){
+ document.body.classList.add('fallback');
+ const c=$('flat'), g=c.getContext('2d'); let t0=performance.now(), last=t0;
+ function draw(now){ const dt=Math.min((now-last)/1000,.05); last=now; const t=(now-t0)/1000; const w=c.width, h=c.height; const dpr=w/Math.max(1,c.clientWidth);
+  if(stage==='dubai'){
+   const grd=g.createLinearGradient(0,0,0,h); grd.addColorStop(0,'#050a22'); grd.addColorStop(1,'#2a2238'); g.fillStyle=grd; g.fillRect(0,0,w,h);
+   g.fillStyle='#0a1226'; for(let i=0;i<18;i++){ const bw=w/18, bh=(20+((i*37)%50))*dpr; g.fillRect(i*bw, h*.62-bh, bw*.8, bh+h); }
+   g.fillStyle='#6b4a2c'; g.beginPath(); g.ellipse(w/2,h*.8,w*.48,h*.14,0,0,Math.PI*2); g.fill();
+   for(let i=0;i<4;i++){ const a=t*.6+i*1.5; const x=w/2+Math.cos(a)*w*.4, y=h*.8+Math.sin(a)*h*.1; g.fillStyle=['#e63946','#2a9d8f','#f4d35e','#6a4cff'][i]; g.fillRect(x-10*dpr,y-8*dpr,20*dpr,10*dpr); }
+   const fr=droneFrames[Math.floor(t*3)%4]||[]; const m=power.dubai>=1?1:.3; g.fillStyle='#ffd27a';
+   fr.forEach((p,i)=>{ const x=w/2+p[0]*w/26*m + (1-m)*Math.sin(i)*w*.3, y=h*.34 - p[1]*w/26*m; g.beginPath(); g.arc(x,y,2.2*dpr,0,Math.PI*2); g.fill(); });
+  } else {
+   g.fillStyle='#02060f'; g.fillRect(0,0,w,h);
+   g.strokeStyle='#1d6fa8'; for(let i=0;i<10;i++){ g.beginPath(); g.moveTo(0,h*.6+i*h*.04); g.lineTo(w,h*.6+i*h*.04); g.stroke(); }
+   g.fillStyle='#54688c'; g.beginPath(); g.arc(w/2,h*.45,w*.16,0,Math.PI*2); g.fill();
+   for(let k=0;k<4;k++){ g.strokeStyle = k<power.cyber ? '#6fe3ff' : '#1c3a55'; g.lineWidth=2*dpr; g.beginPath(); for(let i=0;i<=6;i++){ const a=i/6*Math.PI*2+Math.PI/6+t*.2*(k%2?1:-1); const r=w*(.22+k*.035); const x=w/2+Math.cos(a)*r, y=h*.45+Math.sin(a)*r; i?g.lineTo(x,y):g.moveTo(x,y);} g.stroke(); }
+   g.fillStyle='#ff3b55'; for(let i=0;i<30;i++){ const u=((t*.25+i/30)%1); const sx=(i%2?-.05:1.05)*w, sy=((i*53)%100)/100*h*.6; const stop = power.cyber>0?.3:.05; const uu=Math.min(u,1-stop); g.beginPath(); g.arc(sx+(w/2-sx)*uu, sy+(h*.45-sy)*uu, 2.5*dpr,0,Math.PI*2); g.fill(); }
+  }
+  flatRAF = requestAnimationFrame(draw);
+ }
+ droneFrames = [0,1,2,3].map(k => horseSilhouettePoints(k/4*Math.PI*2, droneN));
+ resize(); flatRAF = requestAnimationFrame(draw);
+}
+
+function init3D(){
+ try{
+  renderer = new T.WebGLRenderer({canvas:$('gl'), antialias:true, alpha:false, powerPreference:'high-performance'});
+ }catch(e){ renderer=null; }
+ if(!renderer || !renderer.getContext()){ renderer=null; start2D(); return; }
+ renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+ renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+ scene = new T.Scene(); scene.fog = new T.Fog(0x141a36, 70, 170);
+ camera = new T.PerspectiveCamera(50, 1, .1, 400);
+ scene.add(new T.HemisphereLight(0x8fb4ff, 0x2a1c14, .55));
+ const moon = new T.DirectionalLight(0x9fb8ff, .6); moon.position.set(-10,20,10); scene.add(moon);
+ dubaiG = buildDubai(); cyberG = buildCyber(); scene.add(dubaiG); scene.add(cyberG);
+ bindFreeControls($('gl'));
+ resize(); setStageScene();
+ new ResizeObserver(()=>resize()).observe(view);
+ renderer.setAnimationLoop(frame);
+ $('gl').addEventListener('webglcontextlost', e=>{ e.preventDefault(); renderer.setAnimationLoop(null); start2D(); });
+}
+init3D();
+render();
+window.__w7dual = { get stage(){return stage}, get step(){return step}, get power(){return power}, get cam(){return rig.mode}, solved:()=>solved.slice(), renderer:()=>renderer, dbg:()=>({frames:droneFrames.map(f=>f.length), all:Array.from(drones.geometry.attributes.position.array), cam:camera.position.toArray(), mix:droneMix, f0:droneFrames[0].slice(0,6)}) };
+</script>
+</body></html>
