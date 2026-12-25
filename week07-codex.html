@@ -202,6 +202,7 @@ input{width:100%;padding:10px;font:inherit;border:1px solid #bbb5a8;border-radiu
  .lessons .card .zh{line-height:1.4}
 
 }
+.norad3d{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border:1px solid #b7cabe;border-radius:24px;background:#edf4ea;color:#17604a;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:10px}
 </style>
 <header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small><span class="wide">第七週 2026/12/23 · 圖解易懂版（Codex）</span><span class="short">· 第7週 12/23</span></small></div><a href="week07.html"><span class="wide">← 切回原本第七週</span><span class="short">← 原版</span></a></header>
 <nav aria-label="快速跳轉"></nav>
@@ -583,6 +584,7 @@ function story(){
  main.innerHTML=`<article><div class="bar">${names.map((n,k)=>btn(n+` ${k?3:1} 篇`,'article',[0,1,4][k],cat(i)===k?'active':'')).join('')}</div>
  <div class="bar">${cat(i)?texts.map((u,k)=>cat(k)===cat(i)?btn(num(k)+' '+stories[k][0],'article',k,k===i?'active':''):'').join(''):''}</div>
  <div class="label">NEWS ${num(i)}　／　${names[cat(i)]}</div><h2>${t.title.replace('快報｜','')}</h2>
+ ${t.id==="norad"?'<a class="norad3d" href="week07-norad-3d.html">🎄 3D 沉浸劇情遊戲</a>':""}
  <div class="hero">${photo(t)}<div class="digest"><h3><span class="badge">30 秒</span>一句話看懂</h3><p><em>${p[0]}</em>${s[1]}</p>
  ${s.slice(2,5).map((k,j)=>`<div class="point"><b>${k.split('|')[0]}</b><span><em>${p[j+1]}</em>${k.split('|')[1]}</span></div>`).join('')}</div></div>
  <div class="diagram"><h3>${s[5]}</h3>${diagram(i)}</div>
