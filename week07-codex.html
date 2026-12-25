@@ -88,6 +88,10 @@ em{display:block;color:#a73e28;font:italic bold 19px/1.4 Georgia,serif}
 #phase{color:var(--red);font-weight:bold;min-height:28px}
 #term{font:700 clamp(32px,4vw,52px)/1.1 Georgia,serif;margin:10px 0}
 .tile,.face{border-radius:16px;text-align:left;padding:16px}
+.hardWords{gap:8px;align-items:stretch}
+.hardWords .tile{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;line-height:1.4}
+.hardWords .tile>span:first-child{min-width:0;overflow-wrap:anywhere}
+.hardWords .ipa,.hardMeaning{display:block}
 .tile img{aspect-ratio:2;border-radius:10px;margin-bottom:10px}
 .tile .word{display:block;font-size:22px}
 .face{width:100%;text-align:center;background:#fff1db;min-height:180px;margin:12px 0}
@@ -480,6 +484,13 @@ function words(){
 
 
 const cat=i=>i===0?0:i<4?1:2
+function hardWord([w,zh,no]){
+ const c=byWord.get(nkey(w)),meaning=zh?.trim()||c?.zh?.trim()
+ const info=c?[c.pos,c.ipa].filter(Boolean).join('　'):''
+ return btn(`<span><strong>${no==null?'':no+'. '}${esc(w)}</strong>
+ ${info?`<span class="ipa">${esc(info)}</span>`:''}
+ <span class="hardMeaning">${esc(meaning)}</span></span><span aria-label="播放發音">🔊</span>`,'hardSay',w,'tile')
+}
 function story(){
  const i=article,t=texts[i],p=phrases[i],s=stories[i],z=t.zh.flat(),a=sentences[i]
  main.innerHTML=`<article><div class="bar">${names.map((n,k)=>btn(n+` ${k?3:1} 篇`,'article',[0,1,4][k],cat(i)===k?'active':'')).join('')}</div>
@@ -492,8 +503,12 @@ function story(){
  <div class="reading hidden">${t.paras.flat().map((v,j)=>`<div class="line" id="s${j}">${sound(a[j])}<div>${en(a[j],v.replace(/\[\[(.*?)\]\]/g,'$1').replace(/{\d*\|([^}]+)}/g,'<mark>$1</mark>'))}<p class="zh">${z[j]}</p></div></div>`).join('')}</div>
  ${t.q?`<div class="card"><b>Question</b>${sound(t.q)}${en(t.q)}<details><summary>Answer　點開看答案</summary>${sound(t.a)}${en(t.a)}</details></div>`:''}
  <details><summary>課文筆記</summary>${t.note}</details>
- <h3 style="margin:24px 0">本篇較難單字</h3><div class="grid">${t.vocab.map(([w,zh,no])=>btn(`<strong>${no==null?'':no+'. '}${w}</strong><br>${zh||byWord.get(nkey(w))?.zh||''}`,'vocab',w,'tile')).join('')}</div>
+ <h3 style="margin:24px 0">本篇較難單字</h3><div class="grid hardWords">${t.vocab.map(hardWord).join('')}</div>
  <div class="bar">${i?btn('‹ 上一篇','article',i-1):''}${btn('本篇文法','grammar',i)}${i<6?btn('下一篇 ›','article',i+1):''}</div></article>`
+ for(const el of main.querySelectorAll('.hardMeaning:empty')){
+  const w=el.closest('button').dataset.arg
+  dict.then(d=>{el.textContent=cands(w).map(k=>Object.hasOwn(d,k)?d[k]:'').find(Boolean)||''})
+ }
  positionControls()
 }
 function positionControls(){
@@ -712,6 +727,7 @@ document.addEventListener('click',e=>{
  const {do:action,arg}=b.dataset,playing=$('#echo')?.textContent.includes('暫停')
  stop()
  switch(action){
+ case 'hardSay':
  case 'say':say(arg);break
  case 'close':modal.close();break
  case 'collect':save(lookup.w,$('dialog input').value.trim(),lookup.s);modal.close();break
