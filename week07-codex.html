@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新聞英文｜第七週・圖解易懂版（Codex）</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f49;--red:#c74832;--line:#dedbd0;--gold:#ffc95f}
+body{margin:0;background:#faf8f0;color:var(--ink);font:16px/1.7 Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+main,header,nav{width:min(1120px,92%);margin:auto}
+header,.brand,.row,h3,nav,.label,.formula{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{padding:24px 0 19px;border-bottom:3px solid}
+h1,h2,h3,h4,p{margin:0}
+h1{font:900 34px "Noto Serif TC","Noto Serif CJK TC",serif;letter-spacing:2px}
+.brand small{border-left:1px solid #bbb5a8;padding-left:18px;margin-left:6px;font-weight:bold;font-size:15px}
+a{color:inherit;text-decoration:none}
+header a,button,nav a{white-space:nowrap;cursor:pointer}
+header a{font-size:14px;font-weight:bold}
+nav{padding:18px 0;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a,button,.jump{border:1px solid #d5d4cb;border-radius:30px;background:#fffef9;padding:8px 14px;font:600 14px/1.5 Arial,sans-serif;color:var(--ink)}
+nav a:nth-last-child(-n+2){background:#ffedca;border-color:#efdaad}
+nav a.active,nav a:hover,button:hover,.jump:hover,button.playing{background:var(--ink);color:white}
+article,section{padding:32px 0 46px;border-bottom:2px solid}
+.label{font-weight:bold;color:var(--red);font-size:14px;letter-spacing:2px;gap:10px}
+.label:after{content:"";width:55px;height:2px;background:#e8aa42}
+h2{font:900 clamp(29px,3.4vw,46px)/1.35 "Noto Serif TC","Noto Serif CJK TC",serif;margin:9px 0 24px;letter-spacing:.01em;text-wrap:balance}
+.hero{display:grid;grid-template-columns:1.13fr 1fr;gap:24px}
+img{display:block;width:100%;object-fit:cover}
+.hero img{height:100%;min-height:310px;max-height:430px;border-radius:18px}
+.digest,.card,details{background:#fffefa;border:1px solid var(--line);border-radius:18px;padding:24px}
+.digest{background:#fff1db;border-color:#ecd8b7;display:flex;flex-direction:column;justify-content:center;padding:24px 28px}
+h3{font-size:22px;line-height:1.4}
+.badge,.point b{font-size:14px;border-radius:8px;padding:4px 10px;background:var(--red);color:white;white-space:nowrap}
+.digest p{font-size:20px;font-weight:bold;line-height:1.6;margin:12px 0 16px;padding-bottom:16px;border-bottom:1px dashed #cfb990}
+.point{display:flex;align-items:baseline;gap:12px;margin:5px 0}
+.point b{background:#ffe0cb;color:#a73e28;padding:2px 10px}
+.diagram{margin:22px 0 32px;border-radius:18px;background:var(--ink);color:white;padding:21px 26px 16px}
+.diagram h3{font-size:19px;gap:9px}
+.diagram h3:before{content:"✦";color:var(--gold);font-size:23px}
+.diagram svg{display:block;width:100%;height:auto;margin:auto;max-width:900px}
+@media(max-width:740px){.diagram svg{max-width:380px}}
+.reading{margin:0 auto}
+.line{display:flex;gap:16px;padding:19px 0;border-bottom:1px solid var(--line)}
+.en{font:21px/1.55 Georgia,serif}
+.zh{color:#536371;margin-top:5px}
+.hidden .zh{display:none}
+mark{background:linear-gradient(transparent 72%,#ffdfac 72%);color:#ac3926;font-weight:bold}
+.sound{width:39px;height:39px;flex:none;padding:0;border:0;background:#fbe5d8;color:#b4432c;display:grid;place-items:center}
+.sound svg{width:21px}
+details{margin-top:18px;padding:16px 20px}
+summary{cursor:pointer;font-weight:bold}
+details p{margin-top:12px}
+details b{color:var(--red)}
+.jump{display:inline-block;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grammar{grid-template-columns:repeat(2,minmax(0,1fr))}
+section h3{margin:30px 0 16px}
+.card{padding:20px}
+.card img{aspect-ratio:1.8;border-radius:10px;margin-bottom:15px}
+h4{font-size:19px;line-height:1.4}
+.word{font:700 26px/1.2 Georgia,serif}
+.card p{margin-top:10px}
+.ipa{font-size:15px;color:#52657a}
+.formula{flex-wrap:wrap;gap:6px;margin:15px 0}
+.formula b{border-radius:14px;padding:4px 10px;background:#dcebf1}
+.formula b:nth-of-type(2){background:#ffd7c7}
+.formula b:nth-of-type(3){background:#ffe6af}
+.example{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);display:flex;gap:10px}
+.example .en{font-size:18px}
+.trap{background:#faf5e9;padding:10px;border-radius:10px;font-size:15px}
+@media(max-width:960px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{gap:14px;grid-template-columns:1fr 1fr}.digest{padding:18px}.digest p{font-size:18px}.point{font-size:15px;gap:7px}.diagram{padding:16px}.brand small{font-size:13px}nav a{padding:7px 11px}}
+@media(max-width:740px){
+header{position:relative;display:block;padding:15px 0 10px}.brand{flex-wrap:wrap;gap:6px}.brand small{width:100%;border:0;padding:0;margin:0}header a{position:absolute;right:0;top:24px;font-size:13px}h1{font-size:26px}.brand svg{width:34px}
+nav{flex-wrap:nowrap;overflow:auto;padding:12px 0}article,section{padding:22px 0 30px}.hero,.grid{grid-template-columns:minmax(0,1fr)}.hero img{min-height:0;aspect-ratio:1.55;height:auto}h2{margin-bottom:16px}h3{font-size:20px}.diagram{margin:14px 0 24px;padding:14px 12px}.diagram h3{font-size:17px}.line{gap:10px}.en{font-size:19px}.sound{width:36px;height:36px}.card{padding:16px}}
+</style>
+<header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small>第七週 2026/12/23 · 圖解易懂版（Codex）</small></div><a href="week07.html">← 切回原本第七週</a></header>
+<nav aria-label="快速跳轉"></nav>
+<main></main>
+<script src="week07-data.js"></script>
+<script src="week07-audio.js"></script>
+<script>
+const stories=[
+['聖誕追蹤','一通孩子打錯的電話，讓北美空防司令部（NORAD）多了一項平安夜任務。','主角|負責守護北美領空的 NORAD','任務|用雷達和衛星追蹤聖誕老人的行蹤','參與|平安夜凌晨 4 點起可打電話，也能上網查詢','從一通電話到全球追蹤',['1955 年','孩子誤撥防空專線','開口找聖誕老人'],['1958 年','NORAD 接手','延續聖誕傳統'],['追蹤工具','雷達與衛星','掌握飛行路線'],['平安夜','凌晨 4 點開放來電','noradsanta.org']],
+['西雅圖大雪','聖誕週風暴才剛開始橫越美國，大雪就讓旅客困在西雅圖機場。','主角|準備從西雅圖搭機的旅客','原因|暴風雪帶來大量降雪','影響|旅客受困，風暴還將橫越全美','風暴如何影響行程？',['起點','聖誕週風暴來襲','西雅圖降下大雪'],['當地影響','機場旅客受困','無法按原定行程出發'],['後續動向','風暴繼續移動','開始橫越美國']],
+['晶片轉運','美國商務部長盧特尼克否認自己曾阻撓政府打擊晶片轉運至中國。','主角|美國商務部長盧特尼克','爭議|是否阻撓打擊晶片轉運的行動','回應|他稱這則報導不實','誰說了什麼？',['報導指稱','盧特尼克曾出手阻撓','打擊晶片轉運中國的行動'],['盧特尼克回應','用 false 形容這則報導','表示報導內容不實']],
+['銀髮族困境','物價漲得比社會安全福利快，許多美國長者每個月都得精打細算。','主角|靠社會安全福利生活的長者','原因|福利增加的速度追不上通膨','結果|同一筆錢能買到的東西變少了','哪一邊漲得快？',['生活成本','物價上漲較快','日常開銷增加'],['社會安全福利','給付增幅較小','購買力下降']],
+['銀行與 AI','駭客用 AI 加快攻擊速度，銀行得搶先更新防護，才能守住客戶的錢。','主角|銀行資安團隊與駭客','變化|AI 讓攻擊更快、更難被發現','對策|持續更新技術，搶先防堵新威脅','銀行為什麼要和時間賽跑？',['過去','像玩貓捉老鼠','一方出招，另一方拆招'],['現在','AI 加速攻擊','新手法更難察覺'],['銀行的對策','與時間賽跑','防護技術得領先一步']],
+['杜拜賽馬','杜拜把賽馬和空中光影秀排在同一天，讓全家都能來過節。','主角|杜拜賽馬嘉年華主辦單位','亮點|無人機在空中排出立體奔馬，搭配煙火','目的|吸引家庭、遊客和年輕人一起參加','比賽日多了哪些看頭？',['傳統比賽日','焦點在賽馬與騎師','主要吸引運動迷'],['今年的嘉年華','加上 3D 無人機秀和煙火','音樂與燈光吸引更多觀眾']],
+['難民城市','建築師想在烏干達北部打造一座讓難民能長住、工作又能自己種糧的城市。','主角|建築師 Bjarke Ingels 與難民社群','規畫|用在地建材蓋房子，靠太陽能供電','願景|未來可望容納 15 萬 5 千人','從臨時避難到長久安居',['傳統難民營','以臨時安置為主','仰賴慈善援助'],['難民城市','永久社區，力求自給自足','能工作、經營市場和種糧']]
+]
+const icons=[
+'M8 3H4Q1 4 4 12T19 22Q22 22 22 17L16 14L13 17Q9 15 7 11L10 8Z',
+'M3 21V9L12 3L21 9V21ZM8 21V13H16V21M12 3V0H19V3Z',
+'M4 5Q0 21 18 19ZM11 12L18 5M15 2Q22 2 22 9M8 19L5 23H17',
+'M12 2A10 10 0 1 0 12.01 2M12 6V12L17 15',
+'M12 1V23M2 6L22 18M2 18L22 6M8 3L12 7L16 3M8 21L12 17L16 21',
+'M2 12L10 9L11 3Q12 0 13 3L14 9L22 12V15L14 14L13 19L16 21H8L11 19L10 14L2 15Z',
+'M2 7L9 3L16 7L22 3V18L16 22L9 18L2 22ZM9 3V18M16 7V22',
+'M4 3H20V22H4ZM8 8H16M8 12H16M8 16H13',
+'M2 4H22V18H10L5 22V18H2ZM7 11H17',
+'M2 20L9 12L13 15L22 4M14 4H22V12',
+'M2 5H22V20H2ZM2 10H22M6 16H11',
+'M12 2L21 6V12Q20 19 12 23Q4 19 3 12V6ZM8 12L11 15L16 9',
+'M14 1L4 14H11L9 23L21 9H14Z',
+'M4 22V3L20 3V14H4M9 3V14M15 3V14M4 8H20',
+'M12 2V7M12 17V22M2 12H7M17 12H22M5 5L9 9M15 15L19 19M5 19L9 15M15 9L19 5',
+'M1 21L12 4L23 21ZM7 21L12 13L17 21M10 1L14 7',
+'M2 21V10L9 4L16 10V21ZM7 21V14H11V21M16 8V3H22V21H16']
+const mobile=matchMedia('(max-width:740px)')
+function diagram(i){
+ const [,,,,,title,...steps]=stories[i], m=mobile.matches, w=m?300:720
+ const gold='#ffcf79', peach='#ffb99c', ink='#142f49', pale='#e7f1f7', size=m?16:18
+ let h, body=''
+ function label(x,y,value,color=pale,font=size,bold=false,anchor='middle'){
+   body+=`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${font}" font-weight="${bold?700:400}">${value}</text>`
+ }
+ function box(x,y,width,height,fill,r=10){
+   body+=`<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${r}" fill="${fill}"/>`
+ }
+ function line(d,color=gold){
+   body+=`<path d="${d}" stroke="${color}" stroke-width="2" stroke-linejoin="round" fill="none"/>`
+ }
+ function icon(n,x,y,color=gold){
+   body+=`<path d="${icons[n]}" transform="translate(${x-12} ${y-12})" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`
+ }
+ function arrow(x,y,len){
+   line(m?`M${x} ${y}v${len}m-6 -7l6 7 6 -7`:`M${x} ${y}h${len}m-7 -6l7 6 -7 6`)
+ }
+ if(i===0){
+   h=m?360:154
+   steps.forEach(([name,a,b],j)=>{
+     const x=m?25:90+j*180,y=m?42+j*90:62
+     if(j<3) arrow(x+(m?0:11),y+(m?11:0),m?65:155)
+     box(x-7,y-7,14,14,j===3?peach:gold,7)
+     const tx=m?164:x,ty=m?y-17:32
+     icon(j,tx-59,ty-7)
+     label(tx+13,ty,name,gold,20,true)
+     label(tx,m?y+9:100,a)
+     label(tx,m?y+32:128,b)
+   })
+ }else if(i===1){
+   h=m?376:160
+   steps.forEach(([,a,b],j)=>{
+     const x=m?150:100+260*j,y=m?4+137*j:6
+     box(x-(m?144:99),y,m?288:198,m?94:145,j===1?'#553e40':'#234660')
+     icon(4+j,m?x-111:x,y+(m?46:25),j===1?peach:gold)
+     label(x,y+(m?38:72),j===0?'暴風雪來襲':a,j===1?peach:gold,20,true)
+     label(x,y+(m?66:107),b)
+     if(j<2){
+       arrow(m?x:x+103,y+(m?98:79),m?34:53)
+       label(m?x+32:x+130,y+(m?121:65),j?'接著':'導致',gold,size,true)
+     }
+   })
+ }else if(i===3){
+   h=246
+   const left=w*.26,right=w*.74,bw=m?86:150
+   label(w/2,24,'通膨跑贏福利增幅・outpace',gold,20,true)
+   label(w/2,50,'漲幅示意（非實際比例）')
+   line(`M10 204H${w-10}`,'#92abbc')
+   box(left-bw/2,70,bw,134,peach,4)
+   box(right-bw/2,140,bw,64,gold,4)
+   line(`M${left+bw/2} 70H${right}V140m-6 -6l6 6 6 -6`,pale)
+   label(right-28,111,'差距',pale,size,true)
+   steps.forEach(([name,a],j)=>{
+     const x=j?right:left
+     label(x,181,m?(j?'漲得慢':'漲得快'):a,ink,size,true)
+     label(x,231,name,pale,size,true)
+   })
+ }else{
+   const rows={
+     2:[['報導指稱',7,'盧特尼克曾出手阻撓','打擊晶片轉運中國的行動'],['盧特尼克回應',8,'false 不實','他否認報導中的說法']],
+     4:[['過去',11,'貓捉老鼠','駭客出招 ⇄ 銀行拆招'],['現在',12,'AI 加速攻擊','↓ 銀行與時間賽跑','↓ 防護技術得領先一步']],
+     5:[['傳統比賽日',13,'賽馬與騎師是焦點','主要吸引運動迷'],['今年嘉年華',14,'新增 3D 無人機秀、煙火','音樂與燈光吸引更多觀眾']],
+     6:[['傳統難民營',15,'安置｜臨時避難','物資｜依賴慈善援助','生活｜以基本安置為主'],['難民城市',16,'安置｜永久社區','物資｜力求自給自足','生活｜能工作、種糧、經商']]
+   }[i]
+   const height=i===4||i===6?171:141,width=m?292:320
+   h=m?height*2+52:height+12
+   rows.forEach(([name,n,...lines],j)=>{
+     const x=m?150:162+396*j,y=m?5+j*(height+42):5,c=j?peach:gold
+     box(x-width/2,y,width,height,j?'#453e45':'#22445f')
+     box(x-width/2,y,width,44,c)
+     icon(n,x-name.length*10-9,y+22,ink)
+     label(x+15,y+29,name,ink,20,true)
+     lines.forEach((v,k)=>{
+       const focus=i!==6&&k===0
+       if(i===6&&k) line(`M${x-width/2+14} ${y+45+k*41}h${width-28}`,'#607789')
+       label(x,y+73+k*41,v,focus?c:pale,focus?(i===2&&j?25:19):size,focus)
+     })
+   })
+   label(w/2,m?height+33:height/2+13,'VS',gold,22,true)
+ }
+ return `<svg role="img" viewBox="0 0 ${w} ${h}"><title>${title}：${steps.flat().join('，')}</title>${body}</svg>`
+}
+</script>
+<script>
+const formulas=[
+'give 人|a behind-the-scenes look|at how 子句',
+'主詞|has / have been + V-ing|for 一段時間',
+'時間|when 子句|asking to V',
+'主詞|will be|V-ing',
+'工具|be used to|原形動詞',
+'It is|an honor|to V',
+'If + 現在式|主詞|現在式表時刻',
+'主詞＋現在式|as|同時發生的事',
+'Christmas week|storm',
+'call|A 報導|B 評語',
+'of|him|blocking …',
+'as + 主詞|continues to|原形動詞',
+'are finding that|主詞|are not + V-ing',
+'work hard to|protect A|from B',
+'This is because|主詞|動詞與原因',
+'game|where + 主詞|would + 原形動詞',
+'has sped up …|forcing 人|to V',
+'To keep|受詞|形容詞',
+'event|held in 地點|featuring 特色',
+'what|主詞|looks like',
+'By turning A into B|吸引對象|not just A, but also B',
+'has designed|計畫 called …|, which 補充說明',
+'be built as …|even though + 主詞|end up + V-ing',
+'Instead of + V-ing|treat A as B|where 子句',
+'allow|人|to + 原形動詞']
+const traps={1:['for 1955','since 1955 或 for 71 years'],3:['will be get','will be getting'],4:['把 be used to tracking 解讀成「被用來追蹤」','be used to track 是「被用來追蹤」，be used to tracking 是「習慣追蹤」'],10:['of he blocking','of him blocking'],19:['changing what does a race day look like','changing what a race day looks like'],20:['by turn','by turning'],22:['end up to live','end up living'],23:['instead of rely','instead of relying'],24:['allow people move','allow people to move']}
+const {texts,groups,grammar}=WEEK
+const num=i=>String(i+1).padStart(2,'0')
+const sound=(s,label='播放句子')=>UNIT_C[s]?`<button class="sound" data-src="${UNIT_C[s]}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2Z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:''
+const photo=(o,alt)=>o.photo?`<img src="${o.photo}" alt="${alt}" loading="lazy">`:''
+const topLink='<a class="jump" href="#top">↑ 回到目錄</a>'
+const nav=document.querySelector('nav')
+const links=texts.map((t,i)=>[t.id,stories[i][0]]).concat([['words','單字圖卡'],['grammar','文法結構圖']])
+nav.innerHTML=links.map(([id,name])=>`<a href="#${id}">${name}</a>`).join('')
+function sentence(s,z){
+ const plain=s.replace(/\[\[.*?\]\]/g,'').replace(/{\d*\|([^}]+)}/g,'$1').trim()
+ const en=s.replace(/\[\[(.*?)\]\]/g,'$1').replace(/{\d*\|([^}]+)}/g,'<mark>$1</mark>')
+ return `<div class="line">${sound(plain)}<div><p class="en" lang="en">${en}</p><p class="zh">${z}</p></div></div>`
+}
+function story(t,i){
+ const [,intro,...rest]=stories[i],zh=t.zh.flat()
+ return `<article id="${t.id}"><div class="label">NEWS ${num(i)}　／　${i===0?'聖誕專題':i<4?'新聞快報':'新聞洞察'}</div>
+ <h2>${t.title.replace('快報｜','')}</h2>
+ <div class="hero">${photo(t,stories[i][0])}<div class="digest"><h3><span class="badge">30 秒</span>一句話看懂</h3><p>${intro}</p>
+ ${rest.slice(0,3).map(k=>`<div class="point"><b>${k.split('|')[0]}</b><span>${k.split('|')[1]}</span></div>`).join('')}</div></div>
+ <div class="diagram"><h3>${rest[3]}</h3>${diagram(i)}</div>
+ <div class="reading"><div class="row"><h3>逐句中英對照</h3><button class="toggle" aria-pressed="true">隱藏中文</button></div>
+ ${t.paras.flat().map((s,j)=>sentence(s,zh[j])).join('')}</div>
+ ${t.q?`<details><summary><b>Question</b>　${t.q}　（點開看答案）</summary><p><b>Answer</b>　${t.a}</p></details>`:''}
+ <a class="jump" href="#g${i}">本篇文法 ↓</a> ${topLink}</article>`
+}
+const example=(s,z='')=>`<div class="example">${sound(s,'播放例句')}<div><div class="en" lang="en">${s}</div>${z}</div></div>`
+function word(c){
+ return `<div class="card">${photo(c,c.w)}<div class="row"><h4 class="word" lang="en">${c.w}</h4>${sound(c.say||c.w,'播放單字')}</div><div class="ipa">${c.pos}　${c.ipa}</div><p><strong>${c.zh}</strong></p><p>${c.note}</p>${example(c.ex,'<p class="zh">'+c.exzh+'</p>')}</div>`
+}
+let index=0
+function lesson(g){
+ const k=index++,trap=traps[k]
+ let en=g.en
+ for(const phrase of g.hl) en=en.replace(phrase,'<mark>'+phrase+'</mark>')
+ return `<div class="card"><h4>${num(k)}　${g.p}</h4><div class="formula">${formulas[k].split('|').map(v=>'<b>'+v+'</b>').join(' + ')}</div>
+ <p>${g.z}</p>${trap?`<p class="trap">❌ 容易搞混　${trap[0]}<br>✅ 正確用法　${trap[1]}</p>`:''}
+ <div class="example">${sound(g.en,'播放例句')}<div class="en" lang="en">${en}</div></div></div>`
+}
+document.querySelector('main').innerHTML=texts.map(story).join('')+
+`<section id="words"><div class="label">VOCABULARY　／　60 詞</div><h2>單字圖卡</h2>${groups.map(g=>`<h3>${g.name} · ${g.cards.length}</h3><div class="grid">${g.cards.map(word).join('')}</div>${topLink}`).join('')}</section>
+<section id="grammar"><div class="label">GRAMMAR　／　25 個重點</div><h2>文法結構圖</h2>${grammar.map((g,i)=>`<h3 id="g${i}">${num(i)}　${stories[i][0]}</h3><div class="grid grammar">${g.pts.map(lesson).join('')}</div><a class="jump" href="#${g.t}">↑ 回本篇新聞</a> ${topLink}`).join('')}</section>`
+mobile.onchange=()=>document.querySelectorAll('.diagram svg').forEach((el,i)=>el.outerHTML=diagram(i))
+const player=new Audio()
+let current
+function reset(){current?.classList.remove('playing');current=null}
+player.onended=reset
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.matches('.toggle')){
+ const hide=document.body.classList.toggle('hidden')
+ document.querySelectorAll('.toggle').forEach(t=>{t.textContent=hide?'顯示中文':'隱藏中文';t.setAttribute('aria-pressed',String(!hide))})
+ }else{
+ player.pause()
+ const stop=current===b
+ reset()
+ if(stop)return
+ current=b;b.classList.add('playing');player.src=b.dataset.src
+ player.play().catch(()=>{if(current===b)reset()})
+ }
+})
+function selectLink(){
+ const active=Array.from(nav.children).find(a=>a.hash===location.hash)||nav.firstElementChild
+ for(const a of nav.children)a.classList.toggle('active',a===active)
+ nav.scrollLeft=active.offsetLeft-nav.offsetLeft
+}
+window.addEventListener('hashchange',selectLink)
+selectLink()
+</script>
+</html>
