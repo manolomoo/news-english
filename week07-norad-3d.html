@@ -3,36 +3,92 @@
 <link rel="icon" href="data:,">
 <title>NORAD 1955–2026｜追蹤聖誕老人（3D 沉浸英文劇情）</title>
 <style>
-*{box-sizing:border-box}html,body{height:100%;overflow:hidden;margin:0}body{height:100dvh;background:#061224;color:#f7f4e8;font:15px/1.45 system-ui,sans-serif;--mint:#84ffda;--gold:#ffda88;padding-top:env(safe-area-inset-top)}
-button,a{color:inherit;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;text-decoration:none}button,.link{border:1px solid #91c4dc44;border-radius:12px;background:#26425b77;min-height:43px;padding:7px 11px}button:hover,.link:hover{background:#39607a}button:active{transform:scale(.98)}button:disabled{opacity:.5;cursor:default}
-header{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 3%;font-size:13px;background:#071425ed;border-bottom:1px solid #a6eaff30;position:relative;z-index:2}header button,header a{background:none;border:none;padding:0 3px;line-height:42px}header b,.mono,#dots{font:bold 12px monospace;letter-spacing:1.5px;color:var(--mint)}#dots{letter-spacing:1px}#dots i{color:#45617c}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#tag,#note{position:absolute;pointer-events:none;text-align:center;left:0;width:100%;text-shadow:0 1px 4px #000,0 0 8px #000}#tag{top:calc(58px + env(safe-area-inset-top));font:bold 12px monospace;letter-spacing:2px;color:var(--gold)}#note{font-size:12px;color:#d2e7ec}
-main{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(560px,95%);border:1px solid #8ed6ef55;border-radius:23px;background:linear-gradient(125deg,#132f46f5,#09172df5);box-shadow:0 12px 50px #0009,inset 0 1px #ffffff19;backdrop-filter:blur(15px);max-height:54dvh;overflow:auto;padding:17px;scrollbar-width:thin}
-h1,h2,p{margin:0}h1{font:800 clamp(25px,6.8vw,36px)/1.32 system-ui;letter-spacing:1px}h1 small{display:block;font:700 15px monospace;color:var(--gold);letter-spacing:3px;margin-bottom:4px}h1 em{display:block;color:var(--mint);font:600 14px system-ui;margin-top:4px}h2{font-size:19px}p{margin:8px 0}.en{font:600 19px/1.35 Georgia,serif}.zh,.muted{font-size:14px;color:#bfd4e1}.off .zh{display:none}.word{color:var(--gold);border:0;padding:0;min-height:0;border-radius:0;background:none;font:inherit;border-bottom:1px dashed}
-.primary{background:linear-gradient(110deg,#8bffda,#46dec5);color:#062938;border:0;width:100%;font-size:17px;min-height:47px;margin-top:9px}.primary:hover{background:#b4ffe9}.intro{text-align:center}.row{display:flex;gap:7px;margin-top:9px}.row>*{flex:1;text-align:center;display:grid;place-items:center}.choices{display:grid;gap:6px;margin-top:8px}.choices button{text-align:left}.bad{color:#ffafa4}.ok,#tip{color:var(--mint)}#tip{font-size:14px}.review{max-height:26dvh;overflow:auto;display:grid;gap:5px;margin-top:8px}.review button{text-align:left}.review span{float:right}.listen{color:var(--gold);letter-spacing:2px;margin:16px 0}.wave{display:inline-block;animation:pulse .8s infinite alternate}@keyframes pulse{to{opacity:.42}}
-@media(max-width:450px){header b{letter-spacing:0}main{padding:14px}.row button,.link{padding:7px 5px;font-size:14px}.en{font-size:18px}}
-body{position:relative}main{overflow-wrap:anywhere;overscroll-behavior:contain}
-.tools,.entry{display:flex;gap:6px;align-items:center;justify-content:space-between}
-.tools button,.entry button+button{min-height:40px;white-space:nowrap;font-size:13px;color:var(--mint)}
-.tools .mono{font-size:13px;letter-spacing:.5px}
-.en{margin:5px 0}.word{display:inline;max-width:100%;white-space:normal;text-align:left;appearance:none}
-.zh,.ok,.bad{font-size:14px;line-height:1.36;margin-top:5px}
-#tip{position:absolute;z-index:2;top:10px;left:10px;right:10px;box-shadow:0 8px 18px #0009;background:#08182c;border:1px solid #499a95;border-radius:10px;padding:7px 9px;line-height:1.4}
+*{box-sizing:border-box}
+:root{--mint:#82f5d7;--gold:#ffda8b;--muted:#bdd1e1;--edge:#a2d9ff38;--mono:ui-monospace,Consolas,monospace}
+html,body{height:100%;margin:0;overflow:hidden}
+body{position:relative;height:100dvh;background:#051326;color:#f5f8ff;font:15px/1.4 system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+button,a{color:inherit;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button,.link{border:1px solid var(--edge);border-radius:12px;background:#29486080;min-height:44px;padding:7px 11px;transition:background .14s,border-color .14s}
+@media(hover:hover){button:enabled:hover,.link:hover{background:#345a74;border-color:#a3e7ef88}}
+button:enabled:active{transform:scale(.98)}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header,.tools,.row,.entry,.pager{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{height:50px;padding:0 3%;font-size:14px;background:#071425ec;border-bottom:1px solid var(--edge);position:relative;z-index:2;white-space:nowrap}
+header button,header a{background:none;border:none;padding:0 3px;line-height:40px}
+header b,.mono,#dots,#tag,.eyebrow{font:700 13px/1.3 var(--mono);letter-spacing:1px;color:var(--mint)}
+#dots{letter-spacing:0}#dots i{font-style:normal;color:#45617c}
+#lang[aria-pressed=true],#again{color:var(--gold)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#tag,#note{position:absolute;pointer-events:none;text-align:center;left:0;width:100%;text-shadow:0 1px 4px #000,0 0 8px #000}
+#tag{top:calc(64px + env(safe-area-inset-top));color:var(--gold);letter-spacing:2px}
+#tag:before,#tag:after{content:"";display:inline-block;width:clamp(15px,6vw,65px);margin:0 10px 4px;height:1px;background:linear-gradient(90deg,transparent,#ffd388a6)}
+#tag:after{transform:rotate(180deg)}
+#note{font-size:13px;color:#d2e7ec}
+main{position:absolute;bottom:calc(clamp(9px,2.7vh,28px) + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(568px,94%);border:1px solid #96cce957;border-radius:22px;background:linear-gradient(125deg,#16344df7,#09182ef7 80%);box-shadow:0 14px 52px #0009,inset 0 1px #ffffff19;backdrop-filter:blur(15px);padding:18px 21px;overflow-wrap:anywhere}
+main:before{content:"";position:absolute;top:-1px;left:34%;width:32%;height:1px;background:linear-gradient(90deg,transparent,var(--mint),transparent)}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,7.5vw,36px);line-height:1.28;letter-spacing:2px}h2{font-size:19px}
+.intro{text-align:center}.eyebrow{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--gold);letter-spacing:2px;margin-bottom:5px}
+.signal{display:inline-block;width:7px;height:7px;background:var(--gold);box-shadow:0 0 10px #ffae3c;border-radius:50%}
+.muted,.zh{color:var(--muted);font-size:14px}.intro .muted{margin:8px 0 4px;line-height:1.6}
+.primary{display:flex;justify-content:center;align-items:center;gap:10px;background:linear-gradient(110deg,#94ffde,#4adcc6);color:#052838;border:0;width:100%;font-size:17px;min-height:48px;margin-top:12px;box-shadow:0 3px 20px #43ffda14}
+.primary:enabled:hover{background:#b4ffe9}
+.primary svg{width:20px;height:20px;fill:currentColor}
+.tools button,.entry button+button,.pager button{min-height:40px;white-space:nowrap;font-size:13px;color:var(--mint)}
+.tools .mono{letter-spacing:.4px}
+.meter{display:flex;gap:4px;margin:7px 0 12px}.meter i{height:3px;flex:1;border-radius:2px;background:#8cb0cc33}.meter .lit{background:var(--mint)}.meter .here{background:var(--gold);box-shadow:0 0 8px #ffe1a062}
+.en{font:600 20px/1.38 Georgia,serif;margin:6px 0}
+.word{display:inline;max-width:100%;white-space:normal;text-align:left;appearance:none;color:var(--gold);border:0;padding:0;min-height:38px;border-radius:0;background:none;font:inherit;text-decoration:underline dashed;text-underline-offset:4px}
+.zh,.ok,.bad{font-size:14px;line-height:1.38;margin-top:6px}
+.bad{color:#ffb6aa}.ok,#tip{color:var(--mint)}
+#tip{position:absolute;z-index:2;top:9px;left:9px;right:9px;box-shadow:0 8px 18px #0009;background:#08182c;border:1px solid #499a95;border-radius:12px;padding:10px 12px;line-height:1.45;font-size:14px}
 #tip button{float:right;border:none;background:none;min-height:40px;font-size:20px}
-.entry{border-top:1px solid #ffffff23;padding:3px 0}
-.entry button:first-child{flex:1;min-width:0;background:none;border:0;padding:5px;font-weight:500}
-.entry span{float:none;color:#bcd5e6;font-size:14px}.entry span:not([hidden]){display:block}
-.entry small{color:var(--gold)}.entry button[aria-pressed=true]{background:#124844}
-.review{display:block;overscroll-behavior:contain}.review button+button{padding:6px}
-@media(max-width:450px){header{font-size:12px;padding:0 2%}#dots{letter-spacing:0}main{padding:11px 14px}.en{font-size:17px;line-height:1.28}.choices{gap:4px}.choices button{min-height:41px;padding:6px 9px}.listen{margin:10px 0}}
+.choices,.contrast,.pairs{display:grid;gap:7px;margin-top:10px}
+.choices button{text-align:left}.choices b{font:700 14px var(--mono);color:var(--mint);margin-right:14px}
+.contrast,.pairs{grid-template-columns:1fr 1fr}.contrast button{min-height:72px;font-size:17px}.contrast small{display:block;color:var(--mint);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{padding:7px 10px;font-size:15px}
+.slot,.radio{border-radius:12px;border:1px dashed #75efd865;background:#05202e99;padding:10px;min-height:60px;align-items:center}
+.slot button,.pairs [aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#21605e80}
+.pairs .paired{background:#103e40;color:var(--mint);border-color:#4ee6b862}
+.pairs button:disabled:not(.paired){color:#aec4d4}
+.radio{border-style:solid;box-shadow:inset 0 0 18px #38ffc20d;margin:8px 0}
+.wave{display:flex;gap:4px;height:36px;align-items:center;justify-content:center;margin:6px 0}
+.wave i{width:3px;background:var(--mint);border-radius:3px;animation:listen .8s ease-in-out infinite alternate}
+@keyframes listen{to{transform:scaleY(.32);opacity:.5}}
+.blank{color:var(--mint);text-shadow:0 0 12px #82ffdc88;white-space:nowrap}
+.entry{border-top:1px solid #ffffff23;padding:4px 0}
+.entry button:first-child{flex:1;min-width:0;background:none;border:0;padding:4px;text-align:left;font-weight:500;overflow-wrap:anywhere}
+.entry span{color:#bcd5e6;font-size:14px}.entry span:not([hidden]){display:block;margin-top:2px}
+.entry small{color:var(--gold);font-size:13px}.entry button[aria-pressed=true]{background:#124844}
+.review{margin:8px 0}.entry button+button{padding:6px}
+.row{margin-top:9px}.row>*{flex:1;text-align:center;display:grid;place-items:center}
+.pager button:disabled{opacity:.45}.pager .mono{position:relative;display:grid;place-items:center;min-height:38px;letter-spacing:0}
+.pager select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pager .mono:focus-within{outline:2px solid var(--gold)}
+@media(max-width:500px),(max-height:720px){
+ header{font-size:13px;height:46px;padding:0 2%;gap:2px}header b,#dots{letter-spacing:0}#tag{top:calc(57px + env(safe-area-inset-top));letter-spacing:1px}
+ main{padding:12px 14px;border-radius:18px}.en{font-size:17px;line-height:1.3}
+ .row button,.link,button{padding:6px 7px;font-size:14px;min-height:40px}.tools .mono{letter-spacing:0}
+ .choices,.contrast,.pairs{gap:5px;margin-top:7px}.chips{gap:5px;margin-top:6px}.chips button{font-size:14px;padding:5px 7px}
+ .contrast button{font-size:15px;min-height:60px}.slot,.radio{padding:7px}.meter{margin:5px 0 8px}
+ .entry{gap:4px;padding:2px 0}.entry span,.entry button,.bad,.ok,.zh{font-size:13px;line-height:1.34}
+ h2{font-size:17px}.review{margin:5px 0}
+}
+@media(max-height:680px){
+ main{bottom:calc(8px + env(safe-area-inset-bottom));padding:10px 12px}
+ .tools button,.entry button+button,.pager button,button,.link{min-height:38px}
+ .primary{min-height:42px;margin-top:8px}.intro .muted{margin:5px 0}.row{margin-top:6px}
+ .slot{min-height:52px}.chips button{font-size:13px}.radio,.en{margin:5px 0}
+}
+@media(max-width:365px){header b{display:none}#tag:before,#tag:after{display:none}}
+@media(prefers-reduced-motion:reduce){.wave i{animation:none}}
 </style></head><body>
-<canvas id="world"></canvas>
-<header><a href="week07-codex.html#t/norad">← 第七週</a><b>NORAD</b><span id="dots"></span><button id="lang">中文 OFF</button><button id="again">🔊 重聽整句</button></header>
+<canvas id="world" aria-label="拖曳旋轉場景，點選電話或追蹤目標"></canvas>
+<header><a href="week07-codex.html#t/norad">← 第七週</a><b>NORAD</b><span id="dots"></span><button id="lang" aria-pressed="false">中文 OFF</button><button id="again">🔊 重聽整句</button></header>
 <div id="tag"></div><div id="note"></div><main id="card" aria-live="polite"></main>
 <script src="week07-audio.js"></script><script src="speech.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
-'use strict';
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
 const $=id=>document.getElementById(id), card=$('card'),tau=Math.PI*2;
 let canvas=$('world');
 const vocab=
@@ -125,21 +181,26 @@ handover="NORAD took over the operation in 1958.",
 opening="So if you wish to follow Santa's flight, NORAD's call center opens at 4:00 a.m. on Christmas Eve.",
 connected="The program connects with children around the world.";
 const regions=['北美','歐洲','亞洲','大洋洲'];
-// Each excerpt is paired with its full recorded sentence. The last four have no written prompt.
+// Recordings stay verbatim. Shorter on-screen excerpts and grammar labels are separate.
+const pairs=[['took over','接手'],['protect','保護'],['keep track of','掌握行蹤']];
+const chunks=['It all started','in 1955','when','a young child','called'];
 const quiz=[
- {title:'值班簡報',audio:intro,en:'NORAD is giving us a behind-the-scenes look at how they prepare to track Santa.',zh:'NORAD 帶我們看看他們如何在幕後準備追蹤聖誕老人。',gap:'behind-the-scenes',options:['behind the scenes','behind-the-scenes'],key:1,why:'修飾名詞 look 時用連字號，作副詞時寫 behind the scenes。',reward:'專線接通'},
- {title:'接聽孩子的電話',audio:child,en:child,zh:'據說，有個孩子打電話想和聖誕老人說話。',gap:'Apparently',options:['Apparently','Apparent'],key:0,why:'Apparently 是副詞，修飾整句。Apparent 是形容詞。',reward:'來電已確認'},
- {title:'記錄第一通來電',audio:origin,en:'So it all started in 1955 when a young child apparently called Continental Air Defense Command…',zh:'一切始於 1955 年，當時據說有個孩子打給大陸防空司令部。',gap:'when',options:['where','when'],key:1,why:'1955 是時間，用 when。Where 用來補充地點。',reward:'1955 年紀錄已歸檔'},
- {title:'① 雷達站',audio:handover,en:handover,zh:'1958 年，NORAD 接手了這項行動。',gap:'took over',options:['took over','took off'],key:0,why:'take over 是接手，take off 是起飛。過去式用 took。',reward:'雷達加速掃描'},
- {title:'② 衛星掃描',audio:media,en:'…the same tools that we use to protect our country…',zh:'我們用來保衛國家的同一套工具。',gap:'protect',options:['protecting','protect'],key:1,why:'use tools to + 原形動詞表示用途，所以用 protect。',reward:'衛星光束已啟動'},
- {title:'③ 鎖定雪橇',audio:media,en:"…the same tools … are also used to keep track of the big guy’s big night…",zh:'這些防衛工具也用來追蹤聖誕老人在重要夜晚的行蹤。',gap:'keep track of',options:['keep track of','keeping track of'],key:0,why:'be used to + 原形動詞＝被用來，接 V-ing 才是習慣於。',reward:'雪橇已鎖定'},
- {title:'確認追蹤年資',audio:years,en:years,zh:'NORAD 持續追蹤聖誕老人每年環遊世界的行程，至今已 71 年。',gap:'has been tracking',options:['tracked','has been tracking'],key:1,why:'has been tracking 強調持續至今。tracked 把行動放在過去。',reward:'71 年航跡已同步'},
- {audio:opening,zh:'想追蹤聖誕老人的航程，可在平安夜凌晨四點起打給 NORAD。',ask:'Which time did you hear?',options:['4:00 a.m. on Christmas Eve','4:00 p.m. on Christmas Eve'],key:0,why:'a.m. 是午夜至中午前，p.m. 是中午至午夜前。'},
- {audio:connected,zh:'這項計畫連結了世界各地的孩子。',ask:'Who does the program reach?',options:['children across the country','children around the world'],key:1,why:'around the world 是全球，across the country 只涵蓋一國。'},
- {audio:missionLine,zh:'大家將能一窺「魔法背後的任務」。',ask:'Which phrase did you hear?',options:['the magic behind the mission','mission behind the magic'],key:1,why:'A behind B 指 B 背後的 A，主角是 mission。'},
- {audio:finale,zh:'每年追蹤聖誕老人的人都說，能參與這份魔法是種榮幸。',ask:'How do the volunteers feel?',options:['They feel honored to take part.','They feel obliged to take part.'],key:0,why:'an honor 是榮幸。feel obliged 指覺得有義務。'}
+ {kind:'phone',title:'值班簡報',audio:intro,en:'NORAD is giving us a behind-the-scenes look at how they prepare to track Santa.',zh:'NORAD 帶我們看看他們如何在幕後準備追蹤聖誕老人。',gap:'behind-the-scenes',options:['behind the scenes','behind-the-scenes'],key:1,why:'放在 look 前修飾名詞，要加連字號。',reward:'專線接通'},
+ {kind:'phone',title:'接聽孩子的電話',audio:child,zh:'據說，有個孩子打電話想和聖誕老人說話。',gap:'Apparently',options:['Apparently','Apparent'],key:0,why:'Apparently 是副詞，可以修飾整句。',reward:'來電已確認'},
+ {kind:'order',title:'來電紀錄 · 排句',audio:origin,en:chunks.join(' ')+'.',zh:'一切始於 1955 年，當時有個孩子打來電話。',why:'年份後用 when 接主詞和動詞。',reward:'1955 年紀錄已歸檔'},
+ {kind:'match',title:'雷達校準 · 配對',audio:handover,zh:'1958 年，NORAD 接手了這項行動。',reward:'雷達已啟動',why:'took over 是 take over 的過去式。'},
+ {kind:'grammar',title:'衛星掃描 · 選句型',audio:media,en:'The same tools that we use to protect our country are also used to keep track of the big guy’s big night…',zh:'用來保衛國家的工具也用來追蹤聖誕老人的行蹤。',gap:'keep track of',options:['be used to + V-ing','be used to + V (原形)'],forms:['keeping track of','keep track of'],key:1,why:'用途接原形，習慣接 V-ing。',reward:'衛星光束已啟動'},
+ {kind:'grammar',title:'鎖定雪橇 · 選時態',audio:years,zh:'NORAD 追蹤聖誕老人每年環遊世界的行程，至今已 71 年。',gap:'has been tracking',options:['has been tracking','tracked'],key:0,why:'追蹤持續至今，用現在完成進行式。',reward:'雪橇已鎖定'},
+ {kind:'blind',title:'盲聽辨時',audio:opening,zh:'想追蹤聖誕老人的航程，可在平安夜凌晨四點起打給 NORAD。',ask:'When does the call center open?',options:['4:00 p.m. on Christmas Eve','4:00 a.m. on Christmas Eve'],key:1,why:'凌晨用 a.m.，下午用 p.m.。'},
+ {kind:'fill',title:'聽填無線電紀錄',audio:connected,zh:'這項計畫連結了世界各地的孩子。',gap:'connects with',options:['connects with','takes over','keeps track of'],key:0,why:'主詞是單數，用 connects with。'},
+ {kind:'fill',title:'聽填無線電紀錄',audio:missionLine,zh:'大家將能一窺「魔法背後的任務」。',gap:'mission behind the magic',options:['magic behind the mission','mission behind the magic','mission beyond the magic'],key:1,why:'A behind B 指 B 背後的 A。'},
+ {kind:'fill',title:'聽填無線電紀錄',audio:finale,zh:'每年追蹤聖誕老人的人都說，能參與這份魔法是種榮幸。',gap:'an honor to be part of',options:['an honor to be part of','an order to be part of','an honor to be apart from'],key:0,why:'an honor 是榮幸，part of 是一份子。'}
 ];
+const firstCall=quiz.findIndex(a=>a.kind==='blind');
 const extra={
+ 'took over':['US /tʊk ˈoʊ.vɚ/','接手',handover],
+ 'keep track of':['US /kiːp ˈtræk əv/','掌握…的行蹤',media],
+ 'an honor to be part of':['US /ən ˈɑː.nɚ tə bi pɑːrt əv/','很榮幸能參與…',finale],
  'the same tools':['US /ðə seɪm tulz/','同一套工具',media],
  'called':['US /kɔld/','打了電話',child],
  'in 1955 when':['US /ɪn ˌnaɪnˈtin ˌfɪfti ˈfaɪv wɛn/','在 1955 年，當時…',origin],
@@ -154,7 +215,7 @@ const extra={
  'to be part of':['US /tə bi pɑrt əv/','成為…的一部分',finale]
 };
 const words={...vocab,...extra};
-const aliases={'behind-the-scenes':'behind the scenes','Apparently':'apparently','connects with':'connect with','getting an inside look at':'get an inside look at','keep track of':'keep track','took over':'take over'};
+const aliases={'behind-the-scenes':'behind the scenes','Apparently':'apparently','connects with':'connect with','getting an inside look at':'get an inside look at'};
 const terms=[...Object.keys(words),...Object.keys(aliases)].sort((a,b)=>b.length-a.length);
 const pattern=new RegExp('\\b('+terms.map(w=>w.replaceAll('.','\\.')).join('|')+')(?=\\W|$)','g');
 const examples={'71':years,operation:handover,protect:media,mission:missionLine,'4:00 a.m.':opening,aerospace:'the aerospace industry','behind the scenes':intro,apparently:child,'keep track':media,'call center':opening,track:brief,'take over':handover,'get an inside look at':missionLine,'an honor':finale,'connect with':connected};
@@ -177,78 +238,163 @@ function toggleSave(i,b){
  b.textContent=add?'✓ 已收藏':'＋ 我的單字';b.setAttribute('aria-pressed',String(add))
  }catch{$('saveStatus').textContent='無法存取收藏，請確認瀏覽器允許本機儲存。'}
 }
-let act=1,mode='start',q=0,score=0,done=[],result='',miss=false,current=intro,globalZh=false,hint=false,mastered=0;
+let act=1,mode='start',q=0,score=0,result='',miss=false,current=intro,globalZh=false,hint=false,mastered=0;
+let placed=[],bank=[],meanings=[],selected=-1,matched=new Set(),page=0,pages=[],boostAt=-Infinity;
 const practice=new Set();
-function play(s){if(Object.hasOwn(UNIT_C,s)){TTS.cancel();TTS.play(s,1)}}
+function play(s){
+ if(typeof UNIT_C!=='undefined'&&Object.hasOwn(UNIT_C,s)&&typeof TTS!=='undefined'){
+  TTS.cancel();TTS.play(s,1)
+ }else if(window.speechSynthesis){
+  speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(s);voice.lang='en-US';speechSynthesis.speak(voice)
+ }
+}
 $('again').onclick=()=>play(current);
-$('lang').onclick=()=>{globalZh=!globalZh;hint=globalZh;$('lang').textContent='中文 '+(globalZh?'ON':'OFF');render()};
+$('lang').onclick=()=>{
+ globalZh=!globalZh;hint=globalZh;$('lang').textContent='中文 '+(globalZh?'ON':'OFF');
+ $('lang').setAttribute('aria-pressed',globalZh);render()
+};
 function mark(s){
  return s.replace(pattern,w=>`<button class="word" data-word="${aliases[w]||w}">${w}</button>`)
 }
+function shuffled(items){
+ const ids=items.map((_,i)=>i);
+ for(let i=ids.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]
+ }
+ if(ids.every((x,i)=>x===i))ids.push(ids.shift());
+ return ids
+}
+function dash(t){
+ if(act===4)return 1;
+ const age=(t-boostAt)/2.15;
+ return Math.max(0,Math.min(1,age*6,(1-age)*3))
+}
 function step(i){
- q=i;act=q<3?1:q<7?2:q<11?3:4;
+ q=i;act=q<3?1:q<firstCall?2:q<quiz.length?3:4;
  mode=act===4?'end':'question';result='';miss=false;hint=globalZh;
+ placed=[];bank=shuffled(chunks);meanings=shuffled(pairs);selected=-1;matched.clear();
  current=quiz[i]?.audio||finale;
+ if(act===4){page=0;pages=reviewPages()}
  angle=tilt=0;last=performance.now();play(current);render()
 }
-function begin(){TTS.unlock();practice.clear();score=mastered=0;done=[];step(0)}
+function begin(){
+ if(typeof TTS!=='undefined')TTS.unlock();
+ practice.clear();score=mastered=0;boostAt=-Infinity;step(0)
+}
 function select(i){
  if(mode==='start'&&i===0)return begin();
  if(mode!=='question')return;
- if(result==='ok'&&((act===1&&i===0)||(act===2&&i===q-1)))next();
- else if(act===1||i===q-2)play(current)
+ if((act===1&&i===0)||(act===2&&i===q-2)||(act===3&&i===q-firstCall)){
+  if(result==='ok')next();else play(current)
+ }
 }
-function answer(i){
- if(mode!=='question'||result==='ok')return;
- const a=quiz[q];result=i===a.key?'ok':'bad';
- if(result==='ok'){
- if(!miss)score++;mastered=q+1;
- if(q>=3&&q<=5)done.push(q-2)
- }else{miss=true;practice.add(a.audio)}
+function check(correct){
+ result=correct?'ok':'bad';
+ if(correct){
+  if(!miss)score++;
+  mastered=q+1;boostAt=performance.now()/1000
+ }else{miss=true;practice.add(current)}
  play(current);render()
 }
+function answer(i){
+ if(mode==='question'&&result!=='ok'&&quiz[q].options)check(i===quiz[q].key)
+}
+function place(i){
+ if(quiz[q]?.kind!=='order'||result==='ok')return;
+ if(placed.includes(i))placed.splice(placed.indexOf(i),1);else placed.push(i);
+ result='';
+ if(placed.length===chunks.length)check(placed.every((x,j)=>x===j));else render()
+}
+function pair(i,right){
+ if(quiz[q]?.kind!=='match'||matched.has(i)||result==='ok')return;
+ if(!right){selected=i;result='';render();return}
+ if(selected<0)return;
+ if(i!==selected){check(false);return}
+ matched.add(i);selected=-1;result='';
+ if(matched.size===pairs.length)check(true);else render()
+}
 function next(){if(result==='ok')step(q+1)}
+function toggleHint(){hint=!hint;render()}
+function turn(d){page=Math.max(0,Math.min(pages.length-1,page+d));render()}
+Object.assign(window,{begin,next,answer,place,pair,toggleHint,turn});
 const primary=(label,action)=>`<button class="primary" onclick="${action}">${label}</button>`;
-function recap(){
- let keys=new Set(),message='先回想中文，再點英文跟讀。';
- try{keys=new Set(mine().map(x=>norm(x.w)))}catch{message='目前無法讀取本機收藏。'}
+function reviewPages(){
  const order=review.map((_,i)=>i).sort((a,b)=>Number(practice.has(review[b][0]))-Number(practice.has(review[a][0])));
- const rows=order.map(i=>{
- const [w,z,audio]=review[i];
- const saved=keys.has(norm(w));
- return `<div class="entry"><button data-review="${i}">${practice.has(w)?'<small>再練一次 · </small>':''}🔊 ${w}${extra[w]?'<small> · 原句</small>':''}<span ${globalZh?'':'hidden'}>${z}</span></button><button aria-pressed="${saved}" data-save="${i}">${saved?'✓ 已收藏':'＋ 我的單字'}</button></div>`
+ // Long recordings get a page of their own, including room for both languages.
+ const groups=[];let batch=[];
+ for(const i of order){
+  const [w,z]=review[i];
+  if(translations.has(w)||w.length>35||z.length>22){
+   if(batch.length)groups.push(batch);
+   groups.push([i]);batch=[]
+  }else{
+   batch.push(i);if(batch.length===3){groups.push(batch);batch=[]}
+  }
+ }
+ if(batch.length)groups.push(batch);
+ return groups
+}
+function recap(){
+ let keys=new Set(),message='點英文重聽並看中文，收藏想再練的句子。';
+ try{keys=new Set(mine().map(x=>norm(x.w)))}catch{message='目前無法讀取本機收藏。'}
+ const rows=pages[page].map(i=>{
+  const [w,z]=review[i],saved=keys.has(norm(w));
+  return `<div class="entry"><button data-review="${i}">${practice.has(w)?'<small>再練一次 · </small>':''}🔊 ${w}${extra[w]?'<small> · 原句</small>':''}<span ${globalZh?'':'hidden'}>${z}</span></button><button aria-pressed="${saved}" data-save="${i}">${saved?'✓ 已收藏':'＋ 我的單字'}</button></div>`
  }).join('');
- return `<h2>首次答對 ${score}/11　${score===11?'⭐⭐⭐ 王牌追蹤官':score>=8?'⭐⭐ 資深追蹤官':'⭐ 聖誕追蹤官'}</h2><div id="saveStatus" class="muted">${message}</div><div class="review">${rows}</div><div class="row"><button onclick="begin()">再玩一次</button><a class="link" href="week07-codex.html#t/norad">← 回第七週圖解版</a></div>`
+ return `<h2>首次答對 ${score}/${quiz.length}　${score===quiz.length?'★★★ 王牌追蹤官':score>=8?'★★ 資深追蹤官':'★ 聖誕追蹤官'}</h2><div id="saveStatus" class="muted">${message}</div><div class="review">${rows}</div>
+ <div class="pager"><button onclick="turn(-1)" ${page?'':'disabled'}>← 上一頁</button><label class="mono">複習 ${page+1} / ${pages.length} ▾<select aria-label="跳至複習項目" id="jump">${pages.map((ids,i)=>`<option value="${i}" ${i===page?'selected':''}>${i+1} · ${ids.map(k=>review[k][0]).join(' / ').slice(0,55)}</option>`).join('')}</select></label><button onclick="turn(1)" ${page+1===pages.length?'disabled':''}>下一頁 →</button></div>
+ <div class="row"><button onclick="begin()">再玩一次</button><a class="link" href="week07-codex.html#t/norad">← 回第七週圖解版</a></div>`
+}
+function activity(a,ok){
+ const text=a.en||a.audio;
+ if(ok)return '<div class="en">'+mark(text)+(a.kind==='match'?'<br>'+mark('protect · keep track of'):'')+'</div>';
+ if(a.kind==='order'){
+  const chip=i=>`<button onclick="place(${i})">${chunks[i]}</button>`;
+  return `<div class="muted">依序點選片語，點已放入的片語可取回。</div>
+  <div class="chips slot">${placed.map(chip).join('')||'<span class="mono">01　· · ·　05</span>'}</div>
+  <div class="chips">${bank.filter(i=>!placed.includes(i)).map(chip).join('')}</div>`
+ }
+ if(a.kind==='match'){
+  const cell=(i,right)=>`<button onclick="pair(${i},${right})" ${matched.has(i)?'class="paired" disabled':right?selected<0?'disabled':'':`aria-pressed="${selected===i}"`}>${matched.has(i)?'✓ ':''}${pairs[i][+right]}</button>`;
+  return `<div class="muted">先點英文，再點對應的中文。　${matched.size}/3</div><div class="pairs">${meanings.map((id,i)=>cell(i,false)+cell(id,true)).join('')}</div>`
+ }
+ const prompt=a.kind==='blind'?`<div class="radio"><div class="wave" aria-hidden="true">${Array.from({length:31},(_,i)=>`<i style="height:${12+Math.sin(i*7)*9+i%8}px;animation-delay:-${i*.17}s"></i>`).join('')}</div><b>${a.ask}</b></div>`:
+ `<div class="en${a.kind==='fill'?' radio':''}">${mark(text.replace(a.gap,'▁▁▁')).replace('▁▁▁','<span class="blank">▁▁▁</span>')}</div>`;
+ const style=a.kind==='grammar'?'contrast':a.kind==='fill'?'chips':'choices';
+ return prompt+`<div class="${style}">${a.options.map((s,i)=>`<button onclick="answer(${i})">${style==='choices'?'<b>'+('AB'[i])+'</b>':''}${s}${a.forms?'<small>'+a.forms[i]+'</small>':''}</button>`).join('')}</div>`
 }
 function render(){
  $('dots').innerHTML='●'.repeat(act)+'<i>'+'●'.repeat(4-act)+'</i> '+act+'/4';
- $('tag').textContent=['','✦  COLORADO SPRINGS  /  1955','◉  NORAD  /  1958 → 2026','●  LIVE  /  CHRISTMAS EVE','✦  MISSION COMPLETE  /  2026'][act];
+ $('tag').textContent=['','COLORADO SPRINGS  /  1955','NORAD  /  1958 → 2026','LIVE  /  CHRISTMAS EVE','MISSION COMPLETE  /  2026'][act];
  let h='';
- if(mode==='start')h=`<div class="intro"><h1><small>NORAD 1955–2026｜</small>追蹤聖誕老人<em>（3D 沉浸英文劇情）</em></h1><p class="muted">先聽 Andrew 朗讀，再補完英文。<br>從第一通電話到全球熱線，用 11 題鎖定雪橇。</p>${primary('🎄 開始任務','begin()')}</div>`;
+ if(mode==='start')h=`<div class="intro"><div class="eyebrow"><i class="signal"></i>NORAD　1955 – 2026</div><h1>追蹤聖誕老人</h1><p class="muted">接起紅色電話，聽 Andrew 說故事。<br>完成 ${quiz.length} 個英文任務，跟著雷達找出雪橇。</p>${primary('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.7 2.5 9 7.4c.2.5.1 1-.3 1.4L7 10.5a14.2 14.2 0 0 0 6.6 6.6l1.7-1.7c.4-.4.9-.5 1.4-.3l4.9 2.2c.4.2.6.7.5 1.2-.4 2.2-2.3 3.7-4.6 3.5C9.8 21.2 2.8 14.2 2 6.5 1.8 4.2 3.3 2.3 5.5 2c.5-.1 1 .1 1.2.5Z"/></svg>接聽電話，開始任務','begin()')}</div>`;
  else if(mode==='end')h=recap();
  else{
- const a=quiz[q],ok=result==='ok',listening=act===3;
- const title=listening?regions[q-7]+' 志工熱線':a.title;
- h=`<div class="tools"><b class="mono">${q+1}/11　${title}${listening||ok?'':' · 聽填'}</b><button onclick="hint=!hint;render()">${hint?'收起中文':'中文提示'}</button></div>`;
- if(listening&&!result)h+='<div class="listen"><span class="wave">▏▎▍▌▍▎</span> 🎧 聽音檔選擇答案</div>';
- else{
- const text=a.en||a.audio;
- h+='<div class="en">'+mark(ok||listening?text:text.replace(a.gap,'＿＿＿'))+'</div><div id="tip" hidden></div>'
+  const a=quiz[q],ok=result==='ok',region=act===3?regions[q-firstCall]:'';
+  h=`<div class="tools"><b class="mono">${q+1}/${quiz.length}　${region?region+' · ':''}${a.title}</b><button onclick="toggleHint()">${hint?'收起中文':'中文提示'}</button></div>
+  <div class="meter">${quiz.map((_,i)=>`<i class="${i<mastered?'lit':i===q?'here':''}"></i>`).join('')}</div>`;
+  h+=activity(a,ok);
+  if(hint)h+='<div class="zh">'+a.zh+'</div>';
+  if(result==='bad')h+=`<div class="bad">再試一次 · ${a.kind==='match'?pairs[selected].join(' ＝ '):a.why}</div>`;
+  if(ok){
+   h+=`<div class="ok">✓ ${a.reward||region+' 已連線'} · ${a.why}</div>`;
+   h+=primary(q===quiz.length-1?'飛越星夜 · 複習與收藏 →':q===0?'接聽孩子的電話 →':q===2?'前往 1958 年 →':q>=firstCall-1?'接聽下一通 →':'下一步 →','next()')
+  }
+  h+='<div id="tip" hidden></div>'
  }
- if(hint)h+='<div class="zh">'+a.zh+'</div>';
- if(result)h+=`<div class="${result}">${ok?'✓ '+(a.reward||regions[q-7]+' 已連線'):'✗ 再試一次'} · ${a.why}</div>`;
- if(ok)h+=primary(q===10?'飛越星夜 · 複習與收藏 →':q===0?'☎ 接聽孩子的電話':q===2?'前往 1958 年 →':q>=6?'接聽下一通 →':'下一句 →','next()');
- else h+=(listening&&!result?'<b>'+a.ask+'</b>':'')+'<div class="choices">'+a.options.map((s,i)=>`<button onclick="answer(${i})">${i?'B':'A'}　${s}</button>`).join('')+'</div>';
- }
- card.innerHTML=h;card.scrollTop=0
+ card.innerHTML=h
 }
+card.onchange=e=>{if(e.target.id==='jump')turn(Number(e.target.value)-page)};
 card.onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.word){
- const w=b.dataset.word,[ipa,zh,audio]=words[w];play(audio);
- const tip=$('tip');tip.hidden=false;tip.style.top=(card.scrollTop+8)+'px';tip.innerHTML=`<button onclick="this.parentNode.hidden=true" aria-label="關閉">×</button>${w} · ${ipa}<br>${zh}${extra[w]?' · 🔊 原句':''}`
+  const w=b.dataset.word,[ipa,zh,audio]=words[w];play(audio);
+  const tip=$('tip');tip.hidden=false;tip.innerHTML=`<button onclick="this.parentNode.hidden=true" aria-label="關閉">×</button>${w} · ${ipa}<br>${zh}${extra[w]?' · 🔊 原句':''}`
  }
- if(b.dataset.review!==undefined){play(review[+b.dataset.review][2]);b.querySelector('span').hidden=false}
+ if(b.dataset.review!==undefined){
+  const [,,audio,example]=review[+b.dataset.review];current=example;play(audio);
+  b.querySelector('span').hidden=false
+ }
  if(b.dataset.save!==undefined)toggleSave(+b.dataset.save,b)
 };
 render();
@@ -277,6 +423,10 @@ function radar(t){
  for(let [x,y] of [[44,-60],[-66,22],[67,51],[-17,-14]]){glow(c,x,y,16,'#48ff94');circle(c,x,y,4,'#baffb9')}
  c.rotate(t*1.5);for(let i=0;i<64;i++){c.rotate(.018);box(c,0,0,121,2,'rgba(49,255,149,'+i/105+')')}box(c,0,0,122,3,'#bdffb4');c.restore()
 }
+// Shared soft snow stamp for WebGL and the illustrated fallback.
+const flake=surface(64),snowGlow=flake.createRadialGradient(32,32,0,32,32,32);
+for(const [at,color] of [[0,'#ffffff'],[.18,'#ffffffed'],[.37,'#e3f5ff9e'],[.6,'#c3e9ff45'],[1,'#addfff00']])snowGlow.addColorStop(at,color);
+circle(flake,32,32,32,snowGlow);
 const stars=Array.from({length:550},()=>[Math.random(),Math.random(),Math.random()]);
 let W,H,cy,scale,clearHeight,angle=0,tilt=0,drag,last=0,hits=[],paint,resize,hit3;
 canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,angle,tilt];canvas.setPointerCapture(e.pointerId)};
@@ -307,21 +457,39 @@ function drawScope(){
  c.restore()
 }
 drawScope();
+function swapCanvas(fresh){
+ for(const key of ['onpointerdown','onpointermove','onpointerup','onpointercancel'])fresh[key]=canvas[key];
+ canvas.replaceWith(fresh);canvas=fresh;drag=null
+}
 function flat(){
- if(!canvas.getContext('2d')){
-  const fresh=canvas.cloneNode(false);
-  for(const key of ['onpointerdown','onpointermove','onpointerup','onpointercancel'])fresh[key]=canvas[key];
-  canvas.replaceWith(fresh);canvas=fresh
- }
- hit3=null;$('note').textContent='已切換為 2D 插畫模式，任務照常進行';
+ hit3=null;
  const c=canvas.getContext('2d');
  resize=()=>{canvas.width=W*2;canvas.height=H*2};
- paint=t=>{
+ let gust=0,beat=0;
+ paint=(t,dt)=>{
+ const boost=dash(t);
+ gust+=dt*boost;beat+=dt*(8+boost*9);
  c.setTransform(2,0,0,2,0,0);box(c,0,0,W,H,grad(c,0,H,'#020d21','#10345a','#07101e'));
  c.translate(W/2,cy);c.scale(scale,scale);hits=[];
  const rect=(...p)=>box(c,...p),dot=(...p)=>circle(c,...p),halo=(...p)=>glow(c,...p);
  function label(text,x,y,color='#fff',size=13){c.fillStyle=color;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(text,x,y)}
- for(let [x,y,z] of stars)dot((x-.5)*W/scale,((y+t*(act===1?.039:.001)*z)%1-.5)*H/scale,z*1.7,'#cef1ff');
+ for(let [x,y,z] of stars)dot((x-.5)*W/scale,((y+t*(act===1 ? .039:.001)*z)%1-.5)*H/scale,z*1.7,'#cef1ff');
+ function snowfall(front){
+  c.save();c.setTransform(2,0,0,2,0,0);
+  const n=Math.min(540,Math.ceil(W*clearHeight/820)*(act===4?1.6:1));
+  for(let i=0;i<n;i++){
+   const [r,v,h]=stars[i],layer=h<.68?0:h<.93?1:2;
+   if(!!layer!==front)continue;
+   const size=[5,10,22][layer],speed=[32,62,116][layer],width=W+50;
+   const x=((r*width+Math.sin(t*.9+h*28)*size*2-(t*.12+gust*4)*speed)%width+width)%width-25;
+   const y=(v*H+t*speed*(.75+.5*r))%H;
+   c.globalAlpha=layer===2 ? .48:.87;
+   c.drawImage(flake.canvas,x,y,size,size);
+   if(boost&&act!==1&&i%7===0)rect(x,y,(20+h*44)*boost,1,'#d8f8ff88')
+  }
+  c.restore()
+ }
+ snowfall(false);
  if(act===1){
  c.translate(Math.sin(angle)*20,0);
  for(let x=-650;x<750;x+=132){rect(x,-320,10,380,'#041322');rect(x+1,-320,2,380,'#39506a')}
@@ -358,13 +526,13 @@ function flat(){
  halo(0,0,208,'#208bff');dot(0,0,127,'#6ae2ff');c.save();c.beginPath();c.arc(0,0,124,0,tau);c.clip();
  let shift=act===3?-60+Math.sin(angle)*22:15+Math.sin(angle+t*.1)*28;for(let i=-1;i<=1;i++)c.drawImage(map.canvas,shift-190+i*500,-125,500,250);
  let shade=c.createRadialGradient(-50,-56,20,0,0,125);shade.addColorStop(0,'#abfff92b');shade.addColorStop(.75,'#00114330');shade.addColorStop(1,'#000b38db');dot(0,0,125,shade);c.restore();
- function ping(x,y,i){let p=(t+i*.2)%1;halo(x,y,42,'#40ffe2');dot(x,y,19+p*18,'rgba(115,255,202,'+(1-p)+')',2);dot(x,y,14,'#063647');dot(x,y,14,'#85ffdb',2);label(act===3?(mastered>7+i?'✓':'☎'):done.includes(i)?'✓':i,x,y+5,'#fff',16);hits.push([x,y,34,i])}
+ function ping(x,y,i){let p=(t+i*.2)%1;halo(x,y,42,'#40ffe2');dot(x,y,19+p*18,'rgba(115,255,202,'+(1-p)+')',2);dot(x,y,14,'#063647');dot(x,y,14,'#85ffdb',2);label(act===3?(mastered>firstCall+i?'✓':'☎'):mastered>=i+3?'✓':i,x,y+5,'#fff',16);hits.push([x,y,34,i])}
  if(act===3){[[-82,-46],[2,-73],[83,-35],[69,65]].forEach(([x,y],i)=>{
- if(mastered>7+i){
+ if(mastered>firstCall+i){
  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x*.62,y-94,-32,47);c.strokeStyle='#ffdc75';c.lineWidth=3;c.stroke();
  halo(-32,47,26,'#ffd765');dot(-32,47,6,'#fff3ad')
  }
- ping(x,y,i);label(regions[i],x,y+39,i===q-7?'#ffdc87':'white',15)})}
+ ping(x,y,i);label(regions[i],x,y+39,i===q-firstCall?'#ffdc87':'white',15)})}
  if(act===2){
  const on=mastered>=4,r=on?72:52;
  c.save();c.translate(-67,-52);c.rotate(t*(on?3.6:1.1));c.globalAlpha=on?1:.82;
@@ -373,9 +541,10 @@ function flat(){
  if(mastered>=5){c.beginPath();c.moveTo(x,y);c.lineTo(x*.45,y*.41-24);c.lineTo(x*.56,y*.41+22);c.fillStyle='#68ffe589';c.fill()}
  c.save();c.translate(x,y);c.rotate(.4);rect(-43,-10,86,20,'#86ccff');for(let i=0;i<8;i++)rect(-42+i*11,-9,9,18,'#235195');rect(-12,-15,24,30,'#ffd17c',3);c.restore();hits.push([x,y,40,2]);if(k===1)ping(x,y-25,2)}}
  if(act===4)for(let k=0;k<5;k++){let p=(t*.65+k*.38)%1;for(let j=0;j<24;j++)dot(Math.sin(k*3.8)*143+Math.cos(j*2.4)*p*67,-87+k*39+Math.sin(j*2.4)*p*67,3*(1-p),k%2?'#ffe18d':'#94ffec')}
- if(act!==3){
- let x=act===4?Math.sin(t*.65)*88-25:42+Math.sin(t*.6)*47,y=act===4?Math.cos(t*.65)*65:83+18*Math.cos(t);
- hits.push([x,y,63,3]);
+ if(act!==3||boost){
+ const x=act===4?Math.sin(t*1.3)*20:act===3?((t-boostAt)/2.15-.5)*2*W/scale:28+Math.sin(t*.85)*36;
+ const y=act===4?Math.cos(t*1.3)*30:83+14*Math.cos(t);
+ if(act===2)hits.push([x,y,74,3]);
  if(act===2&&mastered>=6){
  dot(x+12,y,76,'#80ffdf',2);rect(x-74,y,20,3,'#ffdf90');rect(x+78,y,20,3,'#ffdf90');
  rect(x+12,y-86,3,20,'#ffdf90');rect(x+12,y+66,3,20,'#ffdf90')
@@ -387,35 +556,98 @@ function flat(){
  halo(px,py,10,'#ffb12588');dot(px,py,1.6,'#ffe685');
  if(i%11===0)label('✦',px,py+5,'#fff2ac',15)
  }
- for(let i=0;i<55;i++)dot(x-68-i*2,y+30+Math.sin(i*.06)*12+stars[i][1]*12,2,'#fff186')
- }else if(mastered>=7)for(let i=0;i<80;i++)dot(x-35-i*2,y+Math.sin(i*.04)*32+Math.sin(i*7+t)*6,1+Math.sin(i+t),'#ffde78');
- c.save();c.translate(x,y);c.rotate(-.22);if(act===4)c.scale(1.52,1.52);
- rect(-50,-12,61,29,'#cc2026',10);rect(-51,-13,64,5,'#ffdd75',2);rect(-52,19,75,4,'#ffe38a',2);dot(-29,-21,14,'#fff2da');rect(-44,-36,29,11,'red',6);
- rect(9,0,42,2,'#ffd676');rect(38,-9,38,20,'#ba6330',10);dot(75,-16,12,'#db9358');for(let a of [44,65,71,78])rect(a,a<70?6:-36,4,15,'#ca8947');halo(87,-15,24+4*Math.sin(6*t),'#ff2816');dot(87,-15,6,'red');dot(86,-17,2,'#ffe9ca');c.restore();if(act===2)ping(x-43,y-19,3)
+ }
+ c.save();c.translate(x,y);c.rotate(-.12-.09*Math.sin(t*1.4));
+ const zoom=act===4?1.54:1+.12*boost;c.scale(zoom,zoom);
+ function stroke(points,color,width){
+  c.beginPath();for(const [a,b] of points)c.lineTo(a,b);
+  c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.strokeStyle=color;c.stroke()
+ }
+ for(let i=0;i<95;i++){
+  const [r,v]=stars[i],age=(r+t*.5+gust*1.2)%1;
+  const px=-94-age*175,py=20+Math.sin(9*age-4*t)*age*12+(v-.5)*(4+27*age);
+  halo(px,py,5+boost*3,'#ffb32399');dot(px,py,1.6,'#fff4ae')
+ }
+ // Runner, sack, driver and reins.
+ stroke([[-97,16],[-94,22],[-39,22],[-31,14]],'#ffc259',3);
+ stroke([[-86,10],[-86,21],[-50,21],[-50,9]],'#e59335',3);
+ dot(-87,-11,14,'#ac6440');rect(-94,-32,14,13,'#2aaf89',2);rect(-89,-33,3,14,'#ffd476');
+ c.save();c.translate(0,1.4*Math.sin(beat-.6));
+ dot(-67,-14,16,'#d52431');dot(-62,-32,11,'#ffcca0');
+ dot(-54,-29,3,'#ef936d');dot(-58,-34,1.6,'#351a26');
+ dot(-63,-24,9,'#fff9e9');dot(-56,-25,6,'white');
+ stroke([[-73,-38],[-72,-47],[-81,-44]],'#dd1a2f',8);
+ rect(-76,-42,24,6,'white',3);dot(-83,-44,4,'white');
+ stroke([[-64,-11],[-48,-9],[-42,-13]],'#ef2231',8);dot(-41,-13,4,'#351723');c.restore();
+ stroke([[-41,-13],[-16,0],[24,1],[74,-2]],'#f6b954',1.7);
+ rect(-99,-6,61,22,grad(c,-6,22,'#fb313c','#991125'),10);
+ stroke([[-99,-8],[-83,-4],[-49,-4],[-38,-10]],'#ffdc75',3);
+ label('✦',-70,12,'#ffd682',16);
+ for(const [j,dx,dy] of [[2,10,-13],[1,0,5],[0,63,0]]){
+  c.save();const phase=beat-j*1.07;c.translate(dx,dy-3*Math.cos(2*phase));
+  c.rotate(-.06*Math.sin(phase));
+  const brown=j===2?'#9b5a37':'#c67a40';
+  for(let k=0;k<4;k++){
+   const hip=k<2?11:-11,swing=Math.sin(phase+(k>=2?Math.PI:0)+k%2*.54);
+   const foot=hip+swing*(10+boost*5);
+   stroke([[hip,3],[hip+swing*5,11],[foot,21]],brown,3.8);
+   dot(foot,21,2.4,'#382128')
+  }
+  rect(-19,-9,38,19,brown,10);dot(-19,-6,4,'#ffe1aa');
+  stroke([[12,0],[21,-16]],brown,11);stroke([[13,-9],[21,-5]],'#e62d32',4);
+  dot(20,-4,2.7,'#ffdb6e');
+  stroke([[20,-21],[14,-31],[16,-39]],'#efc082',2.7);
+  stroke([[14,-31],[8,-35],[7,-40]],'#efc082',2.3);
+  stroke([[19,-21],[25,-33],[24,-39]],'#efc082',2.7);
+  dot(22,-18,9,brown);dot(29,-15,6,'#f2bd82');
+  dot(24,-21,1.8,'#30121e');dot(35,-17,j?3:4,j?'#382022':'#ff1b12');
+  if(!j){halo(35,-17,17+4*Math.sin(7*t),'#ff2715');dot(35,-18,2,'#fff3ce')}
+  c.restore()
+ }
+ c.restore();if(act===2)ping(x-63,y-50,3)
  }
  }
+ snowfall(true)
  }
 }
-function spatial(renderer){
- const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,130);
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x040f23);
+function spatial(renderer,T,GLTFLoader,RoomEnvironment){
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,130);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setClearColor(0x05132b);
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;
+ renderer.outputColorSpace=T.SRGBColorSpace;
+ const studio=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);
+ scene.environment=pmrem.fromScene(studio,.04).texture;studio.dispose?.();pmrem.dispose();
+ scene.add(cam);
  scene.fog=new T.FogExp2(0x06142d,.015);
  function put(parent,obj,x=0,y=0,z=0){parent.add(obj);obj.position.set(x,y,z);return obj}
  const group=(p,...a)=>put(p,new T.Group(),...a);
  function mesh(p,g,color,...a){return put(p,new T.Mesh(g,color.isMaterial?color:new T.MeshStandardMaterial({color,roughness:.38,metalness:.17})),...a)}
- const unlit=color=>new T.MeshBasicMaterial({color}),red=0xec1421,brass=0xffb64e,ink=0x142434,ice=unlit(0x95ffeb),gold=unlit(0xffda73);
+ const unlit=color=>new T.MeshBasicMaterial({color,toneMapped:false}),red=0xec1421,brass=0xffb64e,ink=0x142434,ice=unlit(0x95ffeb),gold=unlit(0xffda73);
  const cube=(p,x,y,z,w,h,d,k)=>mesh(p,new T.BoxGeometry(w,h,d),k,x,y,z);
  function ball(p,x,y,z,w,h,d,k){let b=mesh(p,new T.SphereGeometry(1,28,18),k,x,y,z);b.scale.set(w,h,d);return b}
  const cyl=(p,x,y,z,r,b,h,k)=>mesh(p,new T.CylinderGeometry(r,b,h,48),k,x,y,z);
  const hoop=(p,x,y,z,r,k,w=.018)=>mesh(p,new T.TorusGeometry(r,w,7,72),k,x,y,z);
  function pipe(p,pts,r,k){return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),36,r,9,false),k)}
+ const flakeMap=new T.CanvasTexture(flake.canvas);
  const haze=surface(128);glow(haze,64,64,64,'white');const haloMap=new T.CanvasTexture(haze.canvas);
  function shine(p,x,y,z,size,color,opacity=.7){let s=put(p,new T.Sprite(new T.SpriteMaterial({map:haloMap,color,transparent:true,opacity,blending:T.AdditiveBlending,depthWrite:false})),x,y,z);s.scale.setScalar(size);return s}
  function tex(ctx){let m=new T.CanvasTexture(ctx.canvas);m.colorSpace=T.SRGBColorSpace;return m}
- scene.add(new T.HemisphereLight(0xe6faff,0x9885bb,1.45));put(scene,new T.DirectionalLight(0xffeed5,2.25),-6,9,6);
+ scene.add(new T.HemisphereLight(0xe6faff,0x8c8fbe,1.44));put(scene,new T.DirectionalLight(0xffebcd,2.45),-6,9,6);
+ put(scene,new T.DirectionalLight(0x74beff,2.1),5,4,-6);
  const room=group(scene),space=group(scene,0,24,0),phone=group(room,0,-1,1);
  put(room,new T.PointLight(0xffac4a,17,8),2.6,1.35,0);put(room,new T.PointLight(0x20ffba,6,6),-2,1,.2);
- cube(room,0,-1.25,0,17,.5,7,0x663221);
+ const timber=surface(1024,512);
+ box(timber,0,0,1024,512,grad(timber,0,512,'#67342b','#985538','#602e25'));
+ for(let i=0;i<1700;i++)box(timber,Math.random()*1124-100,Math.random()*512,40+Math.random()*300,Math.random()*1.5,i%3?'#30090a25':'#ffc18924');
+ cube(room,0,-1.25,0,17,.5,7,new T.MeshStandardMaterial({map:tex(timber),roughness:.54}));
+ const shadow=mesh(room,new T.PlaneGeometry(6.6,5),new T.MeshBasicMaterial({map:haloMap,color:0x100615,transparent:true,opacity:.96,depthWrite:false}),0,-.976,1);
+ shadow.rotation.x=-Math.PI/2;
+ // A string of warm lights hangs in front of the frosted windows.
+ const garland=Array.from({length:31},(_,i)=>[(i-15)*.48,2.93-.42*Math.cos(i*.6),-3.52]);
+ pipe(room,garland,.016,ink);
+ for(const [x,y,z] of garland){
+  ball(room,x,y-.06,z,.065,.095,.065,gold);shine(room,x,y-.06,z,.78,0xffae45,.66)
+ }
  for(let i=-3;i<=3;i++)cube(room,0,-.995,i,17,.01,.018,0x341a22);
  for(let i=-4;i<=4;i++){cube(room,i*2,1,-4,.13,10,.18,ink);cube(room,0,i*2,-4,18,.13,.18,ink)}
  for(let s of [-1,1]){
@@ -429,23 +661,27 @@ function spatial(renderer){
  const lamp=group(room,2.68,-1,-1);
  cyl(lamp,0,.11,0,.59,.69,.2,brass);cyl(lamp,0,1.5,0,.055,.055,3,brass);
  cyl(lamp,0,2.92,0,.37,1,.79,0xb55124);ball(lamp,0,2.51,0,.85,.17,.85,gold);shine(lamp,0,2.38,.35,4,0xff9a33);
- const sheet=cube(room,2.42,-.97,1.32,1.6,.03,2,0xffedc9);sheet.rotation.y=-.32;
- for(let i=0;i<7;i++)cube(sheet,0,.02,i*.19-.6,1.2,.01,.018,ink);
+ const paper=surface(320,400);
+ box(paper,0,0,320,400,'#ffedc9');paper.fillStyle='#973037';paper.font='bold 34px monospace';paper.fillText('DEC • 1955',34,65);
+ for(let i=0;i<8;i++)box(paper,34,103+i*35,250,2,'#48687eaa');
+ const sheet=mesh(room,new T.PlaneGeometry(1.6,2),new T.MeshStandardMaterial({map:tex(paper)}),2.56,-.96,1.12);
+ sheet.rotation.set(-Math.PI/2,0,.32);
+ const oldPhone=group(phone);
  // Rotary set and coiled cord
- ball(phone,0,.22,0,1.88,.36,1.39,0x820713);cyl(phone,0,.49,0,1.26,1.61,.69,red).scale.x=1.12;
- cube(phone,0,1,-.44,2.35,.68,1.09,red);
- const dial=group(phone,0,.82,.64);dial.rotation.x=-.88;
+ ball(oldPhone,0,.22,0,1.88,.36,1.39,0x820713);cyl(oldPhone,0,.49,0,1.26,1.61,.69,red).scale.x=1.12;
+ cube(oldPhone,0,1,-.44,2.35,.68,1.09,red);
+ const dial=group(oldPhone,0,.82,.64);dial.rotation.x=-.88;
  for(let [r,z,k] of [[.86,0,red],[.73,.04,brass],[.67,.08,ink],[.32,.12,brass],[.27,.14,0xffeec7]])mesh(dial,new T.CircleGeometry(r,64),k,0,0,z);
  for(let i=0;i<10;i++)ball(dial,.51*Math.cos(i*.55),.51*Math.sin(i*.55),.12,.11,.11,.04,0xffe5b6);
- const lamps=[-1,0,1].map(i=>ball(phone,i*.31,.31,1.39,.09,.09,.09,ink));
- const receiver=group(phone,0,1.76,-.36);
+ const lamps=[-1,0,1].map(i=>ball(oldPhone,i*.31,.31,1.39,.09,.09,.09,ink));
+ const receiver=group(oldPhone,0,1.76,-.36);
  pipe(receiver,[[-1.49,-.3,0],[-1.23,.06,0],[0,.17,0],[1.23,.06,0],[1.49,-.3,0]],.265,red);
  for(let s of [-1,1]){ball(receiver,s*1.39,-.13,0,.47,.44,.47,red);cyl(receiver,s*1.39,-.41,0,.45,.55,.32,red);cyl(receiver,s*1.39,-.6,0,.49,.49,.08,0x740817)}
- for(let i=0;i<32;i++)hoop(phone,-1.52-i*.078,.13+1.33*Math.exp(-i*.33),.6*Math.sin(i*.16),.137,0x100f1d,.045).rotation.y=1.25;
+ for(let i=0;i<32;i++)hoop(oldPhone,-1.52-i*.078,.13+1.33*Math.exp(-i*.33),.6*Math.sin(i*.16),.137,0x100f1d,.045).rotation.y=1.25;
  const rings=Array.from({length:3},()=>hoop(phone,0,1,0,1,new T.MeshBasicMaterial({color:0xffb059,transparent:true,depthWrite:false})));
  shine(phone,0,1,-.7,6,0xff3522);
- function particles(parent,pts,size,color){return put(parent,new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({size,color,transparent:true,opacity:.9})))}
- const snow=particles(room,stars.map(([x,y,z])=>new T.Vector3((x-.5)*35,y*22-8,-5-z*12)),.075,0xdeefff);
+ function particles(parent,pts,size,color){return put(parent,new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({size,color,map:flakeMap,transparent:true,opacity:.9,depthWrite:false,toneMapped:false})))}
+
  particles(space,stars.map(([x,y,z])=>new T.Vector3((x-.5)*50,(y-.5)*36,-z*28-3)),.084,0xfff9e2);
  const earth=group(space),globe=mesh(earth,new T.SphereGeometry(2.46,80,56),new T.MeshPhongMaterial({map:tex(map),specular:0x295690,shininess:16}));
  globe.rotation.y=-Math.PI/2;
@@ -466,30 +702,91 @@ function spatial(renderer){
  const arc=pipe(g,path,.032,gold);const light=shine(g,.82,.55,.94,.8,0xffdb7a);
  return {arc,light}
  });
- const beams=[],down=new T.Vector3(0,-1,0);
+ const beams=[],oldSats=[];
  const sats=[0,1].map(()=>{
- let s=group(flightDeck);cube(s,0,0,0,.51,.53,.5,brass);for(let sign of [-1,1]){cube(s,sign*.67,0,0,.85,.41,.1,0x164796);for(let j=0;j<5;j++)cube(s,sign*(.28+j*.2),0,.06,.022,.4,.015,ice)}
- cyl(s,0,-.34,0,.12,.29,.2,0xbacede);beams.push(cyl(s,0,-1.12,0,.04,.59,1.43,new T.MeshBasicMaterial({color:0x56ffea,transparent:true,opacity:.37,depthWrite:false})));shine(s,0,0,0,2,0x30fff7);return s
+ const s=group(flightDeck),hull=group(s);oldSats.push(hull);cube(hull,0,0,0,.51,.53,.5,brass);for(let sign of [-1,1]){cube(hull,sign*.67,0,0,.85,.41,.1,0x164796);for(let j=0;j<5;j++)cube(hull,sign*(.28+j*.2),0,.06,.022,.4,.015,ice)}
+ cyl(hull,0,-.34,0,.12,.29,.2,0xbacede);beams.push(cyl(s,0,-1.12,0,.04,.59,1.43,new T.MeshBasicMaterial({color:0x56ffea,transparent:true,opacity:.37,depthWrite:false})));shine(s,0,0,0,2,0x30fff7);return s
  });
- const sled=group(flightDeck);ball(sled,-.65,0,0,.87,.41,.47,red);cube(sled,-.7,.22,0,1.49,.11,.81,brass);
- for(let z of [-.37,.37])pipe(sled,[[-1.5,-.4,z],[.04,-.4,z],[.36,-.26,z],[.39,-.06,z]],.045,gold);
- ball(sled,-1,.47,0,.36,.46,.33,red);ball(sled,-.86,.85,0,.27,.29,.27,0xffd09e);ball(sled,-.68,.76,0,.18,.26,.28,0xffffff);cyl(sled,-.9,1.16,0,.02,.33,.45,red);ball(sled,-.9,1.4,0,.09,.09,.09,ice);
- const deer=group(sled,1.04,.15,0);ball(deer,0,0,0,.58,.27,.25,0xbd6422);ball(deer,.45,.32,0,.23,.37,.21,0xc17837);ball(deer,.6,.53,0,.31,.2,.2,0xc17837);
+ const sled=group(flightDeck),oldSled=group(sled);ball(oldSled,-.65,0,0,.87,.41,.47,red);cube(oldSled,-.7,.22,0,1.49,.11,.81,brass);
+ for(let z of [-.37,.37])pipe(oldSled,[[-1.5,-.4,z],[.04,-.4,z],[.36,-.26,z],[.39,-.06,z]],.045,gold);
+ ball(oldSled,-1,.47,0,.36,.46,.33,red);ball(oldSled,-.86,.85,0,.27,.29,.27,0xffd09e);ball(oldSled,-.68,.76,0,.18,.26,.28,0xffffff);cyl(oldSled,-.9,1.16,0,.02,.33,.45,red);ball(oldSled,-.9,1.4,0,.09,.09,.09,ice);
+ const deer=group(oldSled,1.04,.15,0);ball(deer,0,0,0,.58,.27,.25,0xbd6422);ball(deer,.45,.32,0,.23,.37,.21,0xc17837);ball(deer,.6,.53,0,.31,.2,.2,0xc17837);
  for(let z of [-.14,.14]){for(let s of [-1,1])cube(deer,s*.36,-.27,z,.08,.54,.08,0x864024).rotation.z=s*.57;
- pipe(deer,[[.5,.64,z],[.32,.88,z],[.29,1.09,z]],.034,brass);cube(deer,.42,.91,z,.24,.05,.05,brass);cube(sled,.32,.18,z,.84,.029,.03,gold)}
+ pipe(deer,[[.5,.64,z],[.32,.88,z],[.29,1.09,z]],.034,brass);cube(deer,.42,.91,z,.24,.05,.05,brass);cube(oldSled,.32,.18,z,.84,.029,.03,gold)}
  ball(deer,.91,.53,0,.14,.14,.14,unlit(0xff1208));
  ball(deer,.94,.57,.12,.046,.046,.046,unlit(0xffead5));
- const nose=shine(deer,.95,.53,.08,1.55,0xff1808);
+ let nose=shine(deer,.95,.53,.08,1.55,0xff1808);
  put(deer,new T.PointLight(0xff1505,.68,1.2),1.02,.56,.32);
  for(const z of [-.19,.19])ball(deer,.58,.59,z,.041,.041,.041,ink);
- for(const z of [-.44,.44])pipe(sled,[[-1.38,.28,z],[-.6,.24,z],[.06,.27,z],[.2,.47,z]],.033,gold);
+ for(const z of [-.44,.44])pipe(oldSled,[[-1.38,.28,z],[-.6,.24,z],[.06,.27,z],[.2,.47,z]],.033,gold);
  
+ // Keep the hit groups and effects stable when a model replaces its placeholder.
+ const loader=new GLTFLoader();
+ let handset,team=[],santa,carriage,noseMesh;
+ const indicators=[];
+ function loadModel(name,install){
+  loader.loadAsync('models/norad-'+name+'.glb').then(({scene:model})=>{
+   model.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=.68});
+   install(model)
+  }).catch(()=>{ /* The procedural version remains playable. */ })
+ }
+ loadModel('phone',model=>{
+  model.scale.setScalar(1.46);model.rotation.y=-.12;
+  handset=model.getObjectByName('Handset');
+  model.traverse(o=>{
+   if(/^Lamp/.test(o.name))indicators.push(o);
+   // The exported discs follow a forward slope, but their faces tilt away.
+   if(/^(Dial|Finger|NumDisc)/.test(o.name))o.rotation.x*=-1;
+   if(/^NumDisc/.test(o.name)){
+    o.position.y+=.063;o.position.z+=.016
+   }
+  });
+  phone.remove(oldPhone);phone.add(model)
+ });
+ loadModel('satellite',model=>{
+  model.scale.setScalar(.385);model.rotation.x=.56;
+  sats.forEach((s,i)=>{s.remove(oldSats[i]);s.add(model.clone(true))})
+ });
+ loadModel('sleigh',model=>{
+  const find=name=>model.getObjectByName(name);
+  const rig=['Rudolph','Deer2','Deer3'].map(name=>{
+   const body=find(name+'_Body');
+   return {body,rest:body.position.y,legs:['FL','FR','BL','BR'].map(id=>find(name+'_Leg'+id))}
+  });
+  if(rig.some(d=>d.legs.some(leg=>!leg)))return;
+  team=rig;santa=find('Santa');carriage=find('Sleigh');noseMesh=find('Rudolph_Nose');
+  nose=shine(noseMesh,0,0,.06,1.02,0xff2412);
+  model.scale.setScalar(.5);model.position.set(-.06,-.67,0);
+  sled.remove(oldSled);sled.add(model)
+ });
+ let stride=0;
+ function gallop(dt,t,speed){
+  stride+=dt*(8.2+8.8*speed);
+  team.forEach(({body,rest,legs},index)=>{
+   const phase=stride-index*1.07;
+   body.position.y=rest+.055+(.065+.048*speed)*Math.cos(phase*2-.5);
+   body.rotation.z=.083*Math.sin(phase)+.035*speed;
+   // Hooves rest at local (0.03, -0.8, 0), so Z swings them along X.
+   legs.forEach((leg,j)=>{
+    const beat=phase+(j>=2?Math.PI:0)+(j%2 ? .55:0);
+    leg.rotation.z=(j>=2?-.22:.2)+(.64+.33*speed)*Math.sin(beat)
+   })
+  });
+  if(santa){
+   carriage.position.y=.038*Math.sin(stride-.5);
+   santa.position.y=.041*Math.sin(stride-1.2);
+   santa.position.x=.032*Math.sin(stride*.5)+.065*speed;
+   noseMesh.material.emissiveIntensity=4+1.6*Math.sin(8*t)+speed*2
+  }
+  nose.material.opacity=.78+.21*Math.sin(8*t);
+  nose.scale.setScalar((team.length?1.05:1.5)+.21*Math.sin(8*t)+.33*speed)
+ }
  const lock=group(flightDeck);
  hoop(lock,0,0,0,1.04,ice,.017);
  for(let j=0;j<4;j++){
  const arm=group(lock);arm.rotation.z=j*Math.PI/2;cube(arm,1,0,0,.39,.042,.042,gold)
  }
- const trail=particles(flightDeck,stars.slice(0,340).map(()=>new T.Vector3()),.064,0xffd45a);
+ const trail=particles(sled,stars.slice(0,340).map(()=>new T.Vector3()),.064,0xffd45a);
  const starStamp=surface(64);glow(starStamp,32,32,32,'#ffd361');
  starStamp.beginPath();
  for(let j=0;j<8;j++){
@@ -497,10 +794,87 @@ function spatial(renderer){
  starStamp.lineTo(32+r*Math.cos(a),32+r*Math.sin(a))
  }
  starStamp.fillStyle='#fff7bd';starStamp.fill();
- const glints=particles(flightDeck,stars.slice(0,60).map(()=>new T.Vector3()),.29,0xffec8b);
+ const glints=particles(sled,stars.slice(0,60).map(()=>new T.Vector3()),.29,0xffec8b);
  glints.material.map=tex(starStamp);glints.material.blending=T.AdditiveBlending;
  glints.material.depthWrite=trail.material.depthWrite=false;
  glints.frustumCulled=trail.frustumCulled=false;
+ trail.material.blending=T.AdditiveBlending;
+ // Tapered ribbons remain attached to the runners as the team banks.
+ const wakes=[-1,1].map(side=>{
+  const geometry=new T.PlaneGeometry(1,1,40,1);
+  const strip=mesh(sled,geometry,new T.MeshBasicMaterial({color:0xffcc58,transparent:true,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));
+  strip.frustumCulled=false;
+  return {strip,side}
+ });
+ let tailTime=0;
+ function stream(dt,speed){
+  tailTime+=dt*(.76+speed*1.8);
+  const length=2.5+speed*3.5,back=team.length?1.76:1.28,low=team.length?-.63:-.4;
+  const curl=u=>low+u*(.29*Math.sin(9*u-3*tailTime)+.22);
+  for(const {strip,side} of wakes){
+   const pos=strip.geometry.attributes.position;
+   for(let i=0;i<=40;i++){
+    const u=i/40,x=-back-u*length,y=curl(u),z=side*(.31+.1*Math.sin(8*u));
+    const width=(1-u)*(.024+.064*speed);
+    pos.setXYZ(i,x,y+width,z);pos.setXYZ(i+41,x,y-width,z)
+   }
+   pos.needsUpdate=true;strip.material.opacity=.52+.43*speed
+  }
+  for(const cloud of [trail,glints]){
+   const pos=cloud.geometry.attributes.position;
+   for(let i=0;i<pos.count;i++){
+    const [rx,ry,rz]=stars[i],age=(rx+tailTime*(.64+.42*rz))%1;
+    pos.setXYZ(i,-back-age*length,curl(age)+(ry-.5)*(.15+age*.84),(i%2 ? .31:-.31)+(rz-.5)*age)
+   }
+   pos.needsUpdate=true;cloud.material.opacity=.72+.25*speed
+  }
+  trail.material.size=(.12+.08*speed)*sled.scale.x;
+  glints.material.size=(.22+.12*speed+.04*Math.sin(9*tailTime))*sled.scale.x
+ }
+ // Snow spans the exposed viewport at three camera depths. Recycle each flake
+ // independently so a change of card height never empties the sky.
+ const layers=[[1280,5,.68,32],[560,10,.82,65],[160,23,.52,118]].map(([count,size,opacity,fall])=>{
+  const dots=particles(cam,Array.from({length:count},()=>new T.Vector3()),size,0xf1faff);
+  dots.frustumCulled=false;dots.material.fog=false;
+  const seeds=Array.from({length:count},()=>[Math.random(),Math.random(),Math.random()]);
+  return {dots,seeds,size,opacity,fall}
+ });
+ const windGeometry=new T.BufferGeometry();
+ windGeometry.setAttribute('position',new T.BufferAttribute(new Float32Array(6*96),3));
+ const wind=put(cam,new T.LineSegments(windGeometry,new T.LineBasicMaterial({color:0xc1edff,transparent:true,blending:T.AdditiveBlending,depthWrite:false})));
+ wind.frustumCulled=false;
+ let rushing=0;
+ function blizzard(t,dt,distance,focal,speed){
+  const width=W+50,height=clearHeight+90;
+  rushing+=dt*speed;
+  layers.forEach(({dots,seeds,size,opacity,fall},layer)=>{
+   const pos=dots.geometry.attributes.position;
+   const depth=[distance+2.2,distance-.7,distance*.56][layer];
+   const density=Math.min(1,width*height/1160000*(act===4?1.95:1));
+   const count=Math.ceil(seeds.length*density);
+   dots.geometry.setDrawRange(0,count);
+   dots.material.size=size*depth*2/H*(1+.14*speed);
+   dots.material.opacity=opacity*(act===4?1.17:1);
+   for(let i=0;i<count;i++){
+    const seed=seeds[i],r=seed[2],z=depth+(r-.5)*1.25;
+    seed[0]=(seed[0]+1+dt*fall*(.17+Math.sin(t*.92+r*tau)*.55-speed*(2+5*r))/width)%1;
+    seed[1]=(seed[1]+dt*fall*(.64+.86*r)/height)%1;
+    pos.setXYZ(i,(seed[0]-.5)*width*z/focal,(.5-seed[1])*height*z/focal,-z)
+   }
+   pos.needsUpdate=true
+  });
+  wind.visible=speed>0&&act!==1;
+  if(!wind.visible)return;
+  const pos=windGeometry.attributes.position,z=distance*.48,unit=z/focal;
+  wind.material.opacity=.47*speed;
+  const count=Math.min(96,Math.ceil(W/9));windGeometry.setDrawRange(0,count*2);
+  for(let i=0;i<count;i++){
+   const [r,v,h]=stars[i],x=(.5-(r+rushing*(.98+h*1.25))%1)*(width+150)*unit;
+   const y=(v-.5)*height*unit,len=(12+h*69)*unit*speed;
+   pos.setXYZ(2*i,x,y,-z);pos.setXYZ(2*i+1,x-len,y-len*.09,-z)
+  }
+  pos.needsUpdate=true
+ }
  // The back of the tilted orbit passes behind Earth. The foreground pass stays in view.
  const orbitPath=Array.from({length:97},(_,i)=>{
  const a=tau*i/96;
@@ -514,47 +888,65 @@ function spatial(renderer){
   const id=[1,2,2,3][index],ctx=surface(96);
   circle(ctx,48,48,44,'#082a40');circle(ctx,48,48,42,'#86ffda',5);
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 56px monospace';ctx.fillText(id,48,68);
-  const marker=put(parent,new T.Sprite(new T.SpriteMaterial({map:tex(ctx),depthWrite:false})),0,index===0?0:index===3?1.7:.69,index===0?.23:0);
+  const marker=put(parent,new T.Sprite(new T.SpriteMaterial({map:tex(ctx),depthWrite:false})),0,index===0?0:index===3?1.04:.86,index===0 ? .23:0);
   return {marker,id}
  });
- const targets=[phone,base,...sats,sled],ray=new T.Raycaster();
- hit3=e=>{ray.setFromCamera(new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),cam);
- if(act===1&&ray.intersectObject(phone,true).length)select(0);
- if(act===2){
- let list=ray.intersectObjects([...targets.slice(1),globe],true);if(!list.length)return;
- let o=list[0].object;while(o&&!targets.includes(o))o=o.parent;if(o)select(o===base?1:o===sled?3:2)
- }};
+ const ray=new T.Raycaster();
+ hit3=e=>{
+  ray.setFromCamera(new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),cam);
+  const targets=act===1?[phone]:act===2?[base,...sats,sled]:act===3?calls:[];
+  const hit=ray.intersectObjects(act===1?targets:[...targets,globe],true).find(({object})=>{
+   // Ignore hidden markers, transparent halos and speed trails.
+   if(object.isPoints||object.isSprite&&object.material.map===haloMap||wakes.some(w=>w.strip===object))return false;
+   for(let o=object;o;o=o.parent)if(!o.visible)return false;
+   return true
+  });
+  if(!hit)return;
+  let o=hit.object;while(o&&!targets.includes(o))o=o.parent;
+  if(o)select(act===1?0:act===3?calls.indexOf(o):o===base?1:o===sled?3:2)
+ };
  resize=()=>{renderer.setSize(W,H,false);cam.aspect=W/H;cam.setViewOffset(W,H,0,H/2-cy,W,H);cam.updateProjectionMatrix()};
- let latitude=.35,sweepAngle=0,power=0,flyStart=0,travel=0,longitude=1.3,viewAngle=0;
+ let latitude=.35,sweepAngle=0,power=0,flightPhase=0,travel=0,longitude=1.3,viewAngle=0;
  paint=(t,dt)=>{
  const dest=act===1?0:1;travel+=Math.sign(dest-travel)*Math.min(Math.abs(dest-travel),dt*.74);
- const f=travel*travel*(3-2*travel),orbit=act===1?.32*Math.sin(angle):angle;
+ const f=travel*travel*(3-2*travel),orbit=act===1 ? .32*Math.sin(angle):angle;
  viewAngle+=(orbit-viewAngle)*Math.min(1,dt*6);
- const a=viewAngle;
+ const speed=dash(t),big=act===4;
+ flightPhase+=dt*(.79+1.1*speed);
+ const u=flightPhase;
+ const a=viewAngle+f*speed*.22*Math.sin(u);
 
  // Fit the sphere silhouette, accounting for perspective and the current card height.
  const focal=H/(2*Math.tan(Math.PI*42/360));
- const diameter=Math.min(clearHeight*(act===3?.82:.78),W*(act===3?.82:.68));
+ const diameter=Math.min(clearHeight*(act===3 ? .82:.76),W*(act===3 ? .82:.68));
  const spaceDistance=2.46*Math.hypot(1,2*focal/diameter);
- const distance=(1-f)*(focal/(scale*54)+2)+f*spaceDistance;
- const targetLatitude=act===3?[.47,.66,.34,-.32][q-7]:act===2?.35:0;
+ const roomDistance=focal/Math.min(W/6.72,clearHeight/5.14)+.85;
+ const distance=(1-f)*roomDistance+f*spaceDistance*(1-.073*speed);
+ const targetLatitude=act===3?[.47,.66,.34,-.32][q-firstCall]:act===2 ? .35:0;
  latitude+=(targetLatitude-latitude)*Math.min(1,dt*4);
- const elev=.32*(1-f)+tilt+latitude*f;
+ const elev=.51*(1-f)+tilt+latitude*f+.082*speed*Math.cos(u);
  cam.position.set(Math.sin(a)*distance*Math.cos(elev),24*f+Math.sin(elev)*distance+3*Math.sin(f*Math.PI),Math.cos(a)*distance*Math.cos(elev)+14*Math.sin(f*Math.PI));
- cam.lookAt(0,24*f,0);room.visible=f<1;space.visible=f>0;
+ cam.lookAt(0,24*f,.75*(1-f));room.visible=f<1;space.visible=f>0;
+ blizzard(t,dt,distance,focal,speed);
  if(room.visible){
  lamps.forEach((lamp,i)=>lamp.material=mastered>i?ice:dim);
  receiver.position.y+=((mastered?2.38:1.76)-receiver.position.y)*dt*5;
- rt.needsUpdate=true;receiver.position.x=mastered?0:.06*Math.sin(48*t);snow.position.y=-(t*.65%6);
+ rt.needsUpdate=true;receiver.position.x=mastered?0:.06*Math.sin(48*t);
+ if(handset){
+  handset.position.x=mastered?0:.028*Math.sin(48*t);
+  handset.position.y+=((mastered ? .24:0)-handset.position.y)*dt*6;
+  handset.rotation.z=mastered ? .08:.015*Math.sin(t*41);
+  indicators.forEach((lamp,i)=>lamp.material=mastered>i?ice:gold)
+ }
  rings.forEach((r,i)=>{let p=(t*.68+i/3)%1;r.scale.setScalar(1.7+p*1.28);r.material.opacity=mastered?0:1-p})
  }
  if(space.visible){
  flightDeck.quaternion.copy(cam.quaternion);
  for(const {marker,id} of markers){
-  marker.visible=act===2&&id===q-2+(result==='ok'?1:0);
-  marker.scale.setScalar((id===3?1.62:.7)*(1+.07*Math.sin(4*t)))
+  marker.visible=act===2&&id===q-2&&result!=='ok';
+  marker.scale.setScalar((id===3 ? .59:.62)*(1+.07*Math.sin(4*t)))
  }
- const aim=act===3?[1.46,-.12,-1.95,-2.55][q-7]:1.46;
+ const aim=act===3?[1.46,-.12,-1.95,-2.55][q-firstCall]:1.46;
  longitude+=(aim-longitude)*Math.min(1,dt*3);
  earth.rotation.y=longitude+.28*Math.sin(t*.36);
  base.visible=act===2;
@@ -564,75 +956,76 @@ function spatial(renderer){
  sweep.material.opacity=.81+.19*power;
  sweep.scale.setScalar(1.7+.57*power);
  beacon.material.opacity=.19+power*(.25+.09*Math.sin(t*5));
- beams.forEach(b=>b.visible=mastered>=5);
+ beams.forEach(b=>{
+  b.visible=mastered>=5;b.material.opacity=.24+speed*(.26+.1*Math.sin(11*t))
+ });
  links.forEach(({arc,light},i)=>{
- arc.visible=light.visible=mastered>7+i;
+ arc.visible=light.visible=mastered>firstCall+i;
  light.material.opacity=.62+.35*Math.sin(t*6)
  });
- calls.forEach((g,i)=>{g.visible=act===3;g.scale.setScalar(i===q-7?1:.78)});
+ calls.forEach((g,i)=>{g.visible=act===3;g.scale.setScalar(i===q-firstCall?1:.78)});
  waves.forEach(arr=>arr.forEach((r,i)=>r.scale.setScalar(.1+.72*((t*.64+i/3)%1))));
- // Keep controls on either limb of the globe, even when the learner turns Earth.
- const halfX=(W*.48)*(spaceDistance-3.15)/focal;
+ // The camera follows the team. Project the available width and height onto
+ // its plane to keep both the runners and the lead nose inside the frame.
  sats.forEach((s,i)=>{
- const b=t*.42+i*Math.PI,side=i?-1:1;s.visible=act===2;
- s.scale.setScalar(.71);
- const z=1.18+.68*Math.cos(b);
- const edge=W*.48*(spaceDistance-z-.85)/focal-.86;
- s.position.set(side*Math.min(2.57+.18*Math.cos(b),edge),.93+.6*Math.sin(b),z);
- s.quaternion.setFromUnitVectors(down,s.position.clone().normalize().negate())
+  const phase=t*.56+i*Math.PI,side=i?-1:1,z=2.1+.23*Math.cos(phase);
+  const unit=(spaceDistance-z)/focal;
+  s.visible=act===2;
+  s.scale.setScalar(Math.min(W*.255,clearHeight*.36)*unit/2.42);
+  s.position.set(side*Math.min(W*.29,clearHeight*.45)*unit,clearHeight*(.195+.04*Math.sin(phase))*unit,z);
+  s.rotation.set(.04*Math.cos(phase),-.22*side,-side*(.47+.14*Math.sin(phase)))
  });
- const big=act===4;
- sled.visible=act!==3;
- if(!big)flyStart=t;
- const u=big?(t-flyStart)*.68-.6:t*.39;
- const span=Math.max(.45,Math.min(2.64,halfX-1.97));
- function flight(a){
- return big?[span*Math.sin(a)-.16,.67*Math.cos(a)-.4*Math.sin(a)-.26,2.97+.12*Math.cos(a)]:
- [Math.min(1.61,halfX-1.12)*Math.sin(a),-1.03+.21*Math.sin(a),2.86]
+ sled.visible=act===2||big||act===3&&speed>0;
+ ribbon.visible=bloom.visible=big;
+ if(sled.visible){
+  const z=big?4.14+.68*Math.sin(u):3.36;
+  const unit=(spaceDistance-z)/focal;
+  const span=big?Math.min(W*.81,clearHeight*1.44)*(1+.065*Math.sin(u)):Math.min(W*.58,clearHeight*.78);
+  const across=big ? .052*Math.sin(u):.105*Math.sin(u);
+  const lift=big ? .076*Math.sin(u-.4):-.229+.037*Math.sin(u);
+  const flyby=act===3?(t-boostAt)/2.15:0;
+  const x=act===3?(flyby-.5)*1.95*W:across*Math.min(W,clearHeight*2.1);
+  sled.position.set(x*unit,clearHeight*lift*unit,z);
+  sled.scale.setScalar(span*unit/4);
+  sled.rotation.set(.28+.076*Math.sin(u),-.48+.12*Math.sin(u),.13+.13*Math.cos(u-.4),'ZXY');
+  gallop(dt,t,speed);stream(dt,speed)
  }
- sled.position.set(...flight(u));sled.scale.setScalar(big?.91:.45);
- sled.rotation.z=big?.13+.12*Math.cos(u):.16;sled.rotation.y=.15*Math.sin(u);
- nose.material.opacity=.78+.21*Math.sin(8*t);nose.scale.setScalar(1.5+.28*Math.sin(8*t));
  lock.visible=act===2&&mastered>=6;
- lock.position.copy(sled.position);lock.position.z+=.27;
- lock.scale.setScalar(.86+.035*Math.sin(t*7));
- glints.visible=ribbon.visible=bloom.visible=big;
- trail.visible=big||(act===2&&mastered>=7);
- const pos=trail.geometry.attributes.position,lights=glints.geometry.attributes.position;
- if(trail.visible){
- for(let i=0;i<pos.count;i++){
- const a=u-i*tau/pos.count,[rx,ry,rz]=stars[i];
- if(big&&i<230){
- pos.setXYZ(i,3.03*Math.sin(a)+(rx-.5)*.14,.84*Math.cos(a)-.87*Math.sin(a)+(ry-.5)*.17,2.91*Math.cos(a)+rz*.08)
- }else{
- const age=big?(i-230)/110:i/pos.count,[x,y,z]=flight(u-age*.75);
- const tail=x-(big?1.22:.58);
- pos.setXYZ(i,tail-age*Math.max(.05,Math.min(1.66,tail+halfX-.08)),y-.31+age*(ry-.3)*.64,z+rz*.12)
- }
- }
- pos.needsUpdate=true;
- if(big){
- for(let i=0;i<lights.count;i++){
- const a=u-i*tau/lights.count;
- lights.setXYZ(i,3.03*Math.sin(a),.84*Math.cos(a)-.87*Math.sin(a)+.11*Math.sin(4*t+i),2.91*Math.cos(a)+.06)
- }
- lights.needsUpdate=true;glints.material.size=.27+.05*Math.sin(5*t)
- }
- }
+ lock.position.copy(sled.position);lock.position.z-=.11;
+ lock.scale.setScalar(sled.scale.x*(1.05+.04*Math.sin(t*7)));
  bursts.forEach((b,i)=>{b.visible=big;let p=(t*.67+i*.26)%1;b.scale.setScalar(p*1.45);b.material.opacity=1-p})
  }
  renderer.render(scene,cam)
  }
 }
-try{
- if(!window.THREE||!document.createElement('canvas').getContext('webgl'))throw Error('2D');
- spatial(new THREE.WebGLRenderer({canvas,antialias:true}));
-}catch(err){flat()}
-measure();new ResizeObserver(measure).observe(card);window.addEventListener('resize',measure);
+// Paint immediately, including while the module CDN is slow or unavailable.
+flat();measure();
+new ResizeObserver(measure).observe(card);window.addEventListener('resize',measure);
+async function start3D(){
+ const illustrated=canvas;
+ try{
+  if(!window.WebGLRenderingContext)throw Error('2D');
+  const [THREE,{GLTFLoader},{RoomEnvironment}]=await Promise.all([
+   import('three'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/environments/RoomEnvironment.js')
+  ]);
+  const fresh=canvas.cloneNode(false),options={antialias:true};
+  const context=fresh.getContext('webgl2',options)||fresh.getContext('webgl',options);
+  if(!context)throw Error('2D');
+  spatial(new THREE.WebGLRenderer({canvas:fresh,context,...options}),THREE,GLTFLoader,RoomEnvironment);
+  swapCanvas(fresh);measure();
+  fresh.addEventListener('webglcontextlost',()=>{
+   swapCanvas(illustrated);flat();measure()
+  },{once:true})
+ }catch{
+  if(canvas!==illustrated)swapCanvas(illustrated);
+  flat();measure();$('note').textContent='2D 插畫模式'
+ }
+}
+start3D();
 let prev=0;
 function frame(ms){let dt=Math.min(.05,(ms-prev)/1000);prev=ms;if(!drag&&ms-last>3500){
  if(act===1||act===4)angle+=dt*.065;
  else angle+=(.33*Math.sin(ms*.00028)-angle)*dt*.8
- }radar(ms/(act===2&&mastered>=4?500:1000));paint(ms/1000,dt);requestAnimationFrame(frame)}
+ }if(act===1)radar(ms/1000);paint(ms/1000,dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script></body></html>
