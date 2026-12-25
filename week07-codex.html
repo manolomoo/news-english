@@ -479,7 +479,7 @@ function words(){
  const pills=names.map((n,i)=>btn(n,'group',i,i===group?'active':'')).join('')
  const title=`<h2 id="term">${c.w}</h2><div class="ipa">${c.pos}　${c.ipa}</div>
  <h4>${c.zh}</h4>`
- const notes=`<p>${c.note}</p>${memory(c.w)}`
+ const notes=memory(c.w)
  const example=`${en(c.ex)}<p class="zh">${c.exzh}</p>`
  const extra=`${c.ex2?sound(c.ex2)+en(c.ex2)+esc(c.ex2zh||c.exzh2):''}`
  const speed=`語速 ${['0.7','0.85','1.0'].map(r=>btn(r+'x','rate',r,+r===rate?'active':'')).join('')}`
