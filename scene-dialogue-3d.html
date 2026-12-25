@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第一人稱 3D 實境英文對話｜第七週</title>
+<style>
+  :root{
+    --ink:#2a2118; --muted:#7a6a58; --paper:#fffaf2; --gold:#d9a441; --gold2:#f3cf7a;
+    --line:#eadfcd; --ok:#2f7d4f; --bad:#b4442f; --accent:#8a4b2a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1410;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    -webkit-text-size-adjust:100%}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  #app{height:100dvh;height:100vh;display:flex;flex-direction:column;overflow:hidden;max-width:100vw}
+  header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(180deg,#2a1f18,#221913);color:#f7ead6;min-height:40px}
+  header a{color:#f3cf7a;text-decoration:none;font-size:13px;white-space:nowrap;padding:4px 2px}
+  header h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.02em;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mute{border:1px solid #6b5644;background:#3a2c22;color:#f7ead6;border-radius:999px;padding:3px 9px;font-size:13px;line-height:1.3}
+  nav{flex:0 0 auto;display:flex;gap:6px;padding:6px 8px;background:#221913}
+  nav button{flex:1;border:1px solid #5a4636;background:#33261d;color:#e9d8c0;border-radius:10px;padding:6px 4px;font-size:13.5px;font-weight:600;white-space:nowrap;min-height:34px}
+  nav button[aria-selected="true"]{background:linear-gradient(180deg,#f3cf7a,#d9a441);color:#2a1c0e;border-color:#f3cf7a;box-shadow:0 2px 8px rgba(217,164,65,.35)}
+  #main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
+  #stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#120d0a}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .plabel{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:1px solid rgba(255,236,190,.55);
+    background:rgba(28,20,14,.72);color:#fff4df;border-radius:999px;padding:2px 8px;font-size:11.5px;line-height:1.35;white-space:nowrap;
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:background .2s, box-shadow .2s}
+  .plabel small{opacity:.8;margin-left:3px;font-size:10.5px}
+  .plabel.hot{background:rgba(217,164,65,.92);color:#2a1c0e;border-color:#fff1c9;box-shadow:0 0 0 3px rgba(243,207,122,.35),0 0 14px rgba(243,207,122,.8);animation:pulse 1.2s ease-in-out infinite}
+  .plabel.done{background:rgba(47,125,79,.85);border-color:#bfe8cd}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(243,207,122,.15),0 0 20px rgba(243,207,122,.9)}}
+  #sceneTag{position:absolute;left:8px;top:8px;color:#fff4df;background:rgba(20,14,10,.55);border:1px solid rgba(255,236,190,.25);border-radius:8px;padding:3px 8px;font-size:11.5px;pointer-events:none}
+  #dragHint{position:absolute;right:8px;top:8px;color:#f7ead6;opacity:.75;font-size:11px;pointer-events:none;background:rgba(20,14,10,.45);border-radius:8px;padding:3px 7px}
+  #tip{position:absolute;z-index:5;max-width:230px;background:#fffaf2;color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:7px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px;display:none}
+  #tip b{display:block;font-size:14.5px;color:#8a4b2a}
+  #tip .ipa{color:#5b4a8a;font-size:12.5px}
+  #panel{flex:0 0 auto;background:var(--paper);border-top:1px solid #3a2c22;padding:8px 10px 8px;display:flex;flex-direction:column;gap:6px;position:relative}
+  .row{display:flex;align-items:center;gap:6px;min-width:0}
+  .who{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .steps{display:flex;gap:4px;margin-left:auto}
+  .steps i{width:8px;height:8px;border-radius:50%;background:#e2d5c0;display:block}
+  .steps i.on{background:var(--gold)}
+  .steps i.cur{background:var(--accent)}
+  .mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;font-size:12.5px;white-space:nowrap;min-height:28px}
+  .mini[aria-pressed="true"]{background:#f6e7c4;border-color:var(--gold)}
+  #npc{font-size:17px;line-height:1.38;font-weight:600;min-height:46px}
+  #npc .k{color:#9a6410;border-bottom:2px dotted var(--gold);cursor:pointer;padding:0 1px;border-radius:3px}
+  #npc .k:active{background:#fbeecb}
+  #zh{font-size:13.5px;color:#5d4c3b;line-height:1.35}
+  #zh[hidden]{display:none}
+  #you{font-size:13.5px;color:#2f5d8a;line-height:1.3;min-height:0}
+  #you:empty{display:none}
+  #ask{font-size:13px;font-weight:700;color:var(--accent);line-height:1.3}
+  #ask:empty{display:none}
+  #opts{display:grid;gap:6px}
+  #opts.props{grid-template-columns:repeat(3,1fr)}
+  .opt{border:1.5px solid #e3d3b8;background:#fff;border-radius:12px;padding:8px 10px;text-align:left;font-size:15px;line-height:1.3;min-height:40px;box-shadow:0 1px 0 #efe3cf}
+  .opt:active{transform:scale(.985)}
+  .opt.bad{border-color:#e2a293;background:#fdf0ec;color:#8d3a28}
+  .opt.good{border-color:#8cc7a3;background:#eef8f1}
+  .opt.prop{text-align:center;padding:6px 4px;font-size:13.5px;font-weight:600}
+  .opt.prop.hot{border-color:var(--gold);background:#fff6df;box-shadow:0 0 0 2px rgba(217,164,65,.25)}
+  .opt.prop.done{border-color:#8cc7a3;background:#eef8f1;color:var(--ok)}
+  .opt small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+  #fb{font-size:13px;line-height:1.35;border-radius:9px;padding:5px 8px}
+  #fb:empty{display:none}
+  #fb.bad{background:#fdf0ec;color:#8d3a28}
+  #fb.good{background:#eef8f1;color:#23613c}
+  #fb.info{background:#f7efe1;color:#5d4c3b}
+  #recap{display:none;flex-direction:column;gap:5px;min-height:0}
+  #panel.recap #recap{display:flex}
+  #panel.recap .play{display:none}
+  #recap h2{margin:0;font-size:15.5px}
+  #recapList{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}
+  .rc{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 6px;background:#fff}
+  .rc .t{flex:1;min-width:0}
+  .rc .t b{display:block;font-size:13.5px;line-height:1.25}
+  .rc .t span{display:block;font-size:11.5px;color:var(--muted);line-height:1.25}
+  .rc button{border:1px solid var(--line);background:#fffaf2;border-radius:8px;padding:3px 7px;font-size:12px;white-space:nowrap;min-height:28px}
+  .rc button.saved{background:#eef8f1;border-color:#8cc7a3;color:var(--ok)}
+  #recapBtns{display:flex;gap:6px}
+  #recapBtns button{flex:1;white-space:nowrap;border-radius:10px;padding:7px 6px;font-size:13.5px;font-weight:700;border:1px solid var(--gold);background:#fff6df;min-height:36px}
+  #recapBtns button.primary{background:linear-gradient(180deg,#f3cf7a,#d9a441);color:#2a1c0e}
+  #toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:rgba(30,22,16,.9);color:#fff4df;border-radius:999px;padding:5px 12px;font-size:12.5px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:6}
+  #toast.show{opacity:1}
+  @media (min-width:900px){
+    #main{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:minmax(0,1fr)}
+    #panel{border-top:0;border-left:1px solid #3a2c22;padding:18px 20px;gap:10px;justify-content:flex-start;overflow:hidden}
+    header{padding:10px 18px}
+    header h1{font-size:19px}
+    header a{font-size:15px}
+    nav{padding:8px 18px;gap:10px}
+    nav button{font-size:15px;min-height:40px}
+    #npc{font-size:22px;min-height:60px}
+    #zh{font-size:15.5px}
+    .opt{font-size:17px;padding:11px 14px}
+    #opts{gap:9px}
+    #recapList{gap:7px}
+    .rc .t b{font-size:15.5px}
+    .rc .t span{font-size:13px}
+    .plabel{font-size:13px}
+  }
+  @media (max-width:699px){ #sceneTag{display:none} .plabel small{display:none} .plabel{font-size:12px;padding:2px 9px} }
+  @media (prefers-reduced-motion:reduce){
+    .plabel.hot{animation:none}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a href="week07-codex.html" id="back">← 回第七週圖解版</a>
+    <h1>第一人稱 3D 實境英文對話</h1>
+    <button id="mute" aria-pressed="false" aria-label="開關語音">🔊</button>
+  </header>
+  <nav id="scenes" role="tablist" aria-label="選擇場景">
+    <button role="tab" data-scene="airport" aria-selected="true">✈️ 機場通關</button>
+    <button role="tab" data-scene="hotel" aria-selected="false">🏨 飯店 Check-in</button>
+    <button role="tab" data-scene="bistro" aria-selected="false">🍽️ 餐廳點餐</button>
+  </nav>
+  <div id="main">
+    <div id="stage">
+      <canvas id="world" aria-label="第一人稱 3D 場景，可拖曳環顧，點選櫃檯上的物品"></canvas>
+      <div id="labels"></div>
+      <div id="sceneTag"></div>
+      <div id="dragHint">🖐 拖曳可環顧</div>
+      <div id="tip" role="status"></div>
+    </div>
+    <section id="panel" aria-live="polite">
+      <div class="play row">
+        <span class="who" id="who"></span>
+        <span class="steps" id="steps" aria-hidden="true"></span>
+      </div>
+      <div class="play row">
+        <button class="mini" id="replay">🔊 重聽</button>
+        <button class="mini" id="zhBtn" aria-pressed="false">中文提示</button>
+      </div>
+      <div class="play" id="npc"></div>
+      <div class="play" id="zh" hidden></div>
+      <div class="play" id="you"></div>
+      <div class="play" id="ask"></div>
+      <div class="play" id="opts"></div>
+      <div class="play" id="fb"></div>
+      <div id="recap">
+        <h2 id="recapTitle"></h2>
+        <div id="recapList"></div>
+        <div id="recapBtns">
+          <button id="again">↻ 再練一次</button>
+          <button id="nextScene" class="primary">下一個場景 ›</button>
+        </div>
+      </div>
+      <div id="toast"></div>
+    </section>
+  </div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ======================= 內容 ======================= */
+const PH = {
+  'business or pleasure': ['US /ˈbɪz.nəs ɔːr ˈpleʒ.ɚ/', '出差還是觀光？'],
+  'passport': ['US /ˈpæs.pɔːrt/', '護照'],
+  'boarding pass': ['US /ˈbɔːr.dɪŋ pæs/', '登機證'],
+  'How long': ['US /haʊ lɔːŋ/', '多久'],
+  'declare': ['US /dɪˈkler/', '申報'],
+  'reservation': ['US /ˌrez.ɚˈveɪ.ʃən/', '訂房'],
+  'credit card': ['US /ˈkred.ɪt kɑːrd/', '信用卡'],
+  'incidentals': ['US /ˌɪn.səˈden.t̬əlz/', '住宿期間的額外消費（押金用途）'],
+  'Breakfast': ['US /ˈbrek.fəst/', '早餐'],
+  'included': ['US /ɪnˈkluː.dɪd/', '包含在內'],
+  'check-out': ['US /ˈtʃek.aʊt/', '退房'],
+  'key card': ['US /ˈkiː kɑːrd/', '房卡'],
+  'ready to order': ['US /ˈred.i tuː ˈɔːr.dɚ/', '準備好點餐了嗎'],
+  'recommend': ['US /ˌrek.əˈmend/', '推薦'],
+  'cooked': ['US /kʊkt/', '烹調（熟度）'],
+  'Sparkling or still': ['US /ˈspɑːr.klɪŋ ɔːr stɪl/', '氣泡水還是無氣泡水'],
+  'enjoy your meal': ['US /ɪnˈdʒɔɪ jʊr miːl/', '祝您用餐愉快'],
+};
+const PROPS = {
+  passport:   {zh:'護照',   en:'Passport'},
+  boarding:   {zh:'登機證', en:'Boarding Pass'},
+  customs:    {zh:'申報單', en:'Customs Form'},
+  card:       {zh:'信用卡', en:'Credit Card'},
+  keycard:    {zh:'房卡',   en:'Room Key Card'},
+  menu:       {zh:'菜單',   en:'Menu'},
+  glass:      {zh:'水杯',   en:'Water Glass'},
+  tray:       {zh:'帳單盤', en:'Check Tray'},
+};
+const SCENES = {
+  airport: {
+    name:'機場通關', tag:'✈️ PASSPORT CONTROL｜入境查驗櫃檯', who:'👮 入境查驗官', npc:'officer',
+    props:['passport','boarding','customs'],
+    turns:[
+      {npc:'Good evening. {Business or pleasure}?', zh:'晚安。請問您是來出差還是觀光？', type:'choice', ask:'選出最自然的回答',
+       choices:[
+         {t:"I'm here on business.", ok:1, you:'我是來出差的。'},
+         {t:"I'm here for pleasure.", ok:1, you:'我是來觀光的。'},
+         {t:'I am business man.', tip:'回答旅遊目的用「I\'m here on business.」（出差）或「I\'m here for pleasure.」（觀光）。'}]},
+      {npc:'May I see your {passport} and {boarding pass}, please?', zh:'可以看一下您的護照和登機證嗎？', type:'prop', need:['passport','boarding'],
+       ask:'👆 點櫃檯上發光的 3D 物品，依序交出',
+       wrong:{customs:'查驗官要的是護照和登機證，申報單是通關後才用的。'},
+       you:'Here you are.', youZh:'（遞出護照與登機證）給您。'},
+      {npc:'Thank you. {How long} will you be staying?', zh:'謝謝。您預計停留多久？', type:'choice', ask:'選出最自然的回答',
+       choices:[
+         {t:"I'm staying for five days.", ok:1, you:'我會停留五天。'},
+         {t:'I stay five days ago.', tip:'說停留期間用「I\'m staying for five days.」；ago 是「以前」，意思會變成過去。'},
+         {t:'Five days later.', tip:'「Five days later」是「五天後」，回答停留天數要說「I\'m staying for five days.」'}]},
+      {npc:'Do you have anything to {declare}?', zh:'您有任何需要申報的物品嗎？', type:'choice', ask:'選出最自然的回答',
+       choices:[
+         {t:'Nothing to declare.', ok:1, you:'沒有需要申報的物品。'},
+         {t:'I have no declare.', tip:'「declare」在這裡是動詞；固定說法是「Nothing to declare.」（沒有要申報的東西）。'},
+         {t:'No, I don\'t declare.', tip:'想表達沒有東西要申報，最自然的是「Nothing to declare.」'}]},
+    ],
+    end:'Welcome. Enjoy your stay!', endZh:'歡迎入境，祝您旅途愉快！',
+    recap:[
+      ['Business or pleasure?','出差還是觀光？','Good evening. Business or pleasure?'],
+      ["I'm here on business.",'我是來出差的。',"I'm here on business."],
+      ["I'm here for pleasure.",'我是來觀光的。',"I'm here for pleasure."],
+      ['May I see your passport?','可以看一下您的護照嗎？','May I see your passport and boarding pass, please?'],
+      ["I'm staying for five days.",'我會停留五天。',"I'm staying for five days."],
+      ['Nothing to declare.','沒有需要申報的物品。','Nothing to declare.'],
+    ],
+  },
+  hotel: {
+    name:'飯店 Check-in', tag:'🏨 GRAND HARBOR｜精品飯店櫃檯', who:'💁‍♀️ 櫃檯接待', npc:'receptionist',
+    props:['passport','card','keycard'],
+    turns:[
+      {npc:'Good afternoon! Welcome to the Grand Harbor. Do you have a {reservation}?', zh:'午安！歡迎來到 Grand Harbor。請問您有訂房嗎？', type:'choice', ask:'選出最自然的回答',
+       choices:[
+         {t:'Yes, I have a reservation under Chen.', ok:1, you:'有，我用 Chen 的名字訂了房。'},
+         {t:'I booked a room on Chen.', tip:'說「用某個名字訂房」要用 under：「a reservation under Chen」。'},
+         {t:'Give me my room.', tip:'辦理入住時禮貌地說「I have a reservation under…」，比「Give me…」自然。'}]},
+      {npc:'Of course, Mr. Chen. May I have your {credit card} for {incidentals}?', zh:'好的，Chen 先生。可以給我您的信用卡作為額外消費的押金嗎？', type:'prop', need:['card'],
+       ask:'👆 點櫃檯上發光的 3D 信用卡',
+       wrong:{passport:'接待人員這時要的是信用卡（刷卡作為押金），護照稍後再看。', keycard:'房卡是入住完成後才會給您的，現在請交出信用卡。'},
+       you:'Sure, here is my credit card.', youZh:'好的，這是我的信用卡。'},
+      {npc:'Thank you. Here is your card back.', zh:'謝謝。信用卡還給您。', type:'choice', ask:'你想問早餐或退房時間，哪一句最自然？',
+       choices:[
+         {t:'Is breakfast included? And what time is check-out?', ok:1, you:'有含早餐嗎？退房時間是幾點？'},
+         {t:'Could I have a late check-out?', ok:1, you:'我可以延後退房嗎？'},
+         {t:'Breakfast have?', tip:'問「有含早餐嗎」要說「Is breakfast included?」，不能省略 be 動詞。'},
+         {t:'When I leave the room?', tip:'問退房時間用「What time is check-out?」'}]},
+      {npc:'{Breakfast} is {included}, and {check-out} is at eleven. Here is your {key card}. Enjoy your stay!', zh:'早餐有包含，退房時間是十一點。這是您的房卡，祝您住宿愉快！', type:'prop', need:['keycard'],
+       ask:'👆 點櫃檯上發光的 3D 房卡，把它拿起來',
+       wrong:{passport:'這是您的護照；現在請拿起接待人員放在櫃檯上的房卡。', card:'這是您的信用卡；現在請拿起發光的房卡。'},
+       you:'Thank you very much!', youZh:'非常謝謝！'},
+    ],
+    end:'The elevator is on your right. Enjoy your stay!', endZh:'電梯在您的右手邊，祝您住宿愉快！',
+    recap:[
+      ['I have a reservation under Chen.','我用 Chen 的名字訂了房。','Yes, I have a reservation under Chen.'],
+      ['for incidentals','作為額外消費的押金','May I have your credit card for incidentals?'],
+      ['Is breakfast included?','有含早餐嗎？','Is breakfast included?'],
+      ['What time is check-out?','退房時間是幾點？','What time is check-out?'],
+      ['Could I have a late check-out?','我可以延後退房嗎？','Could I have a late check-out?'],
+      ['Here is your key card.','這是您的房卡。','Here is your key card.'],
+    ],
+  },
+  bistro: {
+    name:'餐廳點餐', tag:'🍽️ LE PETIT BISTRO｜燭光小餐館', who:'🤵 服務生', npc:'waiter',
+    props:['menu','glass','tray'],
+    turns:[
+      {npc:'Good evening! Are you {ready to order}?', zh:'晚安！請問可以點餐了嗎？', type:'prop', need:['menu'], next:'choice',
+       ask:'👆 先點桌上發光的 3D 菜單，再選要說的話',
+       wrong:{glass:'服務生在等您點餐，請先拿起菜單。', tray:'帳單盤是用餐結束結帳時才用的，現在請先看菜單。'},
+       choices:[
+         {t:"I'd like to start with the tomato soup.", ok:1, you:'我想先來一份番茄湯。'},
+         {t:'Give me tomato soup.', tip:'點餐時用「I\'d like to start with…」（我想先來…）比較禮貌自然，Give me 聽起來像命令。'},
+         {t:'I want starting soup.', tip:'表達「先來一道前菜」用「I\'d like to start with the tomato soup.」'}]},
+      {npc:'Excellent choice. And for your main course, I {recommend} the steak. How would you like it {cooked}?', zh:'很棒的選擇。主菜的話，我推薦牛排。請問您要幾分熟？', type:'choice', ask:'選出最自然的回答',
+       choices:[
+         {t:'Could I have it medium-rare?', ok:1, you:'可以幫我做三分熟嗎？'},
+         {t:'Make it middle.', tip:'牛排熟度沒有 middle 這種說法；三分熟是 medium-rare，五分熟是 medium。'},
+         {t:'I want three minutes.', tip:'說牛排熟度不用時間，三分熟請說「medium-rare」。'}]},
+      {npc:'Certainly. {Sparkling or still} water?', zh:'好的。請問要氣泡水還是無氣泡水？', type:'prop', need:['glass'], next:'choice',
+       ask:'👆 先點桌上的 3D 水杯，再選要哪一種水',
+       wrong:{menu:'您已經點好餐了；服務生在問要哪一種水，請點水杯。', tray:'帳單盤是結帳用的，現在請點水杯。'},
+       choices:[
+         {t:'Still water, please.', ok:1, you:'無氣泡水，謝謝。'},
+         {t:'Sparkling water, please.', ok:1, you:'氣泡水，謝謝。'},
+         {t:'I want water with bubbles not.', tip:'要無氣泡水說「Still water, please.」，要氣泡水說「Sparkling water, please.」'}]},
+      {npc:'Here you are. Enjoy your meal!', zh:'水來了，祝您用餐愉快！', type:'choice', ask:'用餐後想結帳，哪一句最自然？', next:'prop', need:['tray'],
+       propAsk:'👆 選對了！再點桌上的 3D 帳單盤，準備結帳',
+       wrong:{menu:'結帳請點帳單盤，不是菜單。', glass:'結帳請點帳單盤，不是水杯。'},
+       choices:[
+         {t:'Could we get the check, please?', ok:1, you:'可以幫我們結帳嗎？'},
+         {t:'Give me bill.', tip:'在餐廳結帳說「Could we get the check, please?」比「Give me bill」禮貌自然。'},
+         {t:'How much money I pay?', tip:'想結帳時最自然的說法是「Could we get the check, please?」'}],
+       you:'Could we get the check, please?', youZh:'（拿起帳單盤）可以幫我們結帳嗎？'},
+    ],
+    end:'Of course. I\'ll be right back with the check.', endZh:'當然，我馬上把帳單拿來。',
+    recap:[
+      ["I'd like to start with the tomato soup.",'我想先來一份番茄湯。',"I'd like to start with the tomato soup."],
+      ['Could I have it medium-rare?','可以幫我做三分熟嗎？','Could I have it medium-rare?'],
+      ['Sparkling or still water?','氣泡水還是無氣泡水？','Sparkling or still water?'],
+      ['Still water, please.','無氣泡水，謝謝。','Still water, please.'],
+      ['Could we get the check, please?','可以幫我們結帳嗎？','Could we get the check, please?'],
+      ['Enjoy your meal!','祝您用餐愉快！','Enjoy your meal!'],
+    ],
+  },
+};
+const ORDER = ['airport','hotel','bistro'];
+
+/* ======================= DOM ======================= */
+const $ = id => document.getElementById(id);
+const panel=$('panel'), npcEl=$('npc'), zhEl=$('zh'), youEl=$('you'), askEl=$('ask'), optsEl=$('opts'), fbEl=$('fb');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT=0;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ======================= 語音 ======================= */
+let muted=false, speakToken=0;
+function speak(text, onend){
+  if(muted || !('speechSynthesis' in window)){ if(onend) setTimeout(onend, 300); return; }
+  const tok=++speakToken;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(text).replace(/[{}]/g,''));
+    u.lang='en-US'; u.rate=0.92; u.pitch=1;
+    const vs=speechSynthesis.getVoices()||[];
+    const v=vs.find(v=>/en[-_]US/i.test(v.lang) && /Google|Samantha|Aria|Jenny|Natural/i.test(v.name)) || vs.find(v=>/en[-_]US/i.test(v.lang));
+    if(v) u.voice=v;
+    let done=false; const fin=()=>{ if(done) return; done=true; if(onend && tok===speakToken) onend(); };
+    u.onend=fin; u.onerror=fin;
+    speechSynthesis.speak(u);
+    setTimeout(fin, 1500 + u.text.length*70);
+  }catch(e){ if(onend) onend(); }
+}
+if('speechSynthesis' in window){ try{ speechSynthesis.getVoices(); }catch(e){} }
+
+/* ======================= 遊戲狀態 ======================= */
+let sceneId='airport', turnIdx=0, phase='npc', got=new Set(), sub='main', showZh=false, finished=false;
+let focusProp=null; // camera target prop
+const S = () => SCENES[sceneId];
+
+function renderNpc(text){
+  return esc(text).replace(/\{([^}]+)\}/g, (m,k)=>'<span class="k" role="button" tabindex="0" data-k="'+esc(k)+'">'+esc(k)+'</span>');
+}
+function renderSteps(){
+  const n=S().turns.length;
+  $('steps').innerHTML = S().turns.map((_,i)=>'<i class="'+(i<turnIdx||finished?'on':i===turnIdx?'cur':'')+'"></i>').join('');
+}
+function setFb(msg, kind){ fbEl.textContent=msg||''; fbEl.className='play'+(kind?' '+kind:''); }
+
+function startScene(id){
+  sceneId=id; turnIdx=0; finished=false; showZh=false;
+  document.querySelectorAll('#scenes button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.scene===id)));
+  panel.classList.remove('recap');
+  $('sceneTag').textContent=S().tag;
+  $('who').textContent=S().who;
+  hideTip();
+  if(world) world.setScene(id);
+  startTurn();
+}
+function startTurn(){
+  const t=S().turns[turnIdx];
+  got=new Set(); phase='npc'; sub = t.type==='prop' ? 'prop' : 'choice';
+  if(t.type==='choice' && t.next==='prop') sub='choice';
+  focusProp=null;
+  npcEl.innerHTML=renderNpc(t.npc);
+  zhEl.textContent=t.zh; zhEl.hidden=!showZh;
+  $('zhBtn').setAttribute('aria-pressed', String(showZh));
+  youEl.textContent=''; setFb(''); askEl.textContent='';
+  optsEl.innerHTML=''; optsEl.className='play';
+  renderSteps();
+  if(world) world.highlight([]);
+  updateLabels();
+  speak(t.npc, ()=>{ if(phase==='npc') openTurn(); });
+  // safety: if speech never calls back
+  setTimeout(()=>{ if(phase==='npc') openTurn(); }, 1200 + t.npc.length*55);
+}
+function openTurn(){
+  if(phase!=='npc') return;
+  phase='await';
+  showAsk();
+}
+function currentNeedsProp(){
+  const t=S().turns[turnIdx];
+  if(phase!=='await') return [];
+  if(t.type==='prop' && sub==='prop') return t.need.filter(p=>!got.has(p));
+  if(t.type==='choice' && t.next==='prop' && sub==='prop') return t.need.filter(p=>!got.has(p));
+  return [];
+}
+function showAsk(){
+  const t=S().turns[turnIdx];
+  const need = currentNeedsProp();
+  if(need.length){
+    askEl.textContent = (t.type==='choice' && t.propAsk) ? t.propAsk : t.ask;
+    renderPropButtons();
+    focusProp = need[0];
+  }else{
+    askEl.textContent = t.ask;
+    renderChoices();
+    focusProp=null;
+  }
+  if(world) world.highlight(need);
+  updateLabels();
+}
+function renderPropButtons(){
+  optsEl.className='play props';
+  const need=currentNeedsProp();
+  optsEl.innerHTML = S().props.map(p=>{
+    const d=PROPS[p], done=got.has(p), hot=need.includes(p);
+    return '<button class="opt prop'+(done?' done':hot?' hot':'')+'" data-prop="'+p+'">'+(done?'✓ ':'')+d.zh+'<small>'+d.en+'</small></button>';
+  }).join('');
+}
+function renderChoices(){
+  const t=S().turns[turnIdx];
+  optsEl.className='play';
+  optsEl.innerHTML = t.choices.map((c,i)=>'<button class="opt" data-choice="'+i+'">'+esc(c.t)+'</button>').join('');
+}
+function tapProp(p){
+  hideTip();
+  if(finished) { speak(PROPS[p].en); return; }
+  const t=S().turns[turnIdx];
+  if(phase==='npc') openTurn();
+  const need=currentNeedsProp();
+  if(!need.length){
+    setFb('現在不用拿「'+PROPS[p].zh+'」，請先回答上面的問題。','info');
+    speak(PROPS[p].en);
+    if(world) world.pulse(p,false);
+    return;
+  }
+  if(need.includes(p)){
+    got.add(p);
+    if(world) world.pulse(p,true);
+    speak(PROPS[p].en);
+    const left=currentNeedsProp();
+    if(left.length){
+      setFb('✓ 已交出'+PROPS[p].zh+'，接著交出'+PROPS[left[0]].zh+'。','good');
+      showAsk();
+      return;
+    }
+    // all props done
+    if(t.type==='prop' && t.next==='choice'){
+      sub='choice';
+      youEl.textContent='';
+      setFb('✓ 好的，請選出最自然的說法。','good');
+      showAsk();
+      return;
+    }
+    youEl.textContent='你：'+t.you+'　'+t.youZh;
+    setFb('✓ 正確！','good');
+    advance();
+  }else{
+    const tip=(t.wrong && t.wrong[p]) || ('現在需要的是'+PROPS[need[0]].zh+'。');
+    setFb('✗ '+tip,'bad');
+    if(world) world.pulse(p,false);
+  }
+}
+function choose(i, btn){
+  const t=S().turns[turnIdx];
+  if(phase==='npc') openTurn();
+  if(phase!=='await') return;
+  if(currentNeedsProp().length) return;
+  const c=t.choices[i];
+  if(!c) return;
+  if(c.ok){
+    btn.classList.add('good');
+    optsEl.querySelectorAll('button').forEach(b=>b.disabled=true);
+    speak(c.t);
+    if(t.next==='prop'){
+      sub='prop';
+      youEl.textContent='你：'+c.t+'　'+c.you;
+      setFb('✓ 很自然！','good');
+      setTimeout(()=>{ if(phase==='await' && sub==='prop') showAsk(); }, 700);
+      return;
+    }
+    youEl.textContent='你：'+c.t+'　'+c.you;
+    setFb('✓ 很自然！','good');
+    advance();
+  }else{
+    btn.classList.add('bad');
+    setFb('✗ '+c.tip,'bad');
+    setTimeout(()=>btn.classList.remove('bad'), 1400);
+  }
+}
+let advanceTimer=0;
+function advance(){
+  phase='done';
+  if(world) world.highlight([]);
+  updateLabels();
+  clearTimeout(advanceTimer);
+  advanceTimer=setTimeout(()=>{
+    if(turnIdx < S().turns.length-1){ turnIdx++; startTurn(); }
+    else finishScene();
+  }, reduced?900:1500);
+}
+function finishScene(){
+  finished=true; phase='recap'; focusProp=null;
+  panel.classList.add('recap');
+  $('recapTitle').textContent='🎉 '+S().name+'完成！'+S().end;
+  const list=$('recapList');
+  const saved=loadMine();
+  list.innerHTML=S().recap.map((r,i)=>{
+    const has=saved.some(x=>norm(x.w)===norm(r[0]));
+    return '<div class="rc"><div class="t"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>'+
+      '<button data-say="'+i+'" aria-label="播放 '+esc(r[0])+'">🔊</button>'+
+      '<button data-save="'+i+'" class="'+(has?'saved':'')+'">'+(has?'✓ 已收藏':'＋ 我的單字')+'</button></div>';
+  }).join('');
+  const nx=ORDER[(ORDER.indexOf(sceneId)+1)%ORDER.length];
+  $('nextScene').textContent = '下個場景：'+SCENES[nx].name+' ›';
+  renderSteps();
+  if(world){ world.highlight([]); world.celebrate(); }
+  updateLabels();
+  speak(S().end);
+}
+const norm=w=>String(w).trim().toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
+function loadMine(){
+  try{ const a=JSON.parse(localStorage.getItem('neMyWords1')||'[]'); return Array.isArray(a)?a.filter(x=>x&&typeof x.w==='string'):[]; }catch(e){ return []; }
+}
+function saveMine(i, btn){
+  const [w,zh,s]=S().recap[i];
+  try{
+    const a=loadMine();
+    if(a.some(x=>norm(x.w)===norm(w))){ toast('已經在「我的單字」裡了'); btn.textContent='✓ 已收藏'; btn.classList.add('saved'); return; }
+    a.unshift({w, zh, s, l:'scene3d', n:0, t:Date.now()});
+    localStorage.setItem('neMyWords1', JSON.stringify(a));
+    btn.textContent='✓ 已收藏'; btn.classList.add('saved');
+    toast('已加入「我的單字」');
+  }catch(e){ toast('無法儲存，請確認瀏覽器允許本機儲存'); }
+}
+
+/* events */
+$('scenes').addEventListener('click', e=>{ const b=e.target.closest('button[data-scene]'); if(b) startScene(b.dataset.scene); });
+$('replay').addEventListener('click', ()=>{ const t=S().turns[turnIdx]; speak(finished?S().end:t.npc); });
+$('zhBtn').addEventListener('click', ()=>{ showZh=!showZh; zhEl.hidden=!showZh; $('zhBtn').setAttribute('aria-pressed', String(showZh)); });
+$('mute').addEventListener('click', ()=>{ muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; $('mute').setAttribute('aria-pressed', String(muted)); if(muted && 'speechSynthesis' in window) speechSynthesis.cancel(); });
+optsEl.addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.prop) tapProp(b.dataset.prop);
+  else if(b.dataset.choice!=null) choose(+b.dataset.choice, b);
+});
+$('recapList').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.say!=null) speak(S().recap[+b.dataset.say][0]);
+  else if(b.dataset.save!=null) saveMine(+b.dataset.save, b);
+});
+$('again').addEventListener('click', ()=>startScene(sceneId));
+$('nextScene').addEventListener('click', ()=>startScene(ORDER[(ORDER.indexOf(sceneId)+1)%ORDER.length]));
+
+/* key phrase tooltip */
+const tip=$('tip');
+function hideTip(){ tip.style.display='none'; }
+function showTip(el){
+  const k=el.dataset.k, info=PH[k] || PH[Object.keys(PH).find(x=>x.toLowerCase()===k.toLowerCase())];
+  if(!info) return;
+  tip.innerHTML='<b>'+esc(k)+'</b><span class="ipa">'+esc(info[0])+'</span><br>'+esc(info[1]);
+  tip.style.display='block';
+  const st=$('stage').getBoundingClientRect(), r=el.getBoundingClientRect();
+  let x=r.left-st.left, y=r.bottom-st.top+6;
+  tip.style.left='0px'; tip.style.top='0px';
+  const w=tip.offsetWidth, h=tip.offsetHeight;
+  x=Math.max(6, Math.min(x, st.width-w-6));
+  if(y+h>st.height-4) y=Math.max(4, r.top-st.top-h-6);
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+  speak(k);
+}
+npcEl.addEventListener('click', e=>{ const k=e.target.closest('.k'); if(k){ e.stopPropagation(); showTip(k);} });
+npcEl.addEventListener('keydown', e=>{ const k=e.target.closest('.k'); if(k && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); showTip(k);} });
+document.addEventListener('pointerdown', e=>{ if(!e.target.closest('#tip') && !e.target.closest('.k')) hideTip(); }, true);
+
+/* ======================= 3D ======================= */
+let world=null;
+function updateLabels(){ if(world && world.labels) world.labels(); }
+const stage=$('stage'), canvas=$('world');
+
+function hasWebGL(){
+  try{ const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2')||c.getContext('webgl'))); }catch(e){ return false; }
+}
+
+/* canvas textures */
+function ctex(w,h,draw, srgb=true){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'), w, h);
+  const t=new THREE.CanvasTexture(c); if(srgb) t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
+}
+function woodTex(base, dark, vertical=false){
+  return ctex(512,512,(g,w,h)=>{
+    g.fillStyle=base; g.fillRect(0,0,w,h);
+    for(let i=0;i<90;i++){
+      const y=Math.random()*h; g.strokeStyle=dark; g.globalAlpha=0.05+Math.random()*0.12; g.lineWidth=0.6+Math.random()*2.2;
+      g.beginPath(); g.moveTo(0,y);
+      for(let x=0;x<=w;x+=32) g.lineTo(x, y+Math.sin(x*0.02+i)*3+(Math.random()-0.5)*2);
+      g.stroke();
+    }
+    g.globalAlpha=1;
+    for(let p=1;p<4;p++){ g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(0,p*128,w,2); }
+  });
+}
+function marbleTex(){
+  return ctex(512,512,(g,w,h)=>{
+    const grd=g.createLinearGradient(0,0,w,h); grd.addColorStop(0,'#f4efe6'); grd.addColorStop(1,'#e6dccb');
+    g.fillStyle=grd; g.fillRect(0,0,w,h);
+    for(let i=0;i<14;i++){
+      g.strokeStyle=i%3? 'rgba(150,135,115,.28)':'rgba(190,160,110,.35)'; g.lineWidth=0.8+Math.random()*2;
+      g.beginPath(); let x=Math.random()*w, y=-10; g.moveTo(x,y);
+      while(y<h+10){ x+=(Math.random()-0.45)*40; y+=20+Math.random()*30; g.lineTo(x,y);} g.stroke();
+    }
+  });
+}
+function tileTex(){
+  return ctex(512,512,(g,w,h)=>{
+    g.fillStyle='#cfc6b8'; g.fillRect(0,0,w,h);
+    for(let y=0;y<4;y++) for(let x=0;x<4;x++){
+      const v=200+Math.floor(Math.random()*25); g.fillStyle='rgb('+v+','+(v-6)+','+(v-16)+')';
+      g.fillRect(x*128+3,y*128+3,122,122);
+    }
+  });
+}
+function glowTex(){
+  return ctex(128,128,(g,w,h)=>{ const r=g.createRadialGradient(64,64,4,64,64,62); r.addColorStop(0,'rgba(255,220,140,1)'); r.addColorStop(.4,'rgba(255,190,90,.45)'); r.addColorStop(1,'rgba(255,170,60,0)'); g.fillStyle=r; g.fillRect(0,0,w,h);});
+}
+function signTex(text, sub, bg, fg){
+  return ctex(1024,256,(g,w,h)=>{
+    g.fillStyle=bg; g.fillRect(0,0,w,h);
+    g.strokeStyle=fg; g.lineWidth=8; g.strokeRect(14,14,w-28,h-28);
+    g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
+    g.font='700 92px Arial, sans-serif'; g.fillText(text, w/2, sub? h*0.42 : h/2);
+    if(sub){ g.font='500 44px "PingFang TC","Noto Sans TC",sans-serif'; g.fillText(sub, w/2, h*0.76); }
+  });
+}
+function passportTex(){
+  return ctex(256,352,(g,w,h)=>{
+    g.fillStyle='#1d2b53'; g.fillRect(0,0,w,h);
+    g.strokeStyle='#d4b46a'; g.lineWidth=5; g.strokeRect(22,22,w-44,h-44);
+    g.fillStyle='#d4b46a'; g.textAlign='center';
+    g.font='700 30px "Times New Roman",serif'; g.fillText('PASSPORT', w/2, 78);
+    g.beginPath(); g.arc(w/2,h/2+10,52,0,Math.PI*2); g.lineWidth=4; g.stroke();
+    g.beginPath(); g.ellipse(w/2,h/2+10,24,52,0,0,Math.PI*2); g.stroke();
+    g.beginPath(); g.moveTo(w/2-52,h/2+10); g.lineTo(w/2+52,h/2+10); g.stroke();
+    g.font='600 22px "Times New Roman",serif'; g.fillText('TRAVEL', w/2, h-52);
+  });
+}
+function boardingTex(){
+  return ctex(512,220,(g,w,h)=>{
+    g.fillStyle='#fbfaf6'; g.fillRect(0,0,w,h);
+    g.fillStyle='#1f4f8f'; g.fillRect(0,0,w,46);
+    g.fillStyle='#fff'; g.font='700 26px Arial'; g.textAlign='left'; g.fillText('BOARDING PASS', 16, 32);
+    g.fillStyle='#1b2433'; g.font='700 44px Arial'; g.fillText('TPE  ✈  LAX', 18, 110);
+    g.font='500 22px Arial'; g.fillStyle='#4a5568'; g.fillText('CHEN / KAI JUN     SEAT 12A     GATE B7', 18, 150);
+    g.fillStyle='#222'; for(let x=18;x<360;x+=6){ if(Math.random()>.35) g.fillRect(x,170,3,34); }
+    g.strokeStyle='#9aa3b2'; g.setLineDash([6,6]); g.beginPath(); g.moveTo(400,0); g.lineTo(400,h); g.stroke();
+    g.save(); g.translate(450,190); g.rotate(-Math.PI/2); g.fillStyle='#1f4f8f'; g.font='700 22px Arial'; g.fillText('12A',0,0); g.restore();
+  });
+}
+function customsTex(){
+  return ctex(300,400,(g,w,h)=>{
+    g.fillStyle='#f6f1c9'; g.fillRect(0,0,w,h);
+    g.fillStyle='#3b3a2a'; g.font='700 26px Arial'; g.textAlign='center'; g.fillText('CUSTOMS', w/2, 44); g.fillText('DECLARATION', w/2, 74);
+    g.strokeStyle='#8a8660'; g.lineWidth=2;
+    for(let y=110;y<370;y+=34){ g.beginPath(); g.moveTo(26,y); g.lineTo(w-26,y); g.stroke(); g.strokeRect(w-58,y-24,20,20); }
+  });
+}
+function cardTex(){
+  return ctex(512,322,(g,w,h)=>{
+    const grd=g.createLinearGradient(0,0,w,h); grd.addColorStop(0,'#26324a'); grd.addColorStop(1,'#0f1626');
+    g.fillStyle=grd; g.fillRect(0,0,w,h);
+    g.fillStyle='#d8b866'; g.fillRect(48,110,70,54); g.strokeStyle='#9a7d3a'; g.lineWidth=2; g.strokeRect(48,110,70,54);
+    g.fillStyle='#e8e3d6'; g.font='600 30px "Courier New",monospace'; g.textAlign='left'; g.fillText('••••  ••••  ••••  4821', 44, 226);
+    g.font='500 22px Arial'; g.fillText('KAI JUN CHEN', 44, 282);
+    g.fillStyle='#d8b866'; g.font='700 26px Arial'; g.textAlign='right'; g.fillText('PLATINUM', w-36, 60);
+  });
+}
+function keyTex(){
+  return ctex(512,322,(g,w,h)=>{
+    g.fillStyle='#f7f3ea'; g.fillRect(0,0,w,h);
+    g.fillStyle='#1f3b34'; g.fillRect(0,0,w,96);
+    g.fillStyle='#e8cf8f'; g.font='700 40px "Times New Roman",serif'; g.textAlign='center'; g.fillText('GRAND HARBOR', w/2, 62);
+    g.fillStyle='#1f3b34'; g.font='600 30px Arial'; g.fillText('ROOM KEY', w/2, 180);
+    g.fillStyle='#b6a27a'; g.fillRect(60,230,392,14);
+    g.fillStyle='#333'; for(let x=70;x<440;x+=9){ if(Math.random()>.4) g.fillRect(x,256,4,40); }
+  });
+}
+function menuTex(){
+  return ctex(320,440,(g,w,h)=>{
+    g.fillStyle='#f8f0dc'; g.fillRect(0,0,w,h);
+    g.strokeStyle='#7a2e2a'; g.lineWidth=4; g.strokeRect(16,16,w-32,h-32);
+    g.fillStyle='#7a2e2a'; g.textAlign='center'; g.font='italic 700 40px "Times New Roman",serif'; g.fillText('Menu', w/2, 76);
+    g.fillStyle='#3a2a22'; g.font='500 22px "Times New Roman",serif';
+    ['Tomato Soup','French Onion Soup','Steak Frites','Roast Chicken','Crème Brûlée','Tarte Tatin'].forEach((t,i)=>g.fillText(t, w/2, 130+i*46));
+  });
+}
+function menuCoverTex(){
+  return ctex(320,440,(g,w,h)=>{
+    g.fillStyle='#5a1f22'; g.fillRect(0,0,w,h);
+    g.strokeStyle='#d9b46a'; g.lineWidth=5; g.strokeRect(18,18,w-36,h-36);
+    g.fillStyle='#e8cf8f'; g.textAlign='center'; g.font='italic 700 46px "Times New Roman",serif'; g.fillText('Le Petit', w/2, 200); g.fillText('Bistro', w/2, 256);
+  });
+}
+function receiptTex(){
+  return ctex(200,300,(g,w,h)=>{
+    g.fillStyle='#fbfbf8'; g.fillRect(0,0,w,h);
+    g.fillStyle='#333'; g.textAlign='center'; g.font='700 22px "Courier New",monospace'; g.fillText('LE PETIT BISTRO', w/2, 36);
+    g.textAlign='left'; g.font='500 18px "Courier New",monospace';
+    ['Tomato soup   9','Steak        28','Still water   4','TOTAL        41'].forEach((t,i)=>g.fillText(t, 16, 90+i*34));
+    g.font='700 18px "Courier New",monospace'; g.fillText('THANK YOU', 50, 260);
+  });
+}
+
+/* ---------- world builder ---------- */
+function createWorld(){
+  const renderer=new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, preserveDrawingBuffer:true, powerPreference:'high-performance'});
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.05;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const isMobile=()=>Math.min(innerWidth, innerHeight)<700 || matchMedia('(pointer:coarse)').matches;
+  const narrow=()=>innerWidth<700;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(50, 1, 0.05, 60);
+
+  // environment: warm studio for reflections
+  {
+    const pm=new THREE.PMREMGenerator(renderer);
+    const env=new THREE.Scene();
+    env.background=new THREE.Color(0x3a2a20);
+    const panel=(col,int,pos,scale)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({color:col})); m.material.color.multiplyScalar(int); m.position.set(...pos); m.scale.set(...scale); m.lookAt(0,0,0); env.add(m); };
+    panel(0xffe2b8, 3.2, [-3,4,3],[6,4,1]);
+    panel(0xbcd4ff, 1.2, [4,2,-3],[4,5,1]);
+    panel(0xfff4e0, 1.6, [0,6,0],[8,8,1]);
+    const rt=pm.fromScene(env, 0.04);
+    scene.environment=rt.texture; scene.environmentIntensity=0.55;
+    pm.dispose();
+  }
+
+  const hemi=new THREE.HemisphereLight(0xffe6c8, 0x3a2a22, 0.55); scene.add(hemi);
+  const key=new THREE.DirectionalLight(0xffd9ad, 2.4); key.position.set(-1.6, 3.4, 2.2); key.target.position.set(0,1,-1.2);
+  key.castShadow=true; key.shadow.mapSize.set(isMobile()?1024:2048, isMobile()?1024:2048);
+  Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:12});
+  key.shadow.normalBias=0.02; key.shadow.bias=-0.0002; key.shadow.radius=3;
+  scene.add(key, key.target);
+  const rim=new THREE.DirectionalLight(0x9fc4ff, 1.3); rim.position.set(2.2, 2.8, -4.2); scene.add(rim);
+  const fill=new THREE.PointLight(0xffc98a, 0, 6, 1.6); scene.add(fill);
+
+  const GLOW=glowTex();
+  let root=null, props={}, npc=null, anim=[], hot=new Set(), pulses={}, celebrateT=-1;
+  let currentScene='airport';
+
+  const M = {
+    std:(o)=>new THREE.MeshStandardMaterial(o),
+  };
+  function box(w,h,d,mat,x,y,z,parent,shadow=true){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z);
+    if(shadow){ m.castShadow=true; m.receiveShadow=true; }
+    parent.add(m); return m;
+  }
+  function cyl(rt,rb,h,mat,x,y,z,parent,seg=32){
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+  }
+  function sph(r,mat,x,y,z,parent,sx=1,sy=1,sz=1){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(r,28,20), mat); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow=true; parent.add(m); return m;
+  }
+  function capsule(r,len,mat,x,y,z,parent){
+    const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,18), mat); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+  }
+
+  /* stylized person, facing +z (toward camera) */
+  function person(kind){
+    const g=new THREE.Group();
+    const skin=new THREE.MeshStandardMaterial({color: kind==='officer'?0xd9a27c: kind==='receptionist'?0xf0c4a4:0xe8b894, roughness:0.55});
+    const cfg={
+      officer:{top:0x1f2f4f, shirt:0xdfe8f2, hair:0x2a211c, pants:0x1a2740},
+      receptionist:{top:0x2b2b33, shirt:0xf3eee6, hair:0x3a2418, pants:0x2b2b33},
+      waiter:{top:0x1b1b1f, shirt:0xf7f5f0, hair:0x4a3424, pants:0x1b1b1f},
+    }[kind];
+    const top=new THREE.MeshStandardMaterial({color:cfg.top, roughness:0.8});
+    const shirt=new THREE.MeshStandardMaterial({color:cfg.shirt, roughness:0.7});
+    const hair=new THREE.MeshStandardMaterial({color:cfg.hair, roughness:0.6});
+    // torso
+    const torso=capsule(0.19, 0.34, top, 0, 1.2, 0, g); torso.scale.set(1.15,1,0.8);
+    const chest=box(0.15,0.26,0.03,shirt,0,1.27,0.145,g);
+    if(kind==='officer'){
+      // tie + badge + shoulders
+      box(0.045,0.22,0.02,new THREE.MeshStandardMaterial({color:0x7a1f24,roughness:.6}),0,1.25,0.165,g);
+      box(0.05,0.035,0.012,new THREE.MeshStandardMaterial({color:0xd9b46a,metalness:.9,roughness:.3}),0.1,1.33,0.15,g);
+      for(const s of [-1,1]) box(0.11,0.025,0.12,new THREE.MeshStandardMaterial({color:0x16243f,roughness:.7}),s*0.2,1.43,0,g);
+    }else if(kind==='receptionist'){
+      box(0.05,0.03,0.012,new THREE.MeshStandardMaterial({color:0xd9b46a,metalness:.9,roughness:.3}),0.1,1.32,0.15,g);
+      const scarf=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.022,10,24), new THREE.MeshStandardMaterial({color:0xb5443a,roughness:.7}));
+      scarf.position.set(0,1.42,0.02); scarf.rotation.x=Math.PI/2.2; g.add(scarf);
+    }else{
+      // bow tie + vest lapels
+      const bt=new THREE.MeshStandardMaterial({color:0x6e1d22,roughness:.6});
+      const b1=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.06,4), bt); b1.rotation.z=Math.PI/2; b1.position.set(-0.03,1.41,0.16); g.add(b1);
+      const b2=b1.clone(); b2.rotation.z=-Math.PI/2; b2.position.x=0.03; g.add(b2);
+      for(const s of [-1,1]){ const l=box(0.06,0.3,0.015,shirt,s*0.065,1.25,0.15,g); l.rotation.z=s*0.18; }
+    }
+    // neck + head
+    cyl(0.055,0.06,0.1,skin,0,1.47,0,g,16);
+    const headG=new THREE.Group(); headG.position.set(0,1.5,0); g.add(headG);
+    const head=sph(0.125, skin, 0,0.12,0, headG, 0.95,1.08,0.95);
+    // eyes
+    const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3});
+    const iris=new THREE.MeshStandardMaterial({color: kind==='receptionist'?0x4a6b3a:0x3b2a20,roughness:.25});
+    const pupil=new THREE.MeshBasicMaterial({color:0x0b0b0b});
+    const lids=[];
+    for(const s of [-1,1]){
+      sph(0.024, white, s*0.046,0.135,0.108, headG, 1,0.8,0.6);
+      sph(0.014, iris, s*0.046,0.134,0.121, headG, 1,1,0.5);
+      sph(0.007, pupil, s*0.046,0.134,0.127, headG, 1,1,0.5);
+      sph(0.005, new THREE.MeshBasicMaterial({color:0xffffff}), s*0.046+0.005,0.14,0.131, headG);
+      const brow=box(0.04,0.008,0.01,hair,s*0.047,0.168,0.112,headG,false); brow.rotation.z=s*-0.08;
+      const lid=sph(0.026, skin, s*0.046,0.137,0.11, headG, 1,0.85,0.65); lid.visible=false; lids.push(lid);
+    }
+    // nose
+    sph(0.018, skin, 0,0.105,0.12, headG, 0.9,1.1,1);
+    // smile
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.034,0.0055,8,20,Math.PI), new THREE.MeshStandardMaterial({color:0x9c4a42,roughness:.5}));
+    smile.position.set(0,0.07,0.112); smile.rotation.z=Math.PI; smile.rotation.x=-0.2; headG.add(smile);
+    // cheeks
+    const blush=new THREE.MeshStandardMaterial({color:0xe58b7a,roughness:.7,transparent:true,opacity:.45});
+    for(const s of [-1,1]) sph(0.022, blush, s*0.075,0.095,0.095, headG, 1,0.7,0.4);
+    // ears
+    for(const s of [-1,1]) sph(0.025, skin, s*0.118,0.115,0, headG, 0.5,1,0.8);
+    // hair
+    if(kind==='receptionist'){
+      sph(0.133, hair, 0,0.165,-0.03, headG, 1,0.98,0.95);
+      const bun=sph(0.06, hair, 0,0.2,-0.12, headG);
+      sph(0.1, hair, 0,0.225,0.035, headG, 1.2,0.38,0.85);
+      for(const s of [-1,1]) sph(0.035, hair, s*0.112,0.12,-0.02, headG, 0.6,1.6,0.9);
+    }else{
+      sph(0.132, hair, 0,0.165,-0.015, headG, 1,0.85,1);
+      sph(0.1, hair, 0,0.2,0.03, headG, 1.15,0.4,0.9);
+    }
+    if(kind==='officer'){
+      // peaked cap
+      const capM=new THREE.MeshStandardMaterial({color:0x182744,roughness:.7});
+      const crown=cyl(0.14,0.125,0.08,capM,0,0.265,0,headG,28);
+      const band=cyl(0.128,0.128,0.03,new THREE.MeshStandardMaterial({color:0x0d1424,roughness:.5}),0,0.225,0,headG,28);
+      const brim=cyl(0.1,0.13,0.012,new THREE.MeshStandardMaterial({color:0x0a0f1a,roughness:.35}),0,0.215,0.07,headG,28); brim.scale.set(1,1,1.25);
+      sph(0.018,new THREE.MeshStandardMaterial({color:0xd9b46a,metalness:.9,roughness:.25}),0,0.245,0.125,headG);
+    }
+    // arms: resting on counter
+    const arms=new THREE.Group(); g.add(arms);
+    for(const s of [-1,1]){
+      const upper=capsule(0.055,0.22, kind==='waiter'?shirt:top, s*0.25,1.2,0.02, arms); upper.rotation.z=s*0.18;
+      const fore=capsule(0.048,0.22, kind==='waiter'?shirt:top, s*0.2,1.02,0.16, arms); fore.rotation.x=Math.PI/2.3; fore.rotation.z=s*-0.25;
+      sph(0.05, skin, s*0.13,0.99,0.3, arms, 1,0.7,1.2);
+    }
+    g.userData={headG, lids, arms};
+    return g;
+  }
+
+  /* glow ring under a prop */
+  function halo(parent, r){
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2.6, r*2.6), new THREE.MeshBasicMaterial({map:GLOW, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+    m.rotation.x=-Math.PI/2; m.position.y=0.003; parent.add(m); return m;
+  }
+  function registerProp(id, group, r, labelY){
+    group.userData.prop=id;
+    const hit=new THREE.Mesh(new THREE.CylinderGeometry(r*1.25, r*1.25, 0.07, 16), new THREE.MeshBasicMaterial({visible:false}));
+    hit.position.y=0.03; hit.userData.prop=id; group.add(hit);
+    group.traverse(o=>{ if(o.isMesh){ o.userData.prop=id; o.castShadow=true; } });
+    const h=halo(group, r);
+    props[id]={group, halo:h, r, labelY: labelY ?? 0.08, baseY: group.position.y, baseRotY: group.rotation.y};
+  }
+
+  function clearRoot(){
+    if(!root) return;
+    scene.remove(root);
+    root.traverse(o=>{ if(o.isMesh){ o.geometry?.dispose(); const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ if(m.map && m.map!==GLOW) m.map.dispose?.(); m.dispose(); }); } });
+    root=null; props={}; anim=[]; pulses={};
+  }
+
+  function buildAirport(){
+    root=new THREE.Group(); scene.add(root);
+    scene.background=new THREE.Color(0x1d2633); scene.fog=new THREE.Fog(0x1d2633, 7, 18);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24), new THREE.MeshStandardMaterial({map:tileTex(), roughness:0.25, metalness:0.05}));
+    floor.material.map.repeat.set(8,8); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; root.add(floor);
+    // back wall with windows showing night tarmac
+    const wall=box(14,5,0.2,new THREE.MeshStandardMaterial({color:0xd9dde3,roughness:.8}),0,2.5,-5.2,root);
+    for(let i=-2;i<=2;i++){
+      const win=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.2), new THREE.MeshBasicMaterial({color: i%2? 0x1b2c4a : 0x22365a}));
+      win.position.set(i*2.4,2.3,-5.08); root.add(win);
+      for(let k=0;k<7;k++){ const l=new THREE.Mesh(new THREE.CircleGeometry(0.025,8), new THREE.MeshBasicMaterial({color: k%2?0xffd27a:0x7fb4ff})); l.position.set(i*2.4-0.8+k*0.26, 1.45+Math.random()*0.1, -5.07); root.add(l); }
+      const fr=new THREE.MeshStandardMaterial({color:0x6d7682,metalness:.6,roughness:.4});
+      box(0.05,2.3,0.05,fr,i*2.4,2.3,-5.05,root,false);
+    }
+    // ceiling lights
+    for(let i=-2;i<=2;i++){ const l=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.04,0.3), new THREE.MeshBasicMaterial({color:0xfff3dc})); l.position.set(i*2.2,3.9,-2.5+ (i%2)); root.add(l); }
+    // booth side walls
+    const boothM=new THREE.MeshStandardMaterial({color:0x2e3d55,roughness:.6});
+    box(0.12,2.6,1.6,boothM,-1.55,1.3,-1.9,root);
+    box(0.12,2.6,1.6,boothM,1.55,1.3,-1.9,root);
+    box(3.2,0.12,1.7,boothM,0,2.62,-1.9,root);
+    // sign
+    const sign=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.38,0.08), new THREE.MeshStandardMaterial({map:signTex('PASSPORT CONTROL','入境查驗', '#0f2240', '#ffe2a0'), emissive:0xffffff, emissiveIntensity:0.55, roughness:.4}));
+    sign.material.emissiveMap=sign.material.map;
+    sign.position.set(0,1.8,-1.12); sign.castShadow=true; root.add(sign);
+    const signGlow=new THREE.PointLight(0xffdca0, 1.2, 3, 2); signGlow.position.set(0,1.98,-0.8); root.add(signGlow);
+    // counter
+    const counterM=new THREE.MeshStandardMaterial({color:0x3b4a63,roughness:.5});
+    box(2.9,1.0,0.9,counterM,0,0.5,-1.25,root);
+    const topM=new THREE.MeshStandardMaterial({color:0xbfc6cf,roughness:.3,metalness:.35});
+    box(3.05,0.05,1.02,topM,0,1.025,-1.22,root);
+    // front panel stripe
+    box(2.9,0.08,0.02,new THREE.MeshStandardMaterial({color:0xd9b46a,metalness:.8,roughness:.3}),0,0.86,-0.79,root,false);
+    // glass partition with speaking slot
+    const glass=new THREE.Mesh(new THREE.BoxGeometry(2.9,1.25,0.02), new THREE.MeshPhysicalMaterial({color:0xdff1ff,transparent:true,opacity:0.16,roughness:0.05,metalness:0,clearcoat:1,depthWrite:false}));
+    glass.position.set(0,1.68,-1.55); root.add(glass);
+    const frameM=new THREE.MeshStandardMaterial({color:0x8b95a3,metalness:.7,roughness:.35});
+    box(0.04,1.25,0.04,frameM,-1.45,1.68,-1.55,root,false); box(0.04,1.25,0.04,frameM,1.45,1.68,-1.55,root,false);
+    // officer
+    npc=person('officer'); npc.position.set(0,0.02,-2.15); root.add(npc);
+    // desk items behind glass: monitor
+    const mon=box(0.42,0.28,0.03,new THREE.MeshStandardMaterial({color:0x111418,roughness:.4}),0.75,1.25,-1.95,root);
+    mon.rotation.y=-0.4;
+    const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.38,0.24), new THREE.MeshBasicMaterial({color:0x5fa8d8})); scr.position.set(0.745,1.25,-1.93); scr.rotation.y=Math.PI-0.4; root.add(scr);
+    // queue belt posts
+    const postM=new THREE.MeshStandardMaterial({color:0xb9c0c9,metalness:.85,roughness:.25});
+    for(const s of [-1,1]){ cyl(0.03,0.04,0.95,postM,s*1.9,0.475,0.4,root,16); cyl(0.16,0.18,0.02,postM,s*1.9,0.01,0.4,root,24); }
+    const belt=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.06,1.6), new THREE.MeshStandardMaterial({color:0x7a1f24,roughness:.8})); belt.position.set(-1.9,0.86,-0.4); root.add(belt);
+
+    // props on counter (player side): passport, boarding pass, customs form
+    const y=1.052;
+    const pass=new THREE.Group(); pass.position.set(-0.42,y,-0.98); pass.rotation.y=0.12; root.add(pass);
+    const pm=new THREE.MeshStandardMaterial({map:passportTex(), roughness:.55});
+    box(0.2,0.018,0.28,pm,0,0.009,0,pass);
+    box(0.19,0.012,0.27,new THREE.MeshStandardMaterial({color:0xf3efe4,roughness:.9}),0.004,-0.002,0,pass);
+    registerProp('passport', pass, 0.17, 0.05);
+
+    const bp=new THREE.Group(); bp.position.set(0.02,y,-0.92); bp.rotation.y=-0.18; root.add(bp);
+    const side=new THREE.MeshStandardMaterial({color:0xfbfaf6,roughness:.8});
+    const bmesh=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.006,0.145), [side,side,new THREE.MeshStandardMaterial({map:boardingTex(),roughness:.7}),side,side,side]);
+    bmesh.position.y=0.003; bp.add(bmesh);
+    registerProp('boarding', bp, 0.19, 0.04);
+
+    const cf=new THREE.Group(); cf.position.set(0.46,y,-0.98); cf.rotation.y=0.2; root.add(cf);
+    const cs=new THREE.MeshStandardMaterial({color:0xf6f1c9,roughness:.85});
+    const cm=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.004,0.27), [cs,cs,new THREE.MeshStandardMaterial({map:customsTex(),roughness:.85}),cs,cs,cs]);
+    cm.position.y=0.002; cf.add(cm);
+    registerProp('customs', cf, 0.17, 0.04);
+
+    key.color.set(0xe8efff); key.intensity=2.0; rim.color.set(0xffc98a); rim.intensity=1.0;
+    fill.color.set(0xdfeaff); fill.intensity=0.6; fill.position.set(0,2.2,0.6);
+    return { eye:[0,1.5,0.62], look:[0,1.32,-1.7], propLook:[0,1.05,-0.95] };
+  }
+
+  function buildHotel(){
+    root=new THREE.Group(); scene.add(root);
+    scene.background=new THREE.Color(0x2a1d15); scene.fog=new THREE.Fog(0x2a1d15, 7, 18);
+    const wood=woodTex('#6b4428','#2e1a0c'); wood.repeat.set(3,3);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24), new THREE.MeshStandardMaterial({map:wood, roughness:0.35}));
+    floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; root.add(floor);
+    // wood panel wall
+    const panelTex=woodTex('#7a5234','#3a2212'); panelTex.repeat.set(4,2);
+    box(14,5,0.2,new THREE.MeshStandardMaterial({map:panelTex,roughness:.55}),0,2.5,-4.6,root);
+    // logo plaque
+    const plaque=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.46,0.05), new THREE.MeshStandardMaterial({map:signTex('GRAND HARBOR','精品飯店', '#1f3b34', '#e8cf8f'), roughness:.5, metalness:.2}));
+    plaque.position.set(0,2.35,-4.47); root.add(plaque);
+    // wall sconces
+    for(const s of [-1,1]){
+      const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.22,20,1,true), new THREE.MeshStandardMaterial({color:0xffe3b0,emissive:0xffc070,emissiveIntensity:1.4,side:THREE.DoubleSide,roughness:.6}));
+      sh.position.set(s*1.9,2.2,-4.4); root.add(sh);
+      const pl=new THREE.PointLight(0xffc27a, 2.2, 5, 1.8); pl.position.set(s*1.9,2.1,-4.1); root.add(pl);
+      // plant
+      cyl(0.2,0.16,0.4,new THREE.MeshStandardMaterial({color:0x8c6a45,roughness:.7}),s*2.5,0.2,-3.6,root,20);
+      for(let k=0;k<7;k++){ const leaf=sph(0.16,new THREE.MeshStandardMaterial({color:0x2f5a34,roughness:.8}), s*2.5+Math.sin(k)*0.14, 0.65+(k%3)*0.12, -3.6+Math.cos(k)*0.14, root, 0.6,1.6,0.6); leaf.rotation.z=Math.sin(k)*0.6; }
+    }
+    // marble desk
+    const marble=marbleTex();
+    box(2.8,1.02,0.8,new THREE.MeshStandardMaterial({map:marble,roughness:.25}),0,0.51,-1.25,root);
+    box(2.95,0.06,0.92,new THREE.MeshStandardMaterial({map:marble,roughness:.12,metalness:.05}),0,1.05,-1.24,root);
+    box(2.8,0.1,0.02,new THREE.MeshStandardMaterial({color:0xc9a45a,metalness:.95,roughness:.25}),0,0.12,-0.84,root,false);
+    box(2.84,0.03,0.03,new THREE.MeshStandardMaterial({color:0xc9a45a,metalness:.95,roughness:.25}),0,0.98,-0.845,root,false);
+    npc=person('receptionist'); npc.position.set(-0.1,0.02,-1.95); root.add(npc);
+    // brass bell
+    const brass=new THREE.MeshStandardMaterial({color:0xd4af5a,metalness:1,roughness:.22});
+    const bell=new THREE.Group(); bell.position.set(0.98,1.08,-1.3); root.add(bell);
+    cyl(0.085,0.095,0.015,brass,0,0.008,0,bell,28);
+    const dome=sph(0.075,brass,0,0.015,0,bell,1,0.75,1);
+    sph(0.014,brass,0,0.075,0,bell);
+    bell.userData.bell=true; anim.push({type:'bell', obj:bell});
+    // small lamp on desk
+    const lamp=new THREE.Group(); lamp.position.set(-1.05,1.08,-1.4); root.add(lamp);
+    cyl(0.07,0.08,0.015,brass,0,0.008,0,lamp,20); cyl(0.012,0.012,0.3,brass,0,0.16,0,lamp,12);
+    const shade=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.12,0.14,24,1,true), new THREE.MeshStandardMaterial({color:0xf3dcb0,emissive:0xffc98a,emissiveIntensity:.9,side:THREE.DoubleSide,roughness:.7}));
+    shade.position.y=0.36; lamp.add(shade);
+    const lp=new THREE.PointLight(0xffc98a, 1.4, 3, 1.8); lp.position.set(-1.05,1.5,-1.3); root.add(lp);
+    // key card holder rack
+    box(0.26,0.08,0.12,new THREE.MeshStandardMaterial({map:woodTex('#4a2e1a','#1f1008'),roughness:.5}),-0.75,1.12,-1.45,root);
+
+    const y=1.081;
+    const pass=new THREE.Group(); pass.position.set(-0.42,y,-1.0); pass.rotation.y=0.1; root.add(pass);
+    box(0.2,0.018,0.28,new THREE.MeshStandardMaterial({map:passportTex(),roughness:.55}),0,0.009,0,pass);
+    registerProp('passport', pass, 0.17, 0.05);
+
+    const cc=new THREE.Group(); cc.position.set(0.06,y,-0.98); cc.rotation.y=-0.25; root.add(cc);
+    const cs=new THREE.MeshStandardMaterial({color:0x141c2c,roughness:.4});
+    const ccm=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.006,0.164), [cs,cs,new THREE.MeshStandardMaterial({map:cardTex(),roughness:.35,metalness:.2}),cs,cs,cs]);
+    ccm.position.y=0.003; cc.add(ccm);
+    registerProp('card', cc, 0.16, 0.04);
+
+    const kc=new THREE.Group(); kc.position.set(0.5,y,-1.0); kc.rotation.y=0.22; root.add(kc);
+    const ks=new THREE.MeshStandardMaterial({color:0xf7f3ea,roughness:.5});
+    const km=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.006,0.164), [ks,ks,new THREE.MeshStandardMaterial({map:keyTex(),roughness:.45}),ks,ks,ks]);
+    km.position.y=0.003; kc.add(km);
+    registerProp('keycard', kc, 0.16, 0.04);
+
+    key.color.set(0xffd2a1); key.intensity=2.3; rim.color.set(0x9fc4ff); rim.intensity=1.1;
+    fill.color.set(0xffc98a); fill.intensity=0.5; fill.position.set(0,2.2,0.8);
+    return { eye:[0,1.52,0.6], look:[0,1.34,-1.7], propLook:[0,1.08,-1.0] };
+  }
+
+  function buildBistro(){
+    root=new THREE.Group(); scene.add(root);
+    scene.background=new THREE.Color(0x241410); scene.fog=new THREE.Fog(0x241410, 6, 16);
+    const wood=woodTex('#4e3220','#20120a'); wood.repeat.set(4,4);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,24), new THREE.MeshStandardMaterial({map:wood, roughness:0.45}));
+    floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; root.add(floor);
+    // warm wall with wainscot + framed pictures
+    box(14,5,0.2,new THREE.MeshStandardMaterial({color:0x6e3a2c,roughness:.85}),0,2.5,-4.4,root);
+    box(14,1.0,0.06,new THREE.MeshStandardMaterial({map:woodTex('#3e2616','#1c0f08'),roughness:.6}),0,0.5,-4.28,root);
+    for(const [x,c] of [[-2.2,0x3d5a4a],[2.1,0x5a3d4a],[-0.2,0x2f3f5a]]){
+      box(0.8,1.0,0.04,new THREE.MeshStandardMaterial({color:0xc9a45a,metalness:.8,roughness:.35}),x,2.25,-4.27,root,false);
+      const art=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.88), new THREE.MeshStandardMaterial({color:c,roughness:.9})); art.position.set(x,2.25,-4.24); root.add(art);
+    }
+    // background tables
+    for(const s of [-1,1]){
+      cyl(0.42,0.42,0.04,new THREE.MeshStandardMaterial({color:0xf1e8d8,roughness:.9}),s*2.2,0.74,-3.2,root,28);
+      cyl(0.05,0.08,0.72,new THREE.MeshStandardMaterial({color:0x2a1a10,roughness:.6}),s*2.2,0.36,-3.2,root,12);
+      const c=cyl(0.025,0.03,0.12,new THREE.MeshStandardMaterial({color:0xfff4dc,roughness:.6}),s*2.2,0.82,-3.2,root,12);
+      const fl=sph(0.022,new THREE.MeshBasicMaterial({color:0xffc060}),s*2.2,0.92,-3.2,root,1,1.6,1);
+      anim.push({type:'flame', obj:fl, ph:s});
+    }
+    // pendant lamp
+    const cord=cyl(0.006,0.006,1.2,new THREE.MeshStandardMaterial({color:0x111111}),0,3.1,-1.25,root,6);
+    const shade=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.26,32,1,true), new THREE.MeshStandardMaterial({color:0x2c4a3a,roughness:.5,metalness:.3,side:THREE.DoubleSide}));
+    shade.position.set(0,2.45,-1.25); root.add(shade);
+    sph(0.05,new THREE.MeshBasicMaterial({color:0xffe0a0}),0,2.36,-1.25,root);
+    const lamp=new THREE.SpotLight(0xffc98a, 18, 7, 0.75, 0.55, 1.6); lamp.position.set(0,2.38,-1.25); lamp.target.position.set(0,0.8,-1.2);
+    lamp.castShadow=true; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.normalBias=0.02; lamp.shadow.bias=-0.0002;
+    root.add(lamp, lamp.target);
+
+    // table with cloth
+    cyl(0.78,0.78,0.05,new THREE.MeshStandardMaterial({color:0xf4ecdc,roughness:.95}),0,0.76,-1.25,root,48);
+    const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.77,0.84,0.62,48,1,true), new THREE.MeshStandardMaterial({color:0xece2cf,roughness:.95,side:THREE.DoubleSide}));
+    skirt.position.set(0,0.44,-1.25); skirt.receiveShadow=true; root.add(skirt);
+    // runner
+    box(0.42,0.006,1.3,new THREE.MeshStandardMaterial({color:0x7a2e2a,roughness:.9}),0,0.788,-1.2,root,false);
+
+    npc=person('waiter'); npc.position.set(0.05,0,-2.45); root.add(npc);
+    // waiter holds a tray at side
+    const wt=cyl(0.16,0.16,0.012,new THREE.MeshStandardMaterial({color:0x222226,metalness:.6,roughness:.35}),0.42,1.02,-2.25,npc,28);
+
+    // candle center
+    const candle=new THREE.Group(); candle.position.set(-0.02,0.79,-1.5); root.add(candle);
+    cyl(0.035,0.04,0.16,new THREE.MeshStandardMaterial({color:0xfff3dc,roughness:.6}),0,0.08,0,candle,16);
+    cyl(0.06,0.07,0.015,new THREE.MeshStandardMaterial({color:0xc9a45a,metalness:.9,roughness:.3}),0,0.008,0,candle,20);
+    const flame=sph(0.018,new THREE.MeshBasicMaterial({color:0xffc35a}),0,0.19,0,candle,1,1.9,1);
+    anim.push({type:'flame', obj:flame, ph:0.3});
+    const cl=new THREE.PointLight(0xffa94d, 1.6, 2.5, 1.8); cl.position.set(0,0.24,0); candle.add(cl); anim.push({type:'candleLight', obj:cl});
+
+    const y=0.79;
+    // menu: standing tent card
+    const menu=new THREE.Group(); menu.position.set(-0.36,y,-1.05); menu.rotation.y=0.25; root.add(menu);
+    const cover=new THREE.MeshStandardMaterial({map:menuCoverTex(), roughness:.55});
+    const inside=new THREE.MeshStandardMaterial({map:menuTex(), roughness:.8});
+    const m1=box(0.22,0.3,0.008,cover,0,0.15,-0.03,menu); m1.rotation.x=-0.22;
+    const m2=box(0.22,0.3,0.006,inside,0,0.15,0.03,menu); m2.rotation.x=0.22;
+    registerProp('menu', menu, 0.17, 0.33);
+
+    // water glass
+    const glass=new THREE.Group(); glass.position.set(0.2,y,-1.22); root.add(glass);
+    const gm=new THREE.MeshPhysicalMaterial({color:0xeaf6ff,transparent:true,opacity:0.28,roughness:0.04,metalness:0,clearcoat:1,depthWrite:false});
+    const cup=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.044,0.15,28,1,true), gm); cup.position.y=0.075; glass.add(cup);
+    cyl(0.044,0.044,0.008,gm,0,0.004,0,glass,28);
+    const water=new THREE.Mesh(new THREE.CylinderGeometry(0.048,0.043,0.1,28), new THREE.MeshPhysicalMaterial({color:0xbfe3f5,transparent:true,opacity:0.55,roughness:0.05,transmission:0}));
+    water.position.y=0.055; glass.add(water);
+    for(let i=0;i<5;i++){ const b=sph(0.004,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}), (Math.random()-.5)*0.06, 0.02+Math.random()*0.08, (Math.random()-.5)*0.06, glass); }
+    // invisible hit proxy
+    const proxy=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.17,12), new THREE.MeshBasicMaterial({visible:false})); proxy.position.y=0.085; glass.add(proxy);
+    registerProp('glass', glass, 0.09, 0.18);
+
+    // check tray with receipt + card
+    const tray=new THREE.Group(); tray.position.set(0.36,y,-1.0); tray.rotation.y=-0.2; root.add(tray);
+    const tm=new THREE.MeshStandardMaterial({color:0x1c1a1c,roughness:.35,metalness:.2});
+    box(0.3,0.012,0.2,tm,0,0.006,0,tray);
+    box(0.3,0.02,0.012,tm,0,0.018,0.1,tray); box(0.3,0.02,0.012,tm,0,0.018,-0.1,tray);
+    box(0.012,0.02,0.2,tm,0.15,0.018,0,tray); box(0.012,0.02,0.2,tm,-0.15,0.018,0,tray);
+    const rs=new THREE.MeshStandardMaterial({color:0xfbfbf8,roughness:.9});
+    const rec=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.003,0.16),[rs,rs,new THREE.MeshStandardMaterial({map:receiptTex(),roughness:.9}),rs,rs,rs]);
+    rec.position.set(-0.07,0.014,0); rec.rotation.y=0.1; tray.add(rec);
+    const cs=new THREE.MeshStandardMaterial({color:0x141c2c,roughness:.4});
+    const cd=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.004,0.076),[cs,cs,new THREE.MeshStandardMaterial({map:cardTex(),roughness:.35}),cs,cs,cs]);
+    cd.position.set(0.075,0.014,0.01); cd.rotation.y=-0.15; tray.add(cd);
+    registerProp('tray', tray, 0.18, 0.05);
+
+    // cutlery & plate (decor)
+    cyl(0.15,0.13,0.018,new THREE.MeshStandardMaterial({color:0xfbf8f1,roughness:.25}),-0.02,0.8,-1.12,root,36);
+    const steel=new THREE.MeshStandardMaterial({color:0xd8dde3,metalness:1,roughness:.2});
+    box(0.012,0.006,0.2,steel,-0.24,0.793,-1.12,root); box(0.012,0.006,0.2,steel,0.2,0.793,-1.0,root);
+
+    key.color.set(0xffc890); key.intensity=1.2; rim.color.set(0x9fc4ff); rim.intensity=0.9;
+    fill.color.set(0xffb870); fill.intensity=0.25; fill.position.set(0,2,0.5);
+    return { eye:[0,1.32,0.42], look:[0,1.12,-1.9], propLook:[0,0.8,-1.1] };
+  }
+
+  let view=null;
+  function setScene(id){
+    clearRoot();
+    currentScene=id;
+    view = id==='airport'? buildAirport() : id==='hotel'? buildHotel() : buildBistro();
+    rig.snap();
+    resize();
+  }
+
+  /* ---------- camera rig (first person, damped) ---------- */
+  const rig={
+    pos:new THREE.Vector3(), look:new THREE.Vector3(),
+    yaw:0, pitch:0, tYaw:0, tPitch:0, dragIdle:0, dragging:false,
+    snap(){ this.yaw=this.tYaw=0; this.pitch=this.tPitch=0; this.compute(this.pos, this.look, 1); camera.position.copy(this.pos); camera.lookAt(this.look); },
+    compute(outPos, outLook){
+      const portrait = narrow();
+      const eye=new THREE.Vector3(...view.eye), base=new THREE.Vector3(...view.look);
+      if(portrait){ eye.z += currentScene==='bistro'?0.2:0.0; }
+      let target=base.clone();
+      if(focusProp && props[focusProp]){
+        const p=new THREE.Vector3(); props[focusProp].group.getWorldPosition(p); p.y+=0.04;
+        target.lerp(p, portrait?0.5:0.55);
+        eye.z -= portrait?(currentScene==='bistro'?0.02:0.1):0.18; eye.y -= 0.06;
+      }else if(finished){
+        target.y += 0.05;
+      }
+      outPos.copy(eye); outLook.copy(target);
+    },
+    update(dt, time){
+      const tp=new THREE.Vector3(), tl=new THREE.Vector3();
+      this.compute(tp, tl);
+      if(!this.dragging){
+        this.dragIdle += dt;
+        if(this.dragIdle > 2.2){ this.tYaw=0; this.tPitch=0; }
+      }
+      const k = reduced ? 30 : 4.5;
+      this.pos.x=THREE.MathUtils.damp(this.pos.x,tp.x,k,dt); this.pos.y=THREE.MathUtils.damp(this.pos.y,tp.y,k,dt); this.pos.z=THREE.MathUtils.damp(this.pos.z,tp.z,k,dt);
+      this.look.x=THREE.MathUtils.damp(this.look.x,tl.x,k,dt); this.look.y=THREE.MathUtils.damp(this.look.y,tl.y,k,dt); this.look.z=THREE.MathUtils.damp(this.look.z,tl.z,k,dt);
+      this.yaw=THREE.MathUtils.damp(this.yaw,this.tYaw,10,dt); this.pitch=THREE.MathUtils.damp(this.pitch,this.tPitch,10,dt);
+      camera.position.copy(this.pos);
+      if(!reduced){ camera.position.y += Math.sin(time*1.3)*0.004; camera.position.x += Math.sin(time*0.7)*0.003; }
+      const dir=this.look.clone().sub(camera.position);
+      const sph=new THREE.Spherical().setFromVector3(dir);
+      sph.theta += this.yaw; sph.phi = THREE.MathUtils.clamp(sph.phi + this.pitch, 0.3, 2.6);
+      const d2=new THREE.Vector3().setFromSpherical(sph);
+      camera.lookAt(camera.position.clone().add(d2));
+      const fov = narrow() ? (camera.aspect < 1.25 ? 62 : 52) : 46;
+      if(Math.abs(camera.fov-fov)>0.01){ camera.fov=fov; camera.updateProjectionMatrix(); }
+    }
+  };
+
+  /* ---------- pointer: drag look + tap props ---------- */
+  const ray=new THREE.Raycaster();
+  let down=null;
+  canvas.addEventListener('pointerdown', e=>{ down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,id:e.pointerId}; canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener('pointermove', e=>{
+    if(!down || e.pointerId!==down.id) return;
+    const dx=e.clientX-down.lx, dy=e.clientY-down.ly;
+    if(Math.hypot(e.clientX-down.x, e.clientY-down.y) > 7) down.moved=true;
+    if(down.moved){
+      rig.dragging=true;
+      rig.tYaw = THREE.MathUtils.clamp(rig.tYaw + dx*0.004, -0.6, 0.6);
+      rig.tPitch = THREE.MathUtils.clamp(rig.tPitch - dy*0.003, -0.35, 0.35);
+    }
+    down.lx=e.clientX; down.ly=e.clientY;
+  });
+  function endPointer(e){
+    if(!down || e.pointerId!==down.id) return;
+    const wasDrag=down.moved; const d=down; down=null;
+    rig.dragging=false; rig.dragIdle=0;
+    if(wasDrag) return;
+    const r=canvas.getBoundingClientRect();
+    const ndc=new THREE.Vector2(((d.x-r.left)/r.width)*2-1, -((d.y-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc, camera);
+    const objs=[]; Object.values(props).forEach(p=>objs.push(p.group));
+    const hits=ray.intersectObjects(objs, true);
+    const hitIds=new Set();
+    for(const h of hits){ let o=h.object; while(o && !o.userData.prop) o=o.parent; if(o && o.userData.prop) hitIds.add(o.userData.prop); }
+    if(hitIds.size){
+      // overlapping touch proxies: pick the prop whose screen center is closest to the tap
+      const r=canvas.getBoundingClientRect(); const px=d.x-r.left, py=d.y-r.top;
+      let best=null, bd=Infinity; const v=new THREE.Vector3();
+      for(const id of hitIds){
+        props[id].group.getWorldPosition(v); v.y+=0.02; v.project(camera);
+        const sx=(v.x*0.5+0.5)*r.width, sy=(-v.y*0.5+0.5)*r.height;
+        const dd=Math.hypot(sx-px, sy-py); if(dd<bd){ bd=dd; best=id; }
+      }
+      tapProp(best); return;
+    }
+    hideTip();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', ()=>{ down=null; rig.dragging=false; });
+
+  /* ---------- labels ---------- */
+  const labelBox=$('labels');
+  const labelEls={};
+  function rebuildLabels(){
+    labelBox.innerHTML='';
+    for(const k in labelEls) delete labelEls[k];
+    for(const id of S().props){
+      const b=document.createElement('button'); b.className='plabel'; b.dataset.prop=id;
+      b.innerHTML=esc(PROPS[id].zh)+'<small>'+esc(PROPS[id].en)+'</small>';
+      b.addEventListener('click', ev=>{ ev.stopPropagation(); tapProp(id); });
+      labelBox.appendChild(b); labelEls[id]=b;
+    }
+    updateLabels();
+  }
+  const tmp=new THREE.Vector3();
+  function placeLabels(){
+    const w=stage.clientWidth, h=stage.clientHeight;
+    for(const id in labelEls){
+      const p=props[id], el=labelEls[id];
+      if(!p){ el.style.display='none'; continue; }
+      p.group.getWorldPosition(tmp); tmp.y += p.labelY + 0.03;
+      tmp.project(camera);
+      if(tmp.z>1){ el.style.display='none'; continue; }
+      el.style.display='';
+      el.style.left=((tmp.x*0.5+0.5)*w)+'px';
+      el.style.top=((-tmp.y*0.5+0.5)*h - 6)+'px';
+      el.dataset.bx=el.style.left; el.dataset.by=el.style.top;
+    }
+    if(narrow()){
+      const vis=Object.values(labelEls).filter(e=>e.style.display!=='none').sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left));
+      const placed=[];
+      for(const el of vis){
+        const ew=el.offsetWidth, eh=el.offsetHeight;
+        let x=parseFloat(el.dataset.bx), y=parseFloat(el.dataset.by);
+        x=Math.max(ew/2+3, Math.min(w-ew/2-3, x));
+        for(let guard=0; guard<6; guard++){
+          const hit=placed.find(q=>Math.abs(q.x-x) < (q.w+ew)/2+3 && y > q.y-q.h-2 && y-eh < q.y+2);
+          if(!hit) break;
+          y = hit.y - hit.h - 4;
+        }
+        el.style.left=x+'px'; el.style.top=y+'px';
+        placed.push({x,y,w:ew,h:eh});
+      }
+    }
+  }
+  function updateLabels(){
+    const need=currentNeedsProp();
+    for(const id in labelEls){
+      const el=labelEls[id];
+      el.classList.toggle('hot', need.includes(id));
+      el.classList.toggle('done', got.has(id) && !finished);
+    }
+  }
+
+  /* ---------- highlight / pulse ---------- */
+  function highlight(ids){ hot=new Set(ids); updateLabels(); }
+  function pulse(id, ok){ pulses[id]={t:0, ok}; }
+
+  /* ---------- resize ---------- */
+  function resize(){
+    const w=stage.clientWidth, h=stage.clientHeight;
+    if(!w||!h) return;
+    const cap = isMobile() ? 1.75 : 2;
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1, cap));
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+
+  /* ---------- loop ---------- */
+  let prev=null, time=0, blinkT=2+Math.random()*2, blink=0;
+  function frame(now){
+    if(prev==null) prev=now;
+    const dt=Math.min(0.05, Math.max(0, (now-prev)/1000)); prev=now;
+    if(!reduced) time+=dt; else time+=dt*0.0;
+    // props animation
+    for(const id in props){
+      const p=props[id];
+      const isHot=hot.has(id);
+      const targetOp = isHot ? (reduced?0.75:0.55+0.3*Math.sin(time*4)) : 0;
+      p.halo.material.opacity = THREE.MathUtils.damp(p.halo.material.opacity, targetOp, 8, dt);
+      let lift = isHot && !reduced ? 0.012 + 0.008*Math.sin(time*3) : 0;
+      const pu=pulses[id];
+      if(pu){ pu.t+=dt; const k=Math.max(0,1-pu.t/0.6); lift += (pu.ok?0.08:0)*Math.sin(pu.t/0.6*Math.PI); if(!pu.ok && !reduced) p.group.rotation.y = p.baseRotY + Math.sin(pu.t*40)*0.12*k; if(pu.t>0.6){ delete pulses[id]; p.group.rotation.y=p.baseRotY; } }
+      if(finished && !reduced) lift += 0.004;
+      p.group.position.y = THREE.MathUtils.damp(p.group.position.y, p.baseY+lift, 10, dt);
+    }
+    // npc idle
+    if(npc){
+      const u=npc.userData;
+      if(!reduced){
+        u.headG.rotation.y = Math.sin(time*0.6)*0.06 + rig.yaw*0.3;
+        u.headG.rotation.x = Math.sin(time*0.9)*0.02;
+        npc.position.y = 0.02 + Math.sin(time*1.4)*0.004;
+      }
+      blinkT-=dt;
+      if(blinkT<=0){ blink=0.14; blinkT=2.5+Math.random()*3; }
+      if(blink>0){ blink-=dt; u.lids.forEach(l=>l.visible=true); } else u.lids.forEach(l=>l.visible=false);
+      if(celebrateT>=0){
+        celebrateT+=dt;
+        if(!reduced) u.headG.rotation.x = Math.sin(celebrateT*6)*0.08*Math.max(0,1-celebrateT/1.6);
+        if(celebrateT>1.6) celebrateT=-1;
+      }
+    }
+    for(const a of anim){
+      if(a.type==='flame' && !reduced){ const s=1+Math.sin(time*11+a.ph*3)*0.12+Math.sin(time*23+a.ph)*0.06; a.obj.scale.set(s, 1.9*(1+Math.sin(time*9+a.ph)*0.1), s); }
+      if(a.type==='candleLight' && !reduced){ a.obj.intensity = 1.6 + Math.sin(time*13)*0.18 + Math.sin(time*7.3)*0.1; }
+    }
+    rig.update(dt, time);
+    placeLabels();
+    renderer.render(scene, camera);
+  }
+  function syncLoop(){
+    if(document.hidden){ renderer.setAnimationLoop(null); prev=null; if('speechSynthesis' in window) try{speechSynthesis.cancel()}catch(e){} }
+    else { prev=null; renderer.setAnimationLoop(frame); }
+  }
+  document.addEventListener('visibilitychange', syncLoop);
+
+  return {
+    setScene(id){ setScene(id); rebuildLabels(); renderer.render(scene, camera); placeLabels(); },
+    highlight, pulse, celebrate(){ celebrateT=0; }, labels: updateLabels,
+    start(){ resize(); syncLoop(); },
+    propScreen(id){ const p=props[id]; if(!p) return null; p.group.getWorldPosition(tmp); tmp.y+=0.02; tmp.project(camera); const r=canvas.getBoundingClientRect(); return {x:r.left+(tmp.x*0.5+0.5)*r.width, y:r.top+(-tmp.y*0.5+0.5)*r.height}; },
+    info(){ return {calls:renderer.info.render.calls, tris:renderer.info.render.triangles, dpr:renderer.getPixelRatio()}; },
+  };
+}
+
+/* ======================= 2D fallback ======================= */
+function create2D(){
+  const c=canvas; const g=c.getContext('2d');
+  let id='airport', hotIds=[], rects={};
+  const colors={airport:['#2b3a52','#3b4a63'],hotel:['#4a3222','#e6dccb'],bistro:['#4a241c','#f4ecdc']};
+  function draw(){
+    const dpr=Math.min(devicePixelRatio||1, 1.75);
+    const w=stage.clientWidth, h=stage.clientHeight;
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){ c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); }
+    g.setTransform(dpr,0,0,dpr,0,0);
+    const [bg,counter]=colors[id];
+    const grd=g.createLinearGradient(0,0,0,h); grd.addColorStop(0,bg); grd.addColorStop(1,'#120d0a');
+    g.fillStyle=grd; g.fillRect(0,0,w,h);
+    // npc
+    const cx=w/2, ny=h*0.36;
+    g.fillStyle='#2a3550'; g.beginPath(); g.ellipse(cx, ny+h*0.2, w*0.16, h*0.16, 0, 0, Math.PI*2); g.fill();
+    g.fillStyle='#e8b894'; g.beginPath(); g.arc(cx, ny, Math.min(w,h)*0.11, 0, Math.PI*2); g.fill();
+    g.fillStyle='#2a211c'; g.beginPath(); g.arc(cx, ny-Math.min(w,h)*0.04, Math.min(w,h)*0.11, Math.PI, 0); g.fill();
+    g.fillStyle='#222'; for(const s of [-1,1]){ g.beginPath(); g.arc(cx+s*Math.min(w,h)*0.04, ny, 3, 0, Math.PI*2); g.fill(); }
+    g.strokeStyle='#9c4a42'; g.lineWidth=2; g.beginPath(); g.arc(cx, ny+Math.min(w,h)*0.03, Math.min(w,h)*0.035, 0.2, Math.PI-0.2); g.stroke();
+    // counter
+    g.fillStyle=counter; g.fillRect(0, h*0.62, w, h*0.38);
+    g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(0, h*0.62, w, 4);
+    rects={};
+    const ps=S().props;
+    ps.forEach((p,i)=>{
+      const pw=Math.min(110, w*0.26), ph=pw*0.62;
+      const x=w*(i+1)/(ps.length+1)-pw/2, y=h*0.72;
+      rects[p]={x,y,w:pw,h:ph};
+      const hot=hotIds.includes(p);
+      g.fillStyle = p==='passport'?'#1d2b53': p==='customs'?'#f6f1c9': p==='menu'?'#5a1f22': p==='glass'?'#bfe3f5': p==='card'?'#1a2438':'#f7f3ea';
+      if(hot){ g.shadowColor='#f3cf7a'; g.shadowBlur=22; }
+      g.beginPath(); g.roundRect(x,y,pw,ph,8); g.fill(); g.shadowBlur=0;
+      g.strokeStyle=hot?'#f3cf7a':'rgba(0,0,0,.25)'; g.lineWidth=hot?3:1; g.stroke();
+      g.fillStyle = ['passport','menu','card'].includes(p)?'#f3cf7a':'#2a2118';
+      g.font='600 13px sans-serif'; g.textAlign='center'; g.fillText(PROPS[p].zh, x+pw/2, y+ph/2+5);
+    });
+  }
+  c.addEventListener('click', e=>{
+    const r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+    for(const p in rects){ const q=rects[p]; if(x>=q.x-8 && x<=q.x+q.w+8 && y>=q.y-8 && y<=q.y+q.h+8){ tapProp(p); return; } }
+  });
+  let raf=0;
+  const loop=()=>{ draw(); raf=requestAnimationFrame(loop); };
+  document.addEventListener('visibilitychange', ()=>{ cancelAnimationFrame(raf); if(!document.hidden) loop(); });
+  return {
+    setScene(s){ id=s; $('labels').innerHTML=''; draw(); },
+    highlight(ids){ hotIds=ids; }, pulse(){}, celebrate(){},
+    start(){ loop(); },
+    propScreen(p){ const q=rects[p]; if(!q) return null; const r=c.getBoundingClientRect(); return {x:r.left+q.x+q.w/2, y:r.top+q.y+q.h/2}; },
+    info(){ return {fallback:true}; },
+  };
+}
+
+/* boot */
+try{
+  if(hasWebGL()) world=createWorld();
+}catch(e){ console.warn('WebGL init failed, using 2D fallback', e); world=null; }
+if(!world){ world=create2D(); document.body.dataset.fallback='2d'; }
+world.start();
+startScene('airport');
+
+window.__scene3d = {
+  state: ()=>({scene:sceneId, turn:turnIdx, phase, sub, finished, got:[...got], fallback: document.body.dataset.fallback||'webgl'}),
+  propScreen: id=>world.propScreen(id),
+  info: ()=>world.info(),
+};
+</script>
+</body>
+</html>
