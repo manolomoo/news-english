@@ -105,8 +105,84 @@ input{width:100%;padding:10px;font:inherit;border:1px solid #bbb5a8;border-radiu
 @media(max-width:740px){.vocabHero img{position:static}.vocabHero .card{padding:14px}.vocabHero .bar{margin:8px 0}}
 .options button{width:100%;margin-top:8px}
 @media(max-width:740px){#controls .bar{display:grid;grid-template-columns:repeat(2,1fr)}nav{overflow:visible}.bar button{padding:7px 10px}.diagram svg{min-width:0}.line{scroll-margin-top:230px}}
+.short{display:none}
+@media(max-width:740px){
+ .wide{display:none}.short{display:inline}
+ header{display:flex;height:45px;padding:0;border-width:2px;gap:4px}
+ .brand{flex-wrap:nowrap;white-space:nowrap}.brand svg{width:26px;height:26px}
+ h1{font-size:19px;letter-spacing:1px}.brand small{width:auto;font-size:12px}
+ header a{position:static;padding:7px 0}
+ nav{padding:3px 0;gap:5px}nav a{padding:4px 0}
+ .study{padding-top:5px}
+ .groups,.actions,.pace,.flip{display:flex;align-items:center;gap:4px}
+ .groups{justify-content:space-between;font-size:12px;white-space:nowrap;margin-bottom:6px}
+ .groups button,.actions button,.pace button{padding:0 5px;font-size:clamp(11px,3.2vw,14px);white-space:nowrap;min-height:34px;flex:auto}
+ .studyCard{padding:12px;box-shadow:0 3px 0 #e8e3d6}
+ .headword{display:grid;grid-template-columns:31% 1fr;align-items:center;gap:12px;min-height:104px}
+ .headword img{width:100%;min-width:0;height:96px;margin:0;border-radius:12px}
+ .headword #term{font-size:clamp(24px,7vw,34px);margin:0 0 4px;text-wrap:wrap}
+ .headword .ipa{font-size:14px;line-height:1.35}
+ .headword h4{font-size:17px;margin-top:4px}
+ .actions{margin:10px 0 6px}.actions button{min-height:38px;padding:0 3px}
+ .actions #stars{display:contents}
+ .pace{font-size:12px;color:#52657a}.pace button{flex:none;min-height:30px;padding:0 8px}
+ .study #phase{font-size:12px;line-height:1.3;min-height:0;margin-left:auto;text-align:right}
+ .sample{background:#fff1db;padding:10px 12px;border-radius:12px;margin:10px 0}
+ .sample .en{font-size:18px;line-height:1.35}.sample .zh{margin-top:4px;font-size:15px;line-height:1.4}
+ .flip{gap:10px}.flip button{flex:1;min-height:46px;font-size:16px}
+ .flip button:last-child{background:var(--ink);color:white}
+ .studyCard details{padding:8px 12px;margin-top:10px}
+ .studyCard>p{font-size:14px;line-height:1.5}
+}
+@media(max-width:360px){
+ .groups,.actions{gap:2px}.groups button,.actions button{padding:0 2px}
+ .studyCard{padding:8px}.groups strong{font-size:10px}
+}
+.gamePicker{display:none}
+@media(max-width:740px){
+ article,.lessons,.practice{padding:6px 0 12px}
+ article>.label,.lessons>.label,.practice> :is(.label,h2,p,br),.games h3{display:none}
+ article>.bar{gap:4px;margin:0 0 5px}
+ article>.bar:empty{display:none}
+ article>.bar button,#controls button,.gamePicker button{flex:1 1 0;padding:4px 2px;min-height:34px;font-size:clamp(11px,3.3vw,14px)}
+ article>h2,.lessons>h2{font-size:21px;margin:4px 0 6px}
+ #controls{padding:4px 0;margin-bottom:6px}
+ #controls .bar{display:flex;gap:3px;margin:0}
+ #controls button{flex:auto}
+ #phase{font-size:13px;min-height:0}
+ .line{padding:11px 0;scroll-margin-top:90px}
+ .hero{gap:7px}.hero img{height:145px;border-radius:12px}
+ .digest,.diagram,.lessons .card,.games .card{padding:10px 12px;border-radius:13px}
+ article h3,.lessons h3,.lessons h4{font-size:16px}
+ .badge,.point b{font-size:12px;padding:2px 7px}
+ .digest p{font-size:14px;line-height:1.45;margin:5px 0;padding-bottom:6px}
+ .digest em{font-size:15px;line-height:1.3}
+ .point{font-size:13px;line-height:1.4;margin:3px 0}
+ .point em{font-size:14px}
+ .diagram{margin:8px 0 12px;padding:6px 9px}
+ .lessons h3{margin:10px 0 6px;justify-content:space-between}
+ .grammar{gap:9px}
+ .lessons .card,.games .card{font-size:14px;line-height:1.45}
+ .lessons button:not(.sound),.games button:not(.face){padding:6px 12px;min-height:35px}
+ .lessons .jump,.games .jump{margin-top:8px}
+ .formula{margin:7px 0;gap:4px;font-size:13px}
+ .formula b{padding:3px 7px;max-width:100%}
+ .lessons p,.games p{margin-top:5px}
+ .trap{font-size:13px;padding:6px 8px}
+ .example{margin-top:8px;padding-top:8px;gap:7px}
+ .example .en,.games .en{font-size:16px;line-height:1.35}
+ .gamePicker{display:flex;gap:4px;margin-bottom:7px}
+ .games .row{margin-bottom:6px}
+ .games .face{margin:6px 0;padding:12px;min-height:150px}
+ .games details{margin-top:7px;padding:6px;text-align:left;font-size:13px}
+ .games .word{font-size:22px}
+ .games .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+ .games .options button{margin:0;padding:7px 4px;min-height:43px;line-height:1.25}
+ .games #cloze{font-size:13px}
+ .games #cloze .en{margin-bottom:5px}
+}
 </style>
-<header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small>第七週 2026/12/23 · 圖解易懂版（Codex）</small></div><a href="week07.html">← 切回原本第七週</a></header>
+<header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small><span class="wide">第七週 2026/12/23 · 圖解易懂版（Codex）</span><span class="short">· 第7週 12/23</span></small></div><a href="week07.html"><span class="wide">← 切回原本第七週</span><span class="short">← 原版</span></a></header>
 <nav aria-label="快速跳轉"></nav>
 <main></main>
 <dialog></dialog>
@@ -323,14 +399,17 @@ let group=0,at=0,article=0,rate=.85,tab,delay,selectedTimer
 const deck=()=>groups[group].cards,card=()=>deck()[at]
 function stars(){
  const c=card(),d=review().words||{}
- $('#stars').innerHTML=btn(saved(c.w)?'★ 移出我的單字':'＋ 我的單字','save')+btn(d[id(c)]?'⭐ 已加入複習':'☆ 加入複習','review')
+ const mineLabel=saved(c.w)?'★ 移出我的單字':'＋ 我的單字',reviewLabel=d[id(c)]?'⭐ 已加入複習':'☆ 加入複習'
+ $('#stars').innerHTML=mobile.matches
+  ? studyButton(mineLabel,saved(c.w)?'★移出':'＋收藏','save')+studyButton(reviewLabel,d[id(c)]?'★複習':'☆複習','review')
+  : btn(mineLabel,'save')+btn(reviewLabel,'review')
  $('#all').innerHTML=btn(`加入複習（已加入 ${cards.filter(c=>d[id(c)]).length} / 60）`,'all')
 }
 function stop(){
  clearTimeout(delay);TTS.cancel()
  document.querySelectorAll('.focus').forEach(x=>x.classList.remove('focus'))
  if($('#phase'))$('#phase').textContent=''
- if($('#echo'))$('#echo').textContent='▶ 回音法播放'
+ if($('#echo'))$('#echo').textContent=mobile.matches?'▶ 回音法':'▶ 回音法播放'
 }
 function say(s){
  stop()
@@ -345,7 +424,7 @@ async function play(mode){
  for(let j=word?at:0;j<seq.length&&live();j++){
   if(word){at=j;words();$('#echo').textContent='⏸ 暫停'}
   const el=word?$('#term'):$('#s'+j)
-  if(word&&mobile.matches)el.scrollIntoView({block:'start'})
+  if(word&&mobile.matches)window.scrollTo(0,0)
   el.classList.add('focus')
   if(!word)el.scrollIntoView({block:'center',behavior:'smooth'})
   const prefix=`【${j+1}/${seq.length}】`
@@ -364,17 +443,37 @@ async function play(mode){
  }
  if(live()){stop();$('#phase').textContent='完成 ✔'}
 }
+function studyButton(full,short,action,arg=''){
+ return `<button data-do="${action}" data-arg="${esc(arg)}" title="${full}" aria-label="${full}">${short}</button>`
+}
 function words(){
  const c=card(),a=deck()
- main.innerHTML=`<section><div class="row"><div class="label">VOCABULARY　／　60 詞</div>${btn('⭐ 我的單字','list')}</div>
- <div class="bar">${names.map((n,i)=>btn(n,'group',i,i===group?'active':'')).join('')}<strong>${at+1} / ${a.length}</strong></div>
- <div class="hero vocabHero">${photo(c)}<div class="card"><div class="bar" id="stars"></div><h2 id="term">${c.w}</h2><div class="ipa">${c.pos}　${c.ipa}</div>
- <h4>${c.zh}</h4><p>${c.note}</p>${memory(c.w)}
+ const pills=names.map((n,i)=>btn(n,'group',i,i===group?'active':'')).join('')
+ const title=`<h2 id="term">${c.w}</h2><div class="ipa">${c.pos}　${c.ipa}</div>
+ <h4>${c.zh}</h4>`
+ const notes=`<p>${c.note}</p>${memory(c.w)}`
+ const example=`${en(c.ex)}<p class="zh">${c.exzh}</p>`
+ const extra=`${c.ex2?sound(c.ex2)+en(c.ex2)+esc(c.ex2zh||c.exzh2):''}`
+ const speed=`語速 ${['0.7','0.85','1.0'].map(r=>btn(r+'x','rate',r,+r===rate?'active':'')).join('')}`
+ const phase=`<div id="phase" aria-live="polite"></div>`
+ const layout=mobile.matches?`<section class="study">
+ <div class="groups">${pills}${btn("⭐ 我的單字","list")}<strong>${at+1} / ${a.length}</strong></div>
+ <div class="card studyCard">
+ <div class="headword">${photo(c)}<div>${title}</div></div>
+ <div class="actions">${studyButton("念單字","🔊單字","say",key(c))}${studyButton("念例句","🔊例句","say",c.ex)}
+ <button class="primary" id="echo" data-do="echo" title="回音法播放">▶ 回音法</button><div id="stars"></div></div>
+ <div class="pace">${speed}${phase}</div>
+ <div class="sample">${example}</div>
+ <div class="flip">${btn("‹ 上一個","move",-1)}${btn("下一個 ›","move",1)}</div>
+ ${extra}${notes}</div>` : `<section><div class="row"><div class="label">VOCABULARY　／　60 詞</div>${btn('⭐ 我的單字','list')}</div>
+ <div class="bar">${pills}<strong>${at+1} / ${a.length}</strong></div>
+ <div class="hero vocabHero">${photo(c)}<div class="card"><div class="bar" id="stars"></div>${title}${notes}
  <div class="bar">${btn('🔊 念單字','say',key(c))}${btn('🔊 念例句','say',c.ex)}</div>
- ${en(c.ex)}<p class="zh">${c.exzh}</p>${c.ex2?sound(c.ex2)+en(c.ex2)+esc(c.ex2zh||c.exzh2):''}</div></div>
+ ${example}${extra}</div></div>
  <div class="row"><div class="bar">${btn('‹ 上一個','move',-1)}<button class="primary" id="echo" data-do="echo">▶ 回音法播放</button>${btn('下一個 ›','move',1)}</div>
- <div class="bar">語速 ${['0.7','0.85','1.0'].map(r=>btn(r+'x','rate',r,+r===rate?'active':'')).join('')}</div></div>
- <div id="phase" aria-live="polite"></div><div class="row"><h3>${names[group]} · ${a.length} 詞</h3><div id="all"></div></div>
+ <div class="bar">${speed}</div></div>
+ ${phase}`
+ main.innerHTML=layout+`<div class="row"><h3>${names[group]} · ${a.length} 詞</h3><div id="all"></div></div>
  <div class="grid">${a.map((x,i)=>btn(photo(x)+`<span class="word">${x.w}</span>${x.zh}`,'tile',i,'tile '+(at===i?'active':''))).join('')}</div></section>`
  stars()
 }
@@ -395,11 +494,18 @@ function story(){
  <details><summary>課文筆記</summary>${t.note}</details>
  <h3 style="margin:24px 0">本篇較難單字</h3><div class="grid">${t.vocab.map(([w,zh,no])=>btn(`<strong>${no==null?'':no+'. '}${w}</strong><br>${zh||byWord.get(nkey(w))?.zh||''}`,'vocab',w,'tile')).join('')}</div>
  <div class="bar">${i?btn('‹ 上一篇','article',i-1):''}${btn('本篇文法','grammar',i)}${i<6?btn('下一篇 ›','article',i+1):''}</div></article>`
+ positionControls()
 }
-mobile.onchange=()=>{if(tab==='t')$('.diagram svg').outerHTML=diagram(article)}
+function positionControls(){
+ const controls=$('#controls')
+ if(mobile.matches)$('.hero').before(controls)
+ else $('.reading').before(controls)
+}
+mobile.onchange=()=>{if(tab==='v'){stop();words()}else if(tab==='t'){positionControls();$('.diagram svg').outerHTML=diagram(article)}
+ else if(tab==='o'){stop();selectGame(false)}}
 function lessons(){
  let k=0
- main.innerHTML=`<section><div class="label">GRAMMAR　／　25 個重點</div><h2>文法結構圖</h2>${grammar.map((g,i)=>`<h3 id="g${i}">${num(i)}　${stories[i][0]}${btn('跳到課文','article',i)}</h3><div class="grid grammar">${g.pts.map(pt=>{
+ main.innerHTML=`<section class="lessons"><div class="label">GRAMMAR　／　25 個重點</div><h2>文法結構圖</h2>${grammar.map((g,i)=>`<h3 id="g${i}">${num(i)}　${stories[i][0]}${btn('跳到課文','article',i)}</h3><div class="grid grammar">${g.pts.map(pt=>{
  const n=k++,trap=traps[n],j=sentences[i].indexOf(pt.en)
  let html=pt.en
  for(const h of pt.hl)html=html.replace(h,`<mark>${h}</mark>`)
@@ -547,10 +653,22 @@ function showGame(k){
  game(k)
  if(k!=='cloze'&&games[k].queue.length)say(key(games[k].queue[0]))
 }
+let activeGame='flip'
+function selectGame(auto){
+ for(const button of $('.gamePicker').children){
+  const k=button.dataset.arg,selected=k===activeGame
+  button.classList.toggle('active',selected)
+  button.setAttribute('aria-pressed',String(selected))
+  $('#'+k).hidden=mobile.matches&&!selected
+ }
+ const c=games[activeGame].queue[0]
+ if(auto&&mobile.matches&&c)say(key(c))
+}
 function others(auto){
- main.innerHTML=`<section><div class="label">PRACTICE　／　每輪 10 題</div><h2>其他練習</h2><p>每答對一題得 10 分，連對第 3 題起每題 15 分。</p><br><div class="grid games">${Object.keys(titles).map(k=>`<div class="card" id="${k}"></div>`).join('')}</div></section>`
+ main.innerHTML=`<section class="practice"><div class="label">PRACTICE　／　每輪 10 題</div><h2>其他練習</h2><p>每答對一題得 10 分，連對第 3 題起每題 15 分。</p><br><div class="gamePicker" role="group" aria-label="選擇練習">${Object.keys(titles).map(k=>btn(titles[k],'chooseGame',k)).join('')}</div><div class="grid games">${Object.keys(titles).map(k=>`<div class="card" id="${k}"></div>`).join('')}</div></section>`
  for(const k in titles){if(!games[k])start(k);game(k)}
- if(auto){
+ selectGame(auto)
+ if(auto&&!mobile.matches){
   const f=games.flip,l=games.listen
   const first=f.queue.length&&!f.back?say(key(f.queue[0])):Promise.resolve(0),token=TTS.sess()
   first.then(d=>{if(d!=null&&token===TTS.sess()&&l.queue.length&&!l.answer)say(key(l.queue[0]))})
@@ -621,6 +739,7 @@ document.addEventListener('click',e=>{
   if(c){group=groups.findIndex(g=>g.cards.includes(c));at=deck().indexOf(c);go('v')}
   say(c?key(c):arg);break
  }
+ case 'chooseGame':activeGame=arg;selectGame(true);break
  case 'restart':start(arg);showGame(arg);break
  case 'flip':games.flip.back=true;game('flip');say(key(games.flip.queue[0]));break
  case 'grade':score(games.flip,arg==='yes');next('flip',arg==='no');break
