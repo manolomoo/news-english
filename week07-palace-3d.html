@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第七週 3D 單字記憶宮殿</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{height:100dvh;display:flex;flex-direction:column;background:#191416;color:#fff1d8;font:15px/1.45 system-ui,sans-serif;--gold:#ffda91;--line:#efbf7840;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none;font-weight:600}
+button{background:#382b27;border:1px solid var(--line);border-radius:12px;padding:0 15px;min-height:44px}
+button:hover,button:focus-visible{border-color:var(--gold)}button:active{transform:scale(.98)}
+.active{background:linear-gradient(#ffe3ab,#eab469);color:#352117;border-color:#ffe4bd}
+header,nav,footer,.row,#modes{display:flex;align-items:center;justify-content:center;gap:8px}
+header{padding:12px 4%;justify-content:space-between;border-bottom:1px solid var(--line);background:#231b1c}
+a,small,#tag,.gold{color:var(--gold)}h1{font:700 22px Georgia,serif;margin:0;letter-spacing:2px}
+nav{padding:8px;position:relative;z-index:2}nav button{border-radius:30px;min-width:88px}
+main{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at 50% 25%,#653e2a,#1d161a);isolation:isolate}
+main::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,#170c144d)}
+canvas,#map{position:absolute;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}
+#map{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:2vh 6%;max-width:1150px;margin:auto}
+section{position:relative;display:flex;align-items:stretch;padding:34px 3% 9px;border:1px solid #cf985967;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#99604166,transparent 80%),linear-gradient(#261919,#54352a);box-shadow:inset 0 -9px #8b5231, inset 0 -14px #bd8150,0 6px 16px #14090977}
+section:first-child{background:radial-gradient(circle at 25% 25%,#ffebbc 0 4%,transparent 4.3%),radial-gradient(#d4efff 1px,transparent 1.6px) 0 0/47px 39px,linear-gradient(#132541,#477694)}
+section:nth-child(3){background:repeating-linear-gradient(90deg,#48352e 0 4%,#284446 4% 9%,#63362b 9% 14%,#946434 14% 16%)}
+section:last-child{background:repeating-linear-gradient(90deg,#244243 0 32%,#172e30 32% 33%)}
+section b{position:absolute;top:7px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#20171ce6;padding:2px 14px;border-radius:15px;color:#ffdfab;font-size:13px}
+section.lit{outline:2px solid var(--gold)}
+#home{position:absolute;right:12px;top:10px;background:#251a19e8;color:var(--gold);z-index:1}
+.prop{flex:1;min-width:0;min-height:0;background:radial-gradient(ellipse,#ffca7055,transparent 68%);padding:0;border:0;position:relative}
+.prop svg{position:absolute;width:98%;height:90%;left:1%;bottom:3%;filter:drop-shadow(0 6px 4px #160e10aa)}
+.prop:hover svg,.chosen svg{filter:drop-shadow(0 0 9px #ffce63)}.wrong{background:#ec504966}
+footer{padding:10px;gap:24px;border-top:1px solid var(--line)}#guide{text-align:center;color:#ead2b7;font-size:14px}
+aside{width:min(760px,100%);align-self:center;background:linear-gradient(115deg,#352621,#211b1c);border:1px solid var(--line);border-radius:20px;padding:14px 20px;margin:8px 0;box-shadow:0 8px 30px #10080777}
+.row{justify-content:space-between}#card{cursor:pointer}#word,#sentence{display:block;text-align:left;background:none;padding:0;border:none;min-height:0}
+#word{font:700 30px/1.2 Georgia,serif;color:var(--gold)}
+#sentence{width:100%;padding:7px 0;margin:6px 0;border-block:1px solid var(--line);border-radius:0}
+#translation,#sound,#hook{font-weight:400;color:#e3c9b4;font-size:.92em}
+#tag{font-size:.9em}#cue{color:#ffd38a}#save{color:#ffdc94}
+#quiz{text-align:center}#badges{color:#ffdb93;margin-top:6px}#result{text-align:center;overflow:auto;max-height:55%}
+#result button{margin:3px}body.done main{box-shadow:inset 0 0 100px #ffbd44aa}
+[hidden]{display:none!important}
+@media(max-width:760px){
+body{font-size:13px}header{flex-wrap:wrap;padding:5px 10px;gap:5px}h1{font-size:16px;letter-spacing:0}#modes{width:100%}#modes button,nav button{flex:1;min-width:0}nav{padding:3px 8px 6px;gap:5px}button{padding:0 8px}
+#map{grid-template-columns:1fr;gap:5px;padding:5px 10px}section{padding:2px 4px 9px 59px;border-radius:10px;box-shadow:inset 0 -5px #995730,inset 0 -8px #ba8858}section b{left:5px;top:50%;transform:translateY(-55%);padding:3px 8px}
+footer{gap:6px;justify-content:space-between;padding:5px 8px}#guide{font-size:12px}aside{padding:8px 12px;margin:0;border-radius:14px;font-size:12px;line-height:1.35}
+#word{font-size:22px}#sentence{font-size:13px;margin:4px 0;padding:4px 0}#save{min-height:36px}#quiz .row{gap:3px}#quiz button{padding:0 6px}#badges{margin-top:3px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="week07-audio.js"></script><script src="speech.js"></script></head>
+<body>
+<header><a href="week07-codex.html">← 回第七週圖解版</a><h1>3D 單字記憶宮殿</h1><div id="modes"><button class="active">🧭 漫遊記憶</button><button>🎯 空間尋寶測驗</button></div></header>
+<nav></nav>
+<main><div id="map"></div><canvas hidden></canvas><button id="home" hidden>⌂ 全景</button></main>
+<aside id="quiz" hidden><div class="row"><button id="listen">🔊 聽發音找物件</button><button id="hint">中文提示</button><button id="locate">💡 提示角落</button><strong id="score"></strong></div><div id="message" aria-live="polite"></div><div id="badges"></div></aside>
+<aside id="card" hidden><div class="row"><div><div id="tag"></div><button id="word"></button></div><button id="save"></button></div>
+<div id="sound"></div><strong id="meaning"></strong>
+<button id="sentence"><span id="example"></span><div id="translation"></div></button>
+<div id="cue"></div><div id="hook"></div></aside>
+<aside id="result" hidden></aside>
+<footer><button id="prev">‹ 上一個</button><div id="guide">點選物件聽發音</div><button id="next">下一個 ›</button></footer>
+<script type="module">
+const words=
+[
+ {
+  "w": "shelter",
+  "pos": "noun",
+  "ipa": "US /ˈʃel.t̬ɚ/",
+  "zh": "掩蔽（處）；遮蔽（處）",
+  "ex": "The family found shelter from the storm.",
+  "exzh": "這家人找到了躲避暴風雨的地方。",
+  "hook": "古英文 scieldtruma＝盾牌（shield）＋ 隊伍：士兵把盾牌連成一片當屋頂。",
+  "zone": 0
+ },
+ {
+  "w": "trek",
+  "pos": "verb / noun",
+  "ipa": "US /trek/",
+  "zh": "（徒步）長途跋涉，翻山越嶺；（名詞）長途跋涉、長距離的移動",
+  "ex": "They trekked across the mountains for three days.",
+  "exzh": "他們翻山越嶺走了三天。",
+  "hook": "來自南非荷蘭語 trek（拉、拖），本指牛車長途遷徙。",
+  "zone": 0
+ },
+ {
+  "w": "strand",
+  "pos": "verb",
+  "ipa": "US /strænd/",
+  "zh": "使滯留；使受困",
+  "ex": "The snowstorm stranded hundreds of passengers.",
+  "exzh": "暴風雪讓數百名旅客受困。",
+  "hook": "strand 原意是「海岸、岸邊」（德文 Strand＝海灘）。",
+  "zone": 0
+ },
+ {
+  "w": "operation",
+  "pos": "noun",
+  "ipa": "US /ˌɑː.pəˈreɪ.ʃən/",
+  "zh": "（有組織的）行動；作業；營運",
+  "ex": "The Santa-tracking operation started in 1955.",
+  "exzh": "追蹤聖誕老人的行動始於 1955 年。",
+  "hook": "拉丁文 operārī（工作）← opus（作品、工作）。",
+  "zone": 1
+ },
+ {
+  "w": "aerospace",
+  "pos": "adjective",
+  "ipa": "US /ˈer.oʊ.speɪs/",
+  "zh": "航空航太工業的；航空太空船製造的",
+  "ex": "the aerospace industry",
+  "exzh": "航空航太工業",
+  "hook": "aero-（空氣、航空）＋ space（太空）。",
+  "zone": 1
+ },
+ {
+  "w": "behind the scenes",
+  "pos": "idiom",
+  "ipa": "US /bɪˌhaɪnd ðə ˈsiːnz/",
+  "zh": "不公開地，幕後地",
+  "ex": "A lot of hard work has been going on behind the scenes.",
+  "exzh": "大量的艱困工作在幕後進行。",
+  "hook": "scenes＝舞台布景。站在布景後面（後台），觀眾看不到。",
+  "zone": 1
+ },
+ {
+  "w": "protect",
+  "pos": "verb",
+  "ipa": "US /prəˈtekt/",
+  "zh": "保護；防護",
+  "ex": "The same tools are used to protect the country.",
+  "exzh": "同一套工具被用來保衛國家。",
+  "hook": "pro-（在前面）＋ tegere（遮蓋）。",
+  "zone": 2
+ },
+ {
+  "w": "keep pace with",
+  "pos": "phrase",
+  "ipa": "US /ˌkiːp ˈpeɪs wɪð/",
+  "zh": "跟上…的步調／速度",
+  "ex": "Wages are not keeping pace with prices.",
+  "exzh": "薪水跟不上物價。",
+  "hook": "pace＝步伐；keep pace with＝跟上…的步調。",
+  "zone": 2
+ },
+ {
+  "w": "detect",
+  "pos": "verb",
+  "ipa": "US /dɪˈtekt/",
+  "zh": "（尤指用特殊方法）發現，察覺，看出",
+  "ex": "Hackers create cyberattacks that are harder to detect.",
+  "exzh": "駭客發動更難被察覺的網路攻擊。",
+  "hook": "de-（拿掉）＋ tegere（遮蓋）＝把蓋子掀開。",
+  "zone": 2
+ },
+ {
+  "w": "carnival",
+  "pos": "noun",
+  "ipa": "US /ˈkɑːr.nə.vᵊl/",
+  "zh": "狂歡節；嘉年華",
+  "ex": "The Dubai Racing Carnival is a famous horse racing event.",
+  "exzh": "杜拜賽馬嘉年華是知名的賽馬盛事。",
+  "hook": "義大利文 carnevale，常見說法是 carne levare「把肉拿掉」。",
+  "zone": 3
+ },
+ {
+  "w": "charity",
+  "pos": "noun",
+  "ipa": "US /ˈtʃer.ə.t̬i/",
+  "zh": "慈善；救濟；慈善機構",
+  "ex": "The camp cannot rely only on charity.",
+  "exzh": "難民營不能只依賴慈善救濟。",
+  "hook": "拉丁文 cāritās（愛、珍惜）← cārus（親愛的、珍貴的）。",
+  "zone": 3
+ },
+ {
+  "w": "temporary",
+  "pos": "adjective",
+  "ipa": "US /ˈtem.pə.rer.i/",
+  "zh": "短暫的；暫時的，臨時的",
+  "ex": "Many people live in temporary shelters for years.",
+  "exzh": "許多人在臨時庇護所裡一住就是好幾年。",
+  "hook": "拉丁文 tempus（時間）＋ -ary。",
+  "zone": 3
+ }
+]
+const $=s=>document.querySelector(s), zones=['窗邊','書桌','書架','茶几'], places=['窗邊雪景角','書桌指揮角','資安書架角','沙發茶几角']
+const names='迷你避難帳篷|登山靴與雪杖|受困小火車|紅旗作戰地圖|航太火箭|攝影機與場記板|金色盾牌|跑錶|晶片放大鏡|駿馬獎盃|愛心捐款箱|發光沙漏'.split('|')
+const cues='窗邊搭帳篷躲風雪|穿上窗邊的雪靴翻山越嶺|窗外大雪困住小火車|在書桌地圖插旗部署行動|書桌火箭飛向太空|書桌攝影機拍下幕後花絮|書架盾牌守護伺服器|看書架跑錶跟上節奏|用放大鏡找出書架晶片的異常|茶几彩旗下的賽馬嘉年華|把愛心投入茶几捐款箱|茶几沙漏只亮一會兒'.split('|')
+const art=[
+'<path fill="#dc6539" d="M8 72 37 13 69 19 95 70 61 78Z"/><path fill="#ffc361" d="M8 72 37 13 61 78Z"/><path d="M21 73 36 39 46 75Z"/>',
+'<path d="M65 9 81 76M78 8 93 74M72 70h24"/><path fill="#bd6031" d="M14 17h31v30Q78 47 75 71H12Z"/><path d="M13 70h63M32 28h16M32 38h16M32 48h16"/>',
+'<path fill="#cf4036" d="M9 59V21h33v17h40v21Z"/><path fill="#8ce6eb" d="M16 28h17v14H16Z"/><path d="M62 38V20h13v18M6 18h39"/><circle cx="25" cy="62" r="10"/><circle cx="61" cy="62" r="10"/><path fill="white" d="M65 78Q85 29 99 78Z"/>',
+'<path fill="#8acbbb" d="m5 35 29-7 31 8 29-7v42l-29 8-31-8-29 7Z"/><path d="M34 30v40M65 36v41M21 56l31-13 26 14"/><path fill="#ff4939" d="M21 56V8l24 10-24 8M77 56V15l20 9-20 9"/>',
+'<path fill="#ed523b" d="M35 39 17 68l34-9 30 9-17-29M40 59l10 23 10-23"/><path fill="#fff4dc" d="M36 61Q26 30 50 5 74 30 64 61Z"/><circle fill="#2995ac" cx="50" cy="36" r="9"/>',
+'<circle cx="23" cy="22" r="14"/><circle cx="54" cy="22" r="14"/><path d="M8 36h62v36H8ZM70 45l21-9v31l-21-9Z"/><path fill="#444" d="M44 54h48v24H44ZM44 54l44-16-3-8-44 16Z"/><path d="M51 43l7 5m5-10 7 5m5-10 7 5"/>',
+'<path fill="#ec9e28" d="M50 6 83 19Q85 65 50 80 15 65 17 19Z"/><path fill="#275260" d="M50 16 74 26Q75 56 50 70 25 56 26 26Z"/><path fill="none" d="m35 40 10 12 20-22"/>',
+'<path d="M50 18V7M42 7h16M70 26l9-10"/><circle cx="50" cy="47" r="31" fill="#da9535"/><circle cx="50" cy="47" r="24" fill="#faf0d9"/><path stroke="#ab412f" d="M50 27v20l15 7"/>',
+'<path fill="#277868" d="M7 37h52v38H7Z"/><path d="M17 47h32v18H17Z"/><circle fill="#7edcdb" cx="50" cy="32" r="24"/><path stroke-width="10" d="m68 50 22 23"/>',
+'<path fill="#e4463f" d="M4 9h92M7 9l9 15 9-15M74 9l9 15 9-15"/><path fill="#efaa39" d="m17 48 9-14 28 4 10-21 20 12-3 9-12-3-8 21 6 14H55l-6-16H36l-6 16H19l9-23Z"/><path d="M15 70h61v9H15Z"/>',
+'<path fill="#ad592d" d="M12 25h76v51H12ZM8 13h84v13H8Z"/><path stroke="#522b1b" d="M33 19h34"/><path fill="#ff434a" d="M50 67Q15 44 33 35 42 30 50 40 58 30 67 35 85 44 50 67Z"/>',
+'<path fill="#63a8b2" d="M24 13Q23 35 50 43 23 53 24 73H76Q77 53 50 43 77 35 76 13Z"/><path fill="#ffc653" d="M33 27h34L50 42v15L30 71h40L50 57V42Z"/><path stroke-width="8" d="M20 10h60M20 75h60"/>']
+let zone=-1,current=-1,order=[],missed=new Set(),epoch=0,view=()=>{},flash=()=>{},project
+const state=window.__palace={words,mode:'explore',selected:null,quizTarget:null,score:0,screenPos(w){
+ const i=words.findIndex(c=>c.w===w)
+ if(i<0)return null
+ if(project)return project(i)
+ const r=tiles[i].getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}
+}}
+function button(parent,label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;parent.append(b);return b}
+const tiles=[],tabs=zones.map((z,j)=>{
+ let panel=document.createElement('section');panel.innerHTML='<b>'+z+'</b>';$('#map').append(panel)
+ for(let i=j*3;i<j*3+3;i++){
+ let b=button(panel,'',()=>pick(i));b.className='prop';b.setAttribute('aria-label',names[i])
+ b.innerHTML='<svg viewBox="0 0 100 86" stroke="#ffe3a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#24212b">'+art[i]+'</svg>';tiles.push(b)}
+ return button($('nav'),z,()=>jump(zone===j&&!state.selected?-1:j))
+})
+const testing=()=>state.mode==='quiz', locked=()=>testing()&&(!!state.selected||!state.quizTarget)
+function focus(z,i=-1){
+ $('#home').hidden=!project||z<0||testing()&&i>=0;zone=z;state.selected=words[i]?.w||null
+ tabs.forEach((b,k)=>{b.classList.toggle('active',z===k);tiles[3*k].parentNode.classList.toggle('lit',z===k)})
+ tiles.forEach((b,k)=>b.classList.toggle('chosen',k===i))
+ $('#card').hidden=i<0;$('#quiz').hidden=!testing()||i>=0||!state.quizTarget
+ view(z,i)
+}
+$('#home').onclick=()=>jump(-1)
+function jump(z){if(!locked())focus(z)}
+addEventListener('pointerdown',()=>window.TTS?.unlock?.(),{once:true,capture:true})
+const play=t=>window.TTS?.play(t)
+function saved(){let a=JSON.parse(localStorage.getItem('neMyWords1')||'[]');return Array.isArray(a)?a:[]}
+function saveLabel(change=false){
+ const b=$('#save'),{w,zh,ex:s}=words[current]
+ try{
+ const a=saved(),rest=a.filter(c=>String(c?.w).trim().toLowerCase()!==w.toLowerCase())
+ let has=rest.length<a.length
+ if(change){if(!has)rest.unshift({w,zh,s,l:'week07',n:7,t:Date.now()});localStorage.setItem('neMyWords1',JSON.stringify(rest));has=!has}
+ b.textContent=has?'✓ 已收藏':'＋ 我的單字'
+ }catch{b.textContent='無法儲存'}
+}
+$('#card').onclick=e=>{
+ if(e.target.closest('#save'))saveLabel(true)
+ else play(e.target.closest('#sentence')?words[current].ex:words[current].w)
+}
+function show(i){
+ current=i;let {w,pos,ipa,zh,ex,exzh,hook,zone:z}=words[i]
+ for(const [key,value] of Object.entries({tag:places[z]+' · '+names[i],word:w+' 🔊',sound:pos+'　'+ipa,meaning:zh,example:'🔊 '+ex,translation:exzh,cue:cues[i]+' → '+w,hook:'💡 記憶法 · '+hook}))$('#'+key).textContent=value
+ saveLabel();focus(z,i)
+}
+async function pick(i){
+ if(locked())return
+ let c=words[i]
+ if(!testing()){show(i);play(c.w);return}
+ if(c.w!==state.quizTarget){
+ missed.add(order[state.score]);$('#message').textContent='再找找看';tiles[i].classList.add('wrong');flash(i)
+ setTimeout(()=>tiles[i].classList.remove('wrong'),550);play(state.quizTarget);return
+ }
+ const token=epoch
+ state.score++;show(i);$('#tag').textContent='✓ '+state.score+' / 12 · '+names[i]
+ await play(c.w)
+ if(token!==epoch)return
+ await play(c.ex)
+ await new Promise(resolve=>setTimeout(resolve,1300))
+ if(token===epoch)question()
+}
+function question(){
+ let i=order[state.score];state.quizTarget=words[i]?.w||null
+ $('#score').textContent=state.score+' / 12';$('#message').textContent='';$('#hint').textContent='中文提示'
+ $('#badges').textContent=zones.map((z,k)=>{let n=order.slice(0,state.score).filter(j=>words[j].zone===k).length;return z+(n===3?' 🏅':' '+n+'/3')}).join('　')
+ focus(-1)
+ if(state.quizTarget){play(state.quizTarget);return}
+ document.body.classList.add('done')
+ const r=$('#result');r.hidden=false;r.innerHTML='<h2>✨ 找齊了！12 / 12</h2>'+$('#badges').textContent+'<p>第一次就答對 '+(12-missed.size)+' 題'+(missed.size?' · 點選複習':'')+'</p>'
+ missed.forEach(j=>button(r,'🔊 '+words[j].w,()=>play(words[j].w)))
+ r.append(document.createElement('br'));button(r,'再試一次',()=>mode(true)).className='active'
+}
+function mode(q){
+ epoch++;window.TTS?.cancel();state.mode=q?'quiz':'explore';state.quizTarget=null;state.score=0;current=-1
+ document.body.classList.remove('done');$('#result').hidden=true;$('footer').hidden=q
+ document.querySelectorAll('#modes button').forEach((b,i)=>b.classList.toggle('active',i===Number(q)))
+ if(!q){focus(-1);return}
+ missed.clear();order=words.map((_,i)=>i)
+ for(let i=11;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ question()
+}
+$('#modes button').onclick=()=>{if(testing())mode(false);else focus(-1)}
+$('#modes button:last-child').onclick=()=>{if(!testing())mode(true)}
+$('#listen').onclick=()=>play(state.quizTarget)
+$('#locate').onclick=()=>jump(words[order[state.score]].zone)
+$('#hint').onclick=e=>{let on=e.target.textContent==='中文提示';e.target.textContent=on?'隱藏中文':'中文提示';$('#message').textContent=on?words[order[state.score]].zh:''}
+$('#prev').onclick=()=>pick(current<0?11:(current+11)%12)
+$('#next').onclick=()=>pick((current+1)%12)
+
+async function build(){
+const canvas=$('canvas'),gl=canvas.getContext('webgl2',{antialias:true})||canvas.getContext('webgl',{antialias:true})
+if(!gl)return
+const T=await import('three')
+const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.05,65)
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.outputColorSpace=T.SRGBColorSpace
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+scene.background=new T.Color(0x241923)
+const pi=Math.PI, V=T.Vector3,wood=0x965334,trim=0x532d26,brass=0xffba48,cream=0xffedc6,ink=0x212435,red=0xe43829,blue=0x2399b8,green=0x247069
+const materials=new Map(),shapes=new Map()
+function group(parent,x,y,z){let o=new T.Group();parent.add(o);o.position.set(x,y,z);return o}
+function mesh(p,g,c,x,y,z){
+ let key=c+'-'+!!p.userData.prop
+ if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color:c,roughness:c===brass?.32:.68,metalness:c===brass?.47:.04,emissive:c,emissiveIntensity:p.userData.prop?.24:.045}))
+ let o=new T.Mesh(g,materials.get(key));o.position.set(x,y,z);p.add(o);o.castShadow=o.receiveShadow=true;return o
+}
+function cached(k,fn){if(!shapes.has(k))shapes.set(k,fn());return shapes.get(k)}
+function box(p,c,x,y,z,w,h,d,r=0){
+ let geo=cached([w,h,d,r].join(),()=>{
+ if(!r)return new T.BoxGeometry(w,h,d)
+ let a=w/2-r,b=h/2-r,s=new T.Shape();s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);s.closePath()
+ return new T.ExtrudeGeometry(s,{depth:d-2*r,bevelSegments:2,bevelSize:r,bevelThickness:r}).center()})
+ return mesh(p,geo,c,x,y,z)
+}
+function ball(p,c,x,y,z,a,b=a,d=a){let o=mesh(p,cached('ball',()=>new T.SphereGeometry(1,20,14)),c,x,y,z);o.scale.set(a,b,d);return o}
+function cyl(p,c,x,y,z,r,h,b=r,n=24){return mesh(p,cached('c'+[r,h,b,n],()=>new T.CylinderGeometry(r,b,h,n)),c,x,y,z)}
+function disk(p,c,x,y,z,r,d){let o=cyl(p,c,x,y,z,r,d);o.rotation.x=pi/2;return o}
+function cut(p,c,points,z,d=.08){
+ let s=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
+ return mesh(p,new T.ExtrudeGeometry(s,{depth:d,bevelSize:.014,bevelThickness:.014,bevelSegments:2}),c,0,0,z-d/2)
+}
+function light(o,x,y,z){scene.add(o);o.position.set(x,y,z);return o}
+scene.add(new T.HemisphereLight(0xfff5e1,0xd7a18a,1.22))
+const moon=light(new T.DirectionalLight(0x95caff,2.35),-5,8,-4)
+moon.castShadow=true;Object.assign(moon.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:.1,far:30});moon.shadow.camera.updateProjectionMatrix()
+moon.shadow.mapSize.set(1024,1024);moon.shadow.normalBias=.025
+const lamp=light(new T.SpotLight(0xffac50,56,10,1.12,.8,1.6),-5.5,3.3,2)
+lamp.target=group(scene,-3.7,1,2);lamp.castShadow=true;lamp.shadow.normalBias=.018
+light(new T.PointLight(0xffb663,32,12),3,4,1)
+light(new T.PointLight(0xffc28a,26,13),-2,5,4)
+const fill=light(new T.DirectionalLight(0xffd6ac,1.25),3,6,7)
+const room=group(scene,0,0,0)
+for(let j=0;j<28;j++)box(room,[0x80442d,0x8b5032,0x925538][j%3],0,-.1,j*.63-5,24,.2,.621)
+box(room,0x754339,0,4,-5.1,24,9,.2)
+const walls=[-7,7].map(x=>box(room,0x603a33,x,3,-.8,.18,6,8.5))
+for(let y of [.23,2,5.95])box(room,trim,0,y,-4.9,14,.16,.16)
+for(let j=-6;j<=6;j++)box(room,wood,j,1,-4.87,.07,1.8,.08)
+for(let [w,d,c,y] of [[12,5,0x7c3030,.02],[11.6,4.65,0xd79754,.04],[11.45,4.5,0x903937,.06]])box(room,c,0,y,2.1,w,.03,d)
+for(let x=-5;x<=5;x++)box(room,0xcf7953,x,.08,4,.24,.015,.24).rotation.y=.785
+// Snowy casement
+const win=group(room,-3.2,3.75,-4.68)
+box(win,trim,0,0,0,5.97,4.25,.26)
+let sky=box(win,0x204584,0,0,.15,5.65,3.97,.08)
+sky.material.emissiveIntensity=.7
+ball(win,0xfff1b9,-1.65,1,.24,.44,.44,.07).material.emissiveIntensity=1.6
+for(let j=0;j<12;j++){
+ let h=.6+(j*17%9)*.14
+ cyl(win,0x14324a,-2.52+j*.46,-1.93+h/2,.33,0,h,.39,7).scale.z=.28
+}
+const flakes=new Float32Array(450)
+for(let j=0;j<flakes.length;j+=3){flakes[j]=Math.random()*5.5-2.75;flakes[j+1]=Math.random()*3.8-1.9;flakes[j+2]=.49+Math.random()*.09}
+let geom=new T.BufferGeometry();geom.setAttribute('position',new T.BufferAttribute(flakes,3))
+win.add(new T.Points(geom,new T.PointsMaterial({color:0xffffff,size:.047})))
+let glass=box(win,blue,0,0,.61,5.6,3.92,.02)
+glass.material=new T.MeshStandardMaterial({color:0x86c7ee,transparent:true,opacity:.1,depthWrite:false});glass.castShadow=false
+for(let x of [-2.8,0,2.8])box(win,wood,x,0,.68,.13,4.05,.17)
+for(let y of [-2,.24,2])box(win,wood,0,y,.68,5.8,.14,.17)
+function desk(x,y,z,w,d){
+ box(room,wood,x,y-.13,z,w,.26,d,.065);box(room,trim,x,y-.34,z,w-.22,.2,d-.2)
+ for(let a of [-1,1])for(let b of [-1,1])box(room,trim,x+a*(w/2-.32),y/2-.2,z+b*(d/2-.29),.21,y-.4,.21,.035)
+}
+desk(-3.2,1.86,-2.91,6,2.1);desk(-3.2,1.42,2.1,6,2.4);desk(3.2,.92,2.6,5.9,1.85)
+const shelf=group(room,3.2,0,-3.25)
+box(shelf,trim,0,2.85,-1.19,6,5.7,.18)
+for(let x of [-2.94,2.94])box(shelf,wood,x,2.9,-.55,.19,5.8,1.52)
+for(let y of [.27,1.9,3.68,4.65,5.67])box(shelf,wood,0,y-.09,-.35,6,.18,2.02,.035)
+for(let y of [.27,3.68,4.65])for(let j=0;j<(y<1?14:22);j++){
+ let h=.52+(j*11%7)*.046,x=-2.64+j*.247
+ box(shelf,[green,0xba5942,0x3a526d,0xcb8a44,0x803944][j%5],x,y+h/2,-.45,.224,h,.61,.018)
+ box(shelf,brass,x,y+h-.12,-.132,.19,.029,.022)
+}
+for(let j=0;j<4;j++){
+ box(shelf,ink,1.88,.48+j*.32,-.44,1.65,.29,.86,.045)
+ box(shelf,0x5affb6,2.43,.48+j*.32,.01,.23,.065,.045).material.emissiveIntensity=1.3
+}
+const sofa=group(room,3.22,0,.52)
+box(sofa,0x154244,0,.51,0,5.8,.76,1.58,.19)
+for(let x of [-1.64,0,1.64]){
+ box(sofa,green,x,1.18,-.51,1.61,1.43,.59,.19).rotation.x=-.13
+ box(sofa,0x34817a,x,.94,.25,1.61,.31,1.25,.13)
+}
+for(let k of [-1,1]){
+ box(sofa,green,2.62*k,.94,0,.55,.93,1.69,.21)
+ box(sofa,k===1?0xb44031:0xe9a044,k*1.92,1.4,.22,.75,.73,.32,.14).rotation.z=k*.28
+}
+cyl(room,trim,-5.62,1.49,1.39,.36,.12);cyl(room,brass,-5.62,2.37,1.39,.054,1.72)
+cyl(room,0xffb254,-5.62,3.23,1.39,.33,.62,.67).material.emissiveIntensity=1.15
+ball(room,0xffffcd,-5.62,2.94,1.39,.19).material.emissiveIntensity=2
+// Shared radial falloff for the lamplight and selection halo.
+const pixels=new Uint8Array(64*64*4)
+for(let n=0;n<4096;n++){
+ let d=Math.hypot(n%64-31.5,Math.floor(n/64)-31.5)/32
+ pixels.set([255,255,255,Math.round(255*Math.max(0,1-d)**2)],4*n)
+}
+const glowMap=new T.DataTexture(pixels,64,64)
+glowMap.magFilter=T.LinearFilter;glowMap.needsUpdate=true
+function glow(x,y,z,size,opacity){
+ let o=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:0xffad42,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity}))
+ o.position.set(x,y,z);o.scale.setScalar(size);scene.add(o);return o
+}
+glow(-5.62,3.1,1.85,3.8,.56)
+const props=[],pads=[],spots=[],targets=[],halos=[]
+for(let i=0;i<12;i++){
+ let j=words[i].zone,x=[-3.2,-2.91,3.2,3.2][j]+(i%3-1)*1.83,y=[1.86,1.42,1.9,.92][j],z=[-2.67,2.38,-3,2.68][j]
+ let p=group(scene,x,y+.06,z);p.userData.prop=true;props.push(p)
+ let pad=cyl(scene,brass,x,y+.026,z,.743,.052, .76,40)
+ pad.material=pad.material.clone();pads.push(pad)
+ cyl(scene,0x482e2c,x,y+.056,z,.697,.025)
+ let spot=new V(x,y+.66,z);spots.push(spot);halos.push(glow(x,y+.67,z+.02,2.9,.22))
+ let hit=mesh(scene,new T.BoxGeometry(1.22,1.35,.96),ink,...spot.toArray());hit.visible=false;targets.push(hit)
+}
+let p=props[0]
+cut(p,0xf68d30,[[-.76,0],[0,1.23],[.76,0]],0,.95)
+cut(p,trim,[[-.43,0],[0,.85],[.43,0]],.5)
+cut(p,0xffbc53,[[0,.85],[.12,0],[.48,0]],.54)
+for(let k of [-1,1]){
+ box(p,cream,k*.36,.64,0,.05,1.52,1.03).rotation.z=k*.55
+ p=props[1]
+ let x=k*.31
+ box(p,trim,x,.13,.08,.53,.2,.98,.075)
+ box(p,0xbd572b,x,.32,.08,.5,.35,.93,.13)
+ box(p,0xae4927,x,.59,-.14,.49,.64,.53,.08)
+ box(p,cream,x,.88,-.14,.53,.17,.56,.065)
+ for(let y of [.48,.61,.74])box(p,brass,x,y,.15,.35,.04,.05)
+ cyl(p,cream,k*.6,.72,-.29,.027,1.44).rotation.z=-k*.13
+ cyl(p,ink,k*.68,1.32,-.29,.065,.33)
+ p=props[0]
+}
+p=props[2]
+box(p,red,0,.4,0,1.43,.32,.65,.055);box(p,red,-.41,.78,0,.59,.63,.64,.04)
+box(p,blue,-.41,.84,.33,.4,.3,.03);box(p,ink,-.41,1.13,0,.76,.1,.82,.03)
+cyl(p,ink,.3,.66,0,.235,.81).rotation.z=pi/2
+cyl(p,brass,.5,.98,0,.15,.31,.08)
+for(let x of [-.48,0,.48]){disk(p,ink,x,.25,.34,.21,.11);disk(p,brass,x,.25,.41,.09,.04)}
+for(let j=0;j<5;j++)ball(p,0xecf9ff,.32+j*.12,.1,.46,.23,.14+j*.06,.21)
+p=props[3]
+box(p,cream,0,.1,0,1.54,.08,1.18,.024)
+for(let j=0;j<5;j++)ball(p,green,Math.sin(j*4)*.44,.15,j*.21-.44,.27,.024,.172)
+for(let j=0;j<3;j++){
+ let x=j*.47-.6,y=j===1?1.19:.87,z=j===1?-.31:.2
+ cyl(p,brass,x,y/2,z,.025,y);cut(p,red,[[x,y],[x+.46,y-.15],[x,y-.33]],z,.035)
+}
+p=props[4]
+cyl(p,cream,-.12,.71,0,.31,.83);cyl(p,red,-.12,1.33,0,.02,.46,.31)
+disk(p,brass,-.12,.82,.31,.19,.05);disk(p,blue,-.12,.82,.35,.14,.04)
+for(let k of [-1,1])cut(p,red,[[-.12+k*.25,.62],[-.12+k*.54,.04],[-.12+k*.23,.14]],0,.19)
+cyl(p,brass,-.12,.16,0,.24,.25,.17)
+cyl(p,ink,.55,.22,.32,.045,.43);cyl(p,cream,.55,.47,.32,.31,.18,.07).rotation.z=-.6
+p=props[5]
+box(p,ink,-.18,.57,0,.91,.58,.48,.065)
+cyl(p,ink,.47,.57,0,.37,.44,.15).rotation.z=-pi/2
+for(let x of [-.44,.12]){disk(p,trim,x,1.1,0,.285,.29);disk(p,cream,x,1.1,.16,.21,.04);disk(p,ink,x,1.1,.2,.08,.04)}
+box(p,ink,.15,.26,.38,1,.45,.12)
+box(p,ink,.13,.6,.38,1,.14,.12).rotation.z=.21
+for(let j=0;j<5;j++)box(p,cream,j*.19-.24,.52+j*.04,.45,.09,.13,.03).rotation.z=.5
+p=props[6]
+for(let k of [1,.79])cut(p,k===1?brass:green,[[0,0],[-.52*k,.49],[-.63*k,1.17],[0,1.41*k],[.63*k,1.17],[.52*k,.49]].map(([x,y])=>[x,k===1?y:.18+y*.84]),k===1?0:.14,.17)
+cut(p,brass,[[-.32,.79],[-.12,.55],[.35,1],[.36,.84],[-.12,.39],[-.34,.64]],.26)
+p=props[7]
+disk(p,brass,0,.67,0,.61,.29);disk(p,cream,0,.67,.16,.515,.07)
+cyl(p,brass,0,1.35,0,.15,.16)
+for(let j=0;j<12;j++)box(p,ink,.43*Math.sin(j*pi/6),.67+.43*Math.cos(j*pi/6),.21,.032,.085,.025).rotation.z=-j*pi/6
+box(p,red,.1,.83,.24,.055,.43,.04).rotation.z=-.58;disk(p,ink,0,.67,.28,.073,.04)
+p=props[8]
+box(p,green,0,.12,0,1.13,.16,.93,.04);box(p,ink,0,.23,0,.66,.09,.59)
+for(let k of [-1,1])for(let j=-2;j<=2;j++)box(p,brass,j*.19,.12,k*.52,.07,.06,.21)
+box(p,0x43ffff,0,.29,0,.43,.055,.4).material.emissiveIntensity=1.6
+mesh(p,new T.TorusGeometry(.42,.067,10,36),brass,-.16,.91,.06)
+let lens=disk(p,blue,-.16,.91,.06,.399,.045);lens.material=lens.material.clone();lens.material.transparent=true;lens.material.opacity=.43
+cyl(p,trim,.38,.41,.06,.092,.75).rotation.z=.83
+p=props[9]
+cyl(p,trim,0,.12,0,.54,.2,.64);cyl(p,brass,0,.25,0,.47,.1)
+ball(p,brass,0,.69,0,.46,.21,.17);ball(p,brass,.35,.92,0,.14,.32,.14).rotation.z=-.41
+ball(p,brass,.53,1.13,0,.23,.115,.12).rotation.z=-.39
+cyl(p,brass,.42,1.28,0,0,.18,.07);ball(p,ink,.53,1.17,.11,.029)
+for(let k of [-1,1])for(let z of [-.1,.1])cyl(p,brass,k*.29,.47,z,.049,.43,.068).rotation.z=k*z*3
+ball(p,brass,-.48,.59,0,.09,.29,.08).rotation.z=-.46
+box(p,cream,0,1.47,-.22,1.6,.025,.03)
+for(let j=-2;j<=2;j++)cut(p,[red,blue,brass][(j+3)%3],[[j*.32-.11,1.45],[j*.32,1.25],[j*.32+.11,1.45]],-.22,.02)
+p=props[10]
+box(p,wood,0,.5,0,1.21,.93,.9,.075);box(p,brass,0,.99,0,1.34,.14,1,.04)
+box(p,ink,0,1.065,0,.67,.018,.13)
+for(let k of [-1,1])ball(p,red,k*.15,.61,.47,.19,.19,.075)
+cut(p,red,[[-.31,.55],[0,.22],[.31,.55]],.48)
+disk(p,brass,0,1.24,0,.185,.055)
+p=props[11]
+for(let y of [.1,1.35])cyl(p,brass,0,y,0,.52,.13)
+for(let x of [-.4,.4])cyl(p,wood,x,.72,0,.043,1.25)
+for(let k of [-1,1]){
+ let bulb=cyl(p,0x92efff,0,.72+k*.28,0,k>0?.35:.045,.56,k<0?.35:.045)
+ bulb.material=bulb.material.clone();bulb.material.transparent=true;bulb.material.opacity=.29;bulb.material.depthWrite=false
+}
+for(let [y,a,b] of [[.91,.23,.026],[.33,.014,.32],[.6,.018,.018]])cyl(p,0xffb531,0,y,0,a,.33,b).material.emissiveIntensity=1.35
+// Camera framing follows the space left by the card.
+const stage=$('main'),rig={point:new V(),goal:new V(),distance:0,radius:0,yaw:0,angle:0,pitch:.55,tilt:.55}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let selected=-1,drag=null,width,height,last=0,elapsed=0,wrong=-1,until=0
+const sway=.095, corners=[]
+const centers=props.map((prop,i)=>{
+ prop.traverse(o=>{if(o.isMesh)o.userData.index=i})
+ const bounds=new T.Box3().setFromObject(prop,true)
+ const center=prop.worldToLocal(bounds.getCenter(new V()))
+ // Bound the extra horizontal and depth reach during the idle rotation.
+ const {min,max}=bounds,origin=prop.position
+ const dx=Math.max(origin.x-min.x,max.x-origin.x),dz=Math.max(origin.z-min.z,max.z-origin.z)
+ bounds.expandByVector(new V(dz*sway+dx*sway*sway/2,0,dx*sway+dz*sway*sway/2))
+ bounds.expandByObject(targets[i])
+ for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z])
+  corners.push(new V(x,y,z))
+ return center
+})
+function frame(){
+ if(zone<0){
+  rig.goal.set(0,1.66,0)
+  rig.angle=0;rig.tilt=.56
+  const slope=Math.tan(T.MathUtils.degToRad(camera.fov/2))
+  const sx=slope*camera.aspect*Math.max(.1,1-32/width),sy=slope*Math.max(.1,1-32/height)
+  rig.radius=0
+  for(const corner of corners){
+   // In camera axes, depth is radius minus the corner's displacement toward us.
+   const v=corner.clone().sub(rig.goal).applyAxisAngle(new V(1,0,0),rig.tilt)
+   rig.radius=Math.max(rig.radius,v.z+Math.max(Math.abs(v.x)/sx,Math.abs(v.y)/sy))
+  }
+  camera.far=Math.max(65,rig.radius+30);camera.updateProjectionMatrix()
+  rig.point.copy(rig.goal);rig.distance=rig.radius;rig.yaw=0;rig.pitch=rig.tilt
+  return
+ }
+ const close=selected>=0
+ rig.goal.copy(spots[close?selected:zone*3+1])
+ rig.angle=zone<2?.09:-.09
+ rig.tilt=selected===3?.72:zone===2?.21:close?.38:.46
+ rig.radius=Math.max(close?3:5.15,(close?3.3:6.55)/(.788*camera.aspect))+(close?.26:.55)
+}
+function resize(){
+ width=stage.clientWidth;height=Math.max(1,stage.clientHeight)
+ renderer.setPixelRatio(Math.min(devicePixelRatio,width<760?1.75:2));renderer.setSize(width,height,false)
+ camera.aspect=width/height;camera.updateProjectionMatrix();frame()
+}
+view=(z,i)=>{selected=i;drag=null;resize()}
+project=i=>{
+ const v=props[i].localToWorld(centers[i].clone()).project(camera),r=canvas.getBoundingClientRect()
+ return {x:r.left+(v.x+1)*r.width/2,y:r.top+(1-v.y)*r.height/2}
+}
+flash=i=>{wrong=i;until=performance.now()+550}
+const ray=new T.Raycaster()
+canvas.onpointerdown=e=>{
+ if(drag||locked())return
+ canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:rig.yaw,pitch:rig.pitch,moved:false}
+}
+canvas.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ let dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(!drag.moved&&Math.hypot(dx,dy)<7)return
+ if(!drag.moved){$('#home').hidden=false;rig.goal.copy(rig.point);rig.radius=rig.distance;drag.moved=true}
+ rig.angle=T.MathUtils.clamp(drag.yaw-dx*.006,-.88,.88)
+ rig.tilt=T.MathUtils.clamp(drag.pitch+dy*.005,.16,1.1)
+}
+canvas.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7;drag=null
+ if(!tap)return
+ const r=canvas.getBoundingClientRect()
+ ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/width-1,1-2*(e.clientY-r.top)/height),camera)
+ const body=ray.intersectObjects(props,true)[0]
+ if(body)return pick(body.object.userData.index)
+ const hit=ray.intersectObjects(targets,false)[0]
+ if(hit)pick(targets.indexOf(hit.object))
+ else if(!locked())focus(-1)
+}
+canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null
+addEventListener('blur',()=>drag=null)
+function render(now){
+ const dt=last?Math.min(.05,(now-last)/1000):0;last=now
+ let t=reduce.matches?1:1-Math.exp(-(drag?.moved?22:6)*dt)
+ rig.point.lerp(rig.goal,t)
+ rig.distance+=(rig.radius-rig.distance)*t;rig.yaw+=(rig.angle-rig.yaw)*t;rig.pitch+=(rig.tilt-rig.pitch)*t
+ let h=rig.distance*Math.cos(rig.pitch)
+ camera.position.set(h*Math.sin(rig.yaw),rig.distance*Math.sin(rig.pitch),h*Math.cos(rig.yaw)).add(rig.point)
+ walls.forEach(w=>w.visible=camera.position.x*Math.sign(w.position.x)<6.85)
+ camera.lookAt(rig.point)
+ if(!reduce.matches){
+ elapsed+=dt
+ for(let j=1;j<flakes.length;j+=3){flakes[j]-=dt*(.21+j%7*.049);if(flakes[j]<-1.9)flakes[j]+=3.8}
+ geom.attributes.position.needsUpdate=true
+ props.forEach((o,i)=>o.rotation.y=sway*Math.sin(elapsed*1.25+i))
+ }
+ pads.forEach((o,i)=>{
+ let error=i===wrong&&now<until
+ halos[i].material.color.setHex(error?0xff3020:0xffb642)
+ halos[i].material.opacity=error?.96:i===selected?.74:document.body.classList.contains('done')?.64:.18
+ o.material.emissive.setHex(error?0xff211a:brass)
+ o.material.emissiveIntensity=error?2.6:i===selected||document.body.classList.contains('done')?2.4:.32
+ })
+ fill.intensity=document.body.classList.contains('done')?2.8:1.25
+ renderer.render(scene,camera)
+}
+canvas.hidden=false;$('#map').hidden=true;$('#guide').textContent='拖曳環視 · 點選物件聽發音'
+view(zone,words.findIndex(c=>c.w===state.selected))
+rig.point.copy(rig.goal);rig.distance=rig.radius;rig.pitch=rig.tilt;rig.yaw=rig.angle
+new ResizeObserver(resize).observe(stage)
+function resume(){last=0;drag=null;renderer.setAnimationLoop(document.hidden?null:render)}
+document.addEventListener('visibilitychange',resume);resume()
+canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true;$('#map').hidden=false;$('#home').hidden=true;project=null;renderer.setAnimationLoop(null);document.removeEventListener('visibilitychange',resume);$('#guide').textContent='點選物件聽發音'})
+}
+build().catch(()=>{$('canvas').hidden=true;$('#map').hidden=false;$('#home').hidden=true;project=null})
+</script></body></html>
