@@ -187,6 +187,21 @@ input{width:100%;padding:10px;font:inherit;border:1px solid #bbb5a8;border-radiu
  .games #cloze{font-size:13px}
  .games #cloze .en{margin-bottom:5px}
 }
+.lessons .grammar{align-items:start}
+.lessons .ruleDiagram{display:block;width:100%;max-width:440px;height:auto;margin:6px auto 0;font-family:Arial,"Noto Sans TC",sans-serif}
+.lessons .card h4{display:flex;gap:8px;align-items:baseline}
+.lessons .card h4 span{color:var(--red);font-size:14px}
+.lessons .more{padding:0;margin:0;border:0;background:none;font-size:15px}
+.lessons .more summary{color:#44647a;line-height:38px;width:fit-content}
+.lessons .more[open]{padding-bottom:10px}
+.lessons .example{margin:0;padding:9px;background:#faf5ea;border:0;border-radius:10px}
+.lessons .example .en{flex:1}
+.lessons .card .jump{float:right;margin:5px 0 0 8px}
+@media(max-width:740px){
+ .lessons .card h4{font-size:15px}
+ .lessons .card .zh{line-height:1.4}
+
+}
 </style>
 <header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small><span class="wide">第七週 2026/12/23 · 圖解易懂版（Codex）</span><span class="short">· 第7週 12/23</span></small></div><a href="week07.html"><span class="wide">← 切回原本第七週</span><span class="short">← 原版</span></a></header>
 <nav aria-label="快速跳轉"></nav>
@@ -323,32 +338,80 @@ function diagram(i){
 }
 </script>
 <script>
-const formulas=[
-'give 人|a behind-the-scenes look|at how 子句',
-'主詞|has / have been + V-ing|for 一段時間',
-'時間|when 子句|asking to V',
-'主詞|will be|V-ing',
-'工具|be used to|原形動詞',
-'It is|an honor|to V',
-'If + 現在式|主詞|現在式表時刻',
-'主詞＋現在式|as|同時發生的事',
-'Christmas week|storm',
-'call|A 報導|B 評語',
-'of|him|blocking …',
-'as + 主詞|continues to|原形動詞',
-'are finding that|主詞|are not + V-ing',
-'work hard to|protect A|from B',
-'This is because|主詞|動詞與原因',
-'game|where + 主詞|would + 原形動詞',
-'has sped up …|forcing 人|to V',
-'To keep|受詞|形容詞',
-'event|held in 地點|featuring 特色',
-'what|主詞|looks like',
-'By turning A into B|吸引對象|not just A, but also B',
-'has designed|計畫 called …|, which 補充說明',
-'be built as …|even though + 主詞|end up + V-ing',
-'Instead of + V-ing|treat A as B|where 子句',
-'allow|人|to + 原形動詞']
+// Each slash separates lines within one diagram block.
+const grammarVisuals=[
+ ['連字號把一串字合起來修飾名詞','modifier','幕後的|behind-the-scenes','一瞥|look'],
+ ['從過去一路追蹤到現在，還在繼續','time','has been tracking','for 71 years','持續至今',32,170],
+ ['用 when 說明那年發生的事','time','when a young child … called','in 1955','當年發生',32,32],
+ ['到未來那時，動作會正在進行','time','will be getting','an inside look','將在進行',215,302],
+ ['to 後接原形說用途，接動名詞說習慣','split','被用來|are also used to/keep track of …','習慣於|are used to/keeping track of …'],
+ ['先說很榮幸，再用 to 說明做什麼','flow','感受|it is/an honor','真正主詞|to be part of/this magic'],
+ ['排定的開放時間用現在式','time','opens at 4:00 a.m.','on Christmas Eve','預定開放',274,274],
+ ['標題用現在式，as 串起同時發生的事','split','旅客受困|Snow strands/passengers','風暴啟程|as Christmas/week storm/begins …'],
+ ['名詞放前面，說明是哪一週的風暴','modifier','發生時間|Christmas week','風暴|storm'],
+ ['先說評論對象，再說怎麼評價它','flow','動詞|calls','對象|news report','評語|‘false’'],
+ ['介系詞後用受格，再接動名詞','flow','介系詞|of','動作者|him','做什麼|blocking/action'],
+ ['as 表示一件事隨另一件事變化','split','受到影響|Seniors/struggle','同步變化|as inflation/continues to/outpace …'],
+ ['說現在跟不上，把否定放在動詞前','split','跟得上|are keeping/pace','跟不上|are not keeping/pace'],
+ ['先說保護誰，再用 from 接威脅','flow','保護|to protect','保護對象|their/customers’/money','威脅來源|from online/criminals'],
+ ['三個比較級一起形容網路攻擊','modifier','比較級並列|faster, smarter, and/harder-to-detect','攻擊|cyberattacks'],
+ ['過去反覆做的事可用 would 表達','time','one side would create a new trick','In the past','反覆發生',28,139],
+ ['逗號後用 forcing 帶出被迫做的事','flow','變化|AI has/sped up/this game','被迫的一方|forcing/banks','結果|to “race/against time”'],
+ ['句首用 to 加原形動詞先說目的','flow','目的|To keep your/money safe','行動|banks must/constantly update/their technology'],
+ ['活動在哪舉辦、有哪些特色，都放後面','modifier','活動|event','地點與特色|held in Dubai,/featuring some of/the best horses …',true],
+ ['問長什麼樣，放進句中就用直述語序','flow','引導詞|what','主詞|a “race day”','動詞|looks like'],
+ ['不只吸引前者，還包括後者','split','不只|not just/sports fans','還包括|but also families,/tourists, and/younger crowds'],
+ ['先說計畫名稱，再補充未來可能性','modifier','計畫|project','名稱與前景|called “Refugee City”/… which could/eventually become …',true],
+ ['雖然情況相反，前面的話仍成立','split','原本用途|are built as/temporary/shelters','實際情況|even though/people often/end up living …/for 20 years …'],
+ ['instead of 後接不採用的做法','split','捨棄做法|Instead of relying/only on charity','改用做法|treats a camp as/a permanent,/self-sustaining city'],
+ ['允許誰做什麼，人放在 to 前面','flow','允許|allow','對象|refugees','做什麼|to move/freely']
+]
+
+function grammarDiagram([rule,type,...parts]){
+ const ink='#142f49',red='#b73e29',blue='#dcebf1',gold='#ffe6af',rose='#fbe1d5'
+ const label=(x,y,s,color=ink,size=16)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}">${s}</text>`
+ const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}"/>`
+ const arrow=(x,y)=>`<path d="M${x-8} ${y}h15m-5 -5 5 5-5 5" stroke="${red}" stroke-width="2" fill="none"/>`
+ let body='',height=112
+ if(type==='time'){
+  const [phrase,when,meaning,start,end]=parts,mid=(start+end)/2
+  body=rect(0,0,340,112,'#faf5e9')+label(170,22,phrase)+label(170,44,when+' · '+meaning,red,14)
+   +`<path d="M16 74H325l-6 -5m6 5-6 5" stroke="${ink}" stroke-width="2" fill="none"/>
+     <path d="M170 50L${mid} 70" stroke="${red}" stroke-dasharray="3 3"/>
+     <path d="M${start} 74H${end}" stroke="${red}" stroke-width="9" stroke-linecap="round" ${meaning==='反覆發生'?'stroke-dasharray="1 18"':''}/>
+     <circle cx="${end}" cy="74" r="5" fill="${red}"/>`
+  ;[32,170,302].forEach((x,i)=>{
+   body+=`<circle cx="${x}" cy="74" r="3" fill="${ink}"/>`+label(x,101,['過去','現在','未來'][i],ink,14)
+  })
+ }else{
+  const reverse=parts[2]===true
+  if(reverse)parts.pop()
+  const blocks=parts.map(part=>part.split('|'))
+  const lines=blocks.map(([,words])=>words.split('/'))
+  const count=Math.max(...lines.map(words=>words.length))
+  const modifier=type==='modifier',three=blocks.length===3
+  const widths=modifier ? (reverse?[109,211]:[211,109])
+   : !three ? [160,160]
+   : count===3 ? [89,101,110] : [80,120,100]
+  const top=modifier?28:5,h=Math.max(78,41+count*20)
+  height=top+h+5
+  let left=0
+  blocks.forEach(([role],i)=>{
+   const w=widths[i],x=left+w/2
+   const noun=modifier&&i===(reverse?0:1)
+   body+=rect(left,top,w,h,noun?ink:modifier?gold:[blue,three?gold:rose,rose][i])
+    +label(x,top+22,role,noun?gold:ink,14)
+   lines[i].forEach((word,j)=>body+=label(x,top+27+(h-27)/2+(j-(lines[i].length-1)/2)*20+5,word,noun?'white':ink,15))
+   left+=w+20
+   if(type==='flow'&&i<blocks.length-1)body+=arrow(left-10,top+h/2)
+  })
+  if(modifier){
+   const a=reverse?235:105,b=reverse?55:285
+   body+=`<path d="M${a} 28Q${a} 7 ${a+(b-a)/2} 7T${b} 25m-5 -6 5 6 5-6" fill="none" stroke="${red}" stroke-width="2.5"/>`
+  }else if(type==='split')body+=`<path d="M170 12V${height-12}" stroke="#b9ac96" stroke-dasharray="4 4"/>`
+ }
+ return `<svg class="ruleDiagram" viewBox="0 0 340 ${height}" role="img" aria-label="${rule}" text-anchor="middle" font-weight="700">${body}</svg>`
+}
 const traps={1:['for 1955','since 1955 或 for 71 years'],3:['will be get','will be getting'],4:['把 be used to tracking 解讀成「被用來追蹤」','be used to track 是「被用來追蹤」，be used to tracking 是「習慣追蹤」'],10:['of he blocking','of him blocking'],19:['changing what does a race day look like','changing what a race day looks like'],20:['by turn','by turning'],22:['end up to live','end up living'],23:['instead of rely','instead of relying'],24:['allow people move','allow people to move']}
 function usIpa(ipa){
  return ipa.match(/\bUS\s+.+$/)?.[0]||''
@@ -548,8 +611,11 @@ function lessons(){
  const n=k++,trap=traps[n],j=sentences[i].indexOf(pt.en)
  let html=pt.en
  for(const h of pt.hl)html=html.replace(h,`<mark>${h}</mark>`)
- return `<div class="card"><h4>${num(n)}　${pt.p}</h4><div class="formula">${formulas[n].split('|').map(v=>'<b>'+v+'</b>').join(' + ')}</div><p>${pt.z}</p>${trap?`<p class="trap">❌ 容易搞混　${trap[0]}<br>✅ 正確用法　${trap[1]}</p>`:''}
- <div class="example">${sound(pt.en)}${en(pt.en,html)}</div><p class="zh">${texts[i].zh.flat()[j]}</p>${btn('跳到課文','jump',i+'-'+j,'jump')}</div>`
+ return `<div class="card"><h4><span>${num(n)}</span>${grammarVisuals[n][0]}</h4>
+ ${grammarDiagram(grammarVisuals[n])}
+ <details class="more"><summary>完整解說</summary><strong>${pt.p}</strong><p>${pt.z}</p>${trap?`<p class="trap">❌ 容易搞混　${trap[0]}<br>✅ 正確用法　${trap[1]}</p>`:''}
+ </details>
+ <div class="example">${sound(pt.en)}${en(pt.en,html)}</div>${btn('跳到課文','jump',i+'-'+j,'jump')}<p class="zh">${texts[i].zh.flat()[j]}</p></div>`
  }).join('')}</div>`).join('')}</section>`
 }
 
