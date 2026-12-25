@@ -80,10 +80,17 @@ h1,h2,p{margin:0}h1{font-size:clamp(28px,7.5vw,36px);line-height:1.28;letter-spa
 }
 @media(max-width:365px){header b{display:none}#tag:before,#tag:after{display:none}}
 @media(prefers-reduced-motion:reduce){.wave i{animation:none}}
+#camera{position:absolute;right:3%;top:calc(55px + env(safe-area-inset-top));height:40px;min-width:98px;padding:0 12px;border-radius:24px;border:1px solid #85ffdf70;color:var(--mint);font-size:14px;background:linear-gradient(#173853ef,#08192ef5);box-shadow:0 3px 14px #0005}
+#camera:after{content:" ↻";opacity:.7}
+@media(max-width:720px){
+ #tag{width:calc(100% - 120px);left:10px;top:calc(64px + env(safe-area-inset-top));font-size:clamp(10px,3vw,13px);letter-spacing:.5px}
+ #tag:before,#tag:after{display:none}
+ #camera{right:10px;top:calc(51px + env(safe-area-inset-top))}
+}
 </style></head><body>
 <canvas id="world" aria-label="拖曳旋轉場景，點選電話或追蹤目標"></canvas>
 <header><a href="week07-codex.html#t/norad">← 第七週</a><b>NORAD</b><span id="dots"></span><button id="lang" aria-pressed="false">中文 OFF</button><button id="again">🔊 重聽整句</button></header>
-<div id="tag"></div><div id="note"></div><main id="card" aria-live="polite"></main>
+<div id="tag"></div><button id="camera" hidden title="切換鏡頭">🎬 電影</button><div id="note"></div><main id="card" aria-live="polite"></main>
 <script src="week07-audio.js"></script><script src="speech.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -275,7 +282,7 @@ function step(i){
  placed=[];bank=shuffled(chunks);meanings=shuffled(pairs);selected=-1;matched.clear();
  current=quiz[i]?.audio||finale;
  if(act===4){page=0;pages=reviewPages()}
- angle=tilt=0;last=performance.now();play(current);render()
+ if(cameraMode!==2||!i){angle=tilt=0;zoom=1}play(current);render()
 }
 function begin(){
  if(typeof TTS!=='undefined')TTS.unlock();
@@ -292,7 +299,7 @@ function check(correct){
  result=correct?'ok':'bad';
  if(correct){
   if(!miss)score++;
-  mastered=q+1;boostAt=performance.now()/1000
+  mastered=q+1;boostAt=elapsed
  }else{miss=true;practice.add(current)}
  play(current);render()
 }
@@ -428,16 +435,53 @@ const flake=surface(64),snowGlow=flake.createRadialGradient(32,32,0,32,32,32);
 for(const [at,color] of [[0,'#ffffff'],[.18,'#ffffffed'],[.37,'#e3f5ff9e'],[.6,'#c3e9ff45'],[1,'#addfff00']])snowGlow.addColorStop(at,color);
 circle(flake,32,32,32,snowGlow);
 const stars=Array.from({length:550},()=>[Math.random(),Math.random(),Math.random()]);
-let W,H,cy,scale,clearHeight,angle=0,tilt=0,drag,last=0,hits=[],paint,resize,hit3;
-canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,angle,tilt];canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(!drag)return;angle=drag[2]+(e.clientX-drag[0])*.008;tilt=Math.max(-.23,Math.min(.3,drag[3]+(e.clientY-drag[1])*.004));last=performance.now()};
-canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<8){
+let W,H,cy,scale,clearHeight,angle=0,tilt=0,hits=[],paint,resize,hit3;
+let cameraMode=0,zoom=1,elapsed=0,inheritView;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),pill=$('camera');
+const pointers=new Map();
+function changeCamera(n){
+ angle=tilt=0;zoom=1;
+ if(n===2&&hit3)inheritView();
+ cameraMode=n;
+ pill.textContent=['🎬 電影','🛷 追雪橇','🖐 自由'][n]
+}
+pill.onclick=()=>changeCamera((cameraMode+1)%3);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function pinch(){
+ const [a,b]=pointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))
+}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,tap:true});
+ if(pointers.size>1)for(const p of pointers.values())p.tap=false
+};
+canvas.onpointermove=e=>{
+ const p=pointers.get(e.pointerId);if(!p)return;
+ const x=e.clientX,y=e.clientY;
+ if(p.tap&&Math.hypot(x-p.sx,y-p.sy)<8)return;
+ p.tap=false;
+ if(hit3&&cameraMode!==2)changeCamera(2);
+ if(pointers.size===2){
+  const before=pinch();p.x=x;p.y=y;zoom=clamp(zoom*before/pinch(),.75,1.6)
+ }else{
+  angle-=(x-p.x)*.008;tilt=clamp(tilt+(y-p.y)*.005,-.75,.8);p.x=x;p.y=y
+ }
+};
+canvas.onwheel=e=>{
+ if(!hit3)return;e.preventDefault();
+ if(cameraMode!==2)changeCamera(2);
+ zoom=clamp(zoom*Math.exp(e.deltaY*.001),.75,1.6)
+};
+canvas.onpointerup=e=>{
+ const p=pointers.get(e.pointerId);pointers.delete(e.pointerId);
+ if(p?.tap&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<8){
  if(hit3)hit3(e);else for(const [x,y,r,i] of hits)if(Math.hypot((e.clientX-W/2)/scale-x,(e.clientY-cy)/scale-y)<r){select(i);break}
- }drag=null};
-canvas.onpointercancel=()=>drag=null;
+ }};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
+window.addEventListener('blur',()=>pointers.clear());
 function measure(){
- W=innerWidth;H=canvas.clientHeight;const bottom=card.getBoundingClientRect().top,top=$('tag').getBoundingClientRect().bottom;
- clearHeight=Math.max(1,bottom-top);cy=(top+bottom-(hit3&&act!==1?0:18))/2;scale=Math.max(.1,Math.min(W/440,(bottom-top-22)/350));
+ W=innerWidth;H=canvas.clientHeight;const bottom=card.getBoundingClientRect().top,top=Math.max($('tag').getBoundingClientRect().bottom,pill.getBoundingClientRect().bottom);
+ clearHeight=Math.max(1,bottom-top);cy=Math.min(H*.36,(top+bottom-12)/2);scale=Math.max(.1,Math.min(W/440,(bottom-top-22)/350));
  $('note').style.top=bottom-23+'px';resize()
 }
 // A translucent scope is shared by the 2D map and the North American 3D beacon.
@@ -458,11 +502,11 @@ function drawScope(){
 }
 drawScope();
 function swapCanvas(fresh){
- for(const key of ['onpointerdown','onpointermove','onpointerup','onpointercancel'])fresh[key]=canvas[key];
- canvas.replaceWith(fresh);canvas=fresh;drag=null
+ for(const key of ['onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture','onwheel'])fresh[key]=canvas[key];
+ canvas.replaceWith(fresh);canvas=fresh;pointers.clear()
 }
 function flat(){
- hit3=null;
+ hit3=null;pill.hidden=true;
  const c=canvas.getContext('2d');
  resize=()=>{canvas.width=W*2;canvas.height=H*2};
  let gust=0,beat=0;
@@ -612,7 +656,7 @@ function flat(){
 }
 function spatial(renderer,T,GLTFLoader,RoomEnvironment){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.1,130);
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setClearColor(0x05132b);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches||innerWidth<768?1.75:2));renderer.setClearColor(0x05132b);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.13;
  renderer.outputColorSpace=T.SRGBColorSpace;
  const studio=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);
@@ -632,14 +676,23 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
  const haze=surface(128);glow(haze,64,64,64,'white');const haloMap=new T.CanvasTexture(haze.canvas);
  function shine(p,x,y,z,size,color,opacity=.7){let s=put(p,new T.Sprite(new T.SpriteMaterial({map:haloMap,color,transparent:true,opacity,blending:T.AdditiveBlending,depthWrite:false})),x,y,z);s.scale.setScalar(size);return s}
  function tex(ctx){let m=new T.CanvasTexture(ctx.canvas);m.colorSpace=T.SRGBColorSpace;return m}
- scene.add(new T.HemisphereLight(0xe6faff,0x8c8fbe,1.44));put(scene,new T.DirectionalLight(0xffebcd,2.45),-6,9,6);
- put(scene,new T.DirectionalLight(0x74beff,2.1),5,4,-6);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ scene.add(new T.HemisphereLight(0xd6edff,0x807da8,1.12));
+ const key=put(scene,new T.DirectionalLight(0xffd399,2.42),-5,8,5);
+ scene.add(key.target);key.castShadow=true;
+ key.shadow.mapSize.set(1024,1024);
+ Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:21});
+ key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.009;key.shadow.bias=-.00014;
+ const rim=put(scene,new T.DirectionalLight(0x72bdff,3.15),4,3,-5);
+ rim.target=key.target;
  const room=group(scene),space=group(scene,0,24,0),phone=group(room,0,-1,1);
  put(room,new T.PointLight(0xffac4a,17,8),2.6,1.35,0);put(room,new T.PointLight(0x20ffba,6,6),-2,1,.2);
+ const spot=put(room,new T.SpotLight(0xffb465,29,9,.62,.78),-2,4,3);
+ spot.target=put(room,new T.Object3D(),0,0,1);
  const timber=surface(1024,512);
  box(timber,0,0,1024,512,grad(timber,0,512,'#67342b','#985538','#602e25'));
  for(let i=0;i<1700;i++)box(timber,Math.random()*1124-100,Math.random()*512,40+Math.random()*300,Math.random()*1.5,i%3?'#30090a25':'#ffc18924');
- cube(room,0,-1.25,0,17,.5,7,new T.MeshStandardMaterial({map:tex(timber),roughness:.54}));
+ cube(room,0,-1.25,0,17,.5,7,new T.MeshStandardMaterial({map:tex(timber),roughness:.54})).receiveShadow=true;
  const shadow=mesh(room,new T.PlaneGeometry(6.6,5),new T.MeshBasicMaterial({map:haloMap,color:0x100615,transparent:true,opacity:.96,depthWrite:false}),0,-.976,1);
  shadow.rotation.x=-Math.PI/2;
  // A string of warm lights hangs in front of the frosted windows.
@@ -682,11 +735,11 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
  shine(phone,0,1,-.7,6,0xff3522);
  function particles(parent,pts,size,color){return put(parent,new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({size,color,map:flakeMap,transparent:true,opacity:.9,depthWrite:false,toneMapped:false})))}
 
- particles(space,stars.map(([x,y,z])=>new T.Vector3((x-.5)*50,(y-.5)*36,-z*28-3)),.084,0xfff9e2);
- const earth=group(space),globe=mesh(earth,new T.SphereGeometry(2.46,80,56),new T.MeshPhongMaterial({map:tex(map),specular:0x295690,shininess:16}));
+ particles(space,stars.map(([x,y,z])=>new T.Vector3().setFromSphericalCoords(30+z*12,Math.acos(2*y-1),x*tau)),.105,0xfff9e2);
+ const planet=group(space),earth=group(planet),globe=mesh(earth,new T.SphereGeometry(2.46,80,56),new T.MeshPhongMaterial({map:tex(map),specular:0x295690,shininess:16}));
  globe.rotation.y=-Math.PI/2;
- shine(space,0,0,0,9,0x148cff);
- mesh(space,new T.SphereGeometry(2.52,64,40),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 n;void main(){gl_FragColor=vec4(.18,.75,1.,pow(1.-abs(normalize(n).z),3.));}'}));
+ shine(planet,0,0,0,9,0x148cff);
+ mesh(planet,new T.SphereGeometry(2.52,64,40),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 n;void main(){gl_FragColor=vec4(.18,.75,1.,pow(1.-abs(normalize(n).z),3.));}'}));
  function station(lon,lat){
  let g=group(earth);g.rotation.order='YXZ';g.rotation.y=lon*Math.PI/180;g.rotation.x=-lat*Math.PI/180;return group(g,0,0,2.52)
  }
@@ -696,6 +749,7 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
  const sweep=put(base,new T.Sprite(new T.SpriteMaterial({map:tex(scope),transparent:true,depthWrite:false})),0,0,.17);
  const beacon=shine(base,0,0,.2,2.5,0x10ff48,.3);
  const flightDeck=group(space);
+ const skyGlow=shine(space,0,0,0,12,0x247ad9,.26);
  // Each call originates above its regional station and descends to the surface.
  const links=calls.map(g=>{
  const path=[[0,0,.06],[.34,.35,.7],[.82,.55,.94],[1.27,.36,.57],[1.55,.07,-.51]];
@@ -726,7 +780,7 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
  const indicators=[];
  function loadModel(name,install){
   loader.loadAsync('models/norad-'+name+'.glb').then(({scene:model})=>{
-   model.traverse(o=>{if(o.isMesh)o.material.envMapIntensity=.68});
+   model.traverse(o=>{if(o.isMesh){o.material.envMapIntensity=.6;o.castShadow=o.receiveShadow=true}});
    install(model)
   }).catch(()=>{ /* The procedural version remains playable. */ })
  }
@@ -806,25 +860,26 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
   strip.frustumCulled=false;
   return {strip,side}
  });
+ const clouds=[trail,glints];
  let tailTime=0;
  function stream(dt,speed){
   tailTime+=dt*(.76+speed*1.8);
   const length=2.5+speed*3.5,back=team.length?1.76:1.28,low=team.length?-.63:-.4;
-  const curl=u=>low+u*(.29*Math.sin(9*u-3*tailTime)+.22);
+  
   for(const {strip,side} of wakes){
    const pos=strip.geometry.attributes.position;
    for(let i=0;i<=40;i++){
-    const u=i/40,x=-back-u*length,y=curl(u),z=side*(.31+.1*Math.sin(8*u));
+    const u=i/40,x=-back-u*length,y=low+u*(.29*Math.sin(9*u-3*tailTime)+.22),z=side*(.31+.1*Math.sin(8*u));
     const width=(1-u)*(.024+.064*speed);
     pos.setXYZ(i,x,y+width,z);pos.setXYZ(i+41,x,y-width,z)
    }
    pos.needsUpdate=true;strip.material.opacity=.52+.43*speed
   }
-  for(const cloud of [trail,glints]){
+  for(const cloud of clouds){
    const pos=cloud.geometry.attributes.position;
    for(let i=0;i<pos.count;i++){
     const [rx,ry,rz]=stars[i],age=(rx+tailTime*(.64+.42*rz))%1;
-    pos.setXYZ(i,-back-age*length,curl(age)+(ry-.5)*(.15+age*.84),(i%2 ? .31:-.31)+(rz-.5)*age)
+    pos.setXYZ(i,-back-age*length,low+age*(.29*Math.sin(9*age-3*tailTime)+.22)+(ry-.5)*(.15+age*.84),(i%2 ? .31:-.31)+(rz-.5)*age)
    }
    pos.needsUpdate=true;cloud.material.opacity=.72+.25*speed
   }
@@ -847,9 +902,10 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
  function blizzard(t,dt,distance,focal,speed){
   const width=W+50,height=clearHeight+90;
   rushing+=dt*speed;
-  layers.forEach(({dots,seeds,size,opacity,fall},layer)=>{
+  for(let layer=0;layer<layers.length;layer++){
+   const {dots,seeds,size,opacity,fall}=layers[layer];
    const pos=dots.geometry.attributes.position;
-   const depth=[distance+2.2,distance-.7,distance*.56][layer];
+   const depth=layer===0?distance+2.2:layer===1?distance-.7:distance*.56;
    const density=Math.min(1,width*height/1160000*(act===4?1.95:1));
    const count=Math.ceil(seeds.length*density);
    dots.geometry.setDrawRange(0,count);
@@ -862,7 +918,7 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
     pos.setXYZ(i,(seed[0]-.5)*width*z/focal,(.5-seed[1])*height*z/focal,-z)
    }
    pos.needsUpdate=true
-  });
+  }
   wind.visible=speed>0&&act!==1;
   if(!wind.visible)return;
   const pos=windGeometry.attributes.position,z=distance*.48,unit=z/focal;
@@ -906,49 +962,127 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
   if(o)select(act===1?0:act===3?calls.indexOf(o):o===base?1:o===sled?3:2)
  };
  resize=()=>{renderer.setSize(W,H,false);cam.aspect=W/H;cam.setViewOffset(W,H,0,H/2-cy,W,H);cam.updateProjectionMatrix()};
- let latitude=.35,sweepAngle=0,power=0,flightPhase=0,travel=0,longitude=1.3,viewAngle=0;
+ let sweepAngle=0,power=0,flightPhase=0;
+ // Orbit in polar coordinates so a blend between opposite views never cuts through the subject.
+ const callYaw=[-84,7,112,146],callPitch=[41,51,28,-27];
+ const focus=new T.Vector3(),arm=new T.Vector3(),clearance=new T.Vector3();
+ // Start a drag from the current shot, including midway through the final orbit.
+ inheritView=()=>{
+  const rig=CameraRig;
+  if(act===1){angle=rig.yaw;tilt=rig.pitch-.42}
+  else if(act===3){
+   angle=rig.yaw-1.79-callYaw[q-firstCall]*Math.PI/180;
+   tilt=rig.pitch-callPitch[q-firstCall]*Math.PI/180
+  }else if(act===4||mastered>=5){
+   angle=rig.yaw-.38;tilt=rig.pitch-.12
+  }else{angle=rig.yaw;tilt=rig.pitch-.52}
+  angle=Math.atan2(Math.sin(angle),Math.cos(angle))
+ };
+ const CameraRig={
+  yaw:0,pitch:.45,radius:0,travel:0,track:0,age:0,shot:-1,orbit:0,
+  update(t,dt,speed){
+   const free=cameraMode===2,chase=cameraMode===1,quiet=reduced.matches;
+   const shot=act*20+mastered;
+   if(this.shot!==shot){
+    this.age=0;this.shot=shot;
+    if(act!==4)this.orbit=0
+   }
+   this.age+=dt;
+   const k=1-Math.exp(-(free?9:quiet?2.6:4)*dt);
+   const glide=quiet?0:1,beat=Math.sin(flightPhase),age=this.age;
+   const satellite=act===2&&mastered===5&&!free&&!chase&&!quiet;
+   const reveal=satellite?T.MathUtils.smoothstep(age,.55,1.65):1;
+   const hero=act===4||act>1&&chase||act===2&&mastered>=5;
+   this.track+=((hero?reveal:0)-this.track)*k;
+   const track=this.track;
+   const dest=act===1?0:1;
+   this.travel+=clamp(dest-this.travel,-dt*.88,dt*.88);
+   const f=T.MathUtils.smoothstep(this.travel,0,1);
+   room.visible=f<1;space.visible=f>0;
+   key.position.y=8+24*f;rim.position.y=3+24*f;key.target.position.y=24*f;
+   cam.fov+=((42+(chase&&act>1?6*speed*glide:0))-cam.fov)*k;
+   cam.updateProjectionMatrix();
+   const focal=H/(2*Math.tan(Math.PI*cam.fov/360));
+   const h=Math.min(clearHeight,H*.52);
+   const globeSize=Math.min(W*.79,h*.78);
+   const globeRadius=2.52*Math.hypot(1,2*focal/globeSize);
+   let yaw=0,pitch=0,radius=globeRadius;
+   if(act===1){
+    yaw=free?clamp(angle,-1.15,1.15):chase?-.59:.21*Math.cos(t*.24)*glide;
+    pitch=free?clamp(.42+tilt,.12,1):chase?.23:.44+.012*Math.sin(t*1.65)*glide;
+    radius=focal/Math.min(W/6.1,h/4.6)+.6;
+    radius*=free?zoom:chase?.79:1+(mastered?0:.11*Math.exp(-age*.65)*glide)-.033*mastered;
+   }else if(act===3&&!chase){
+    const i=q-firstCall;
+    yaw=1.79+callYaw[i]*Math.PI/180+(free?angle:0);
+    pitch=callPitch[i]*Math.PI/180+(free?tilt:0);
+    radius*=free?zoom:1-(mastered>q?.24:.06);
+   }else if(hero){
+    if(act===4&&!free&&!chase)this.orbit+=dt*.48*glide;
+    else this.orbit=0;
+    yaw=free?.38+angle:chase?.82+.095*beat*glide:act===4?.4+this.orbit:.58+.07*beat*glide;
+    pitch=free?.12+tilt:chase?-.16+.05*beat*glide:act===4?-.09+.21*Math.cos(this.orbit)*glide:.21+.055*beat*glide;
+    const widthFit=chase ? 1.1 : (free||act===4) ? .9 : .97;
+    const span=Math.min(W*widthFit,h*(chase ? 1.58 : 1.32));
+    const flyby=act===4&&!free&&!chase?1-.16*glide*Math.sin(this.orbit)**4:1;
+    const close=4.35*(chase?H/(2*Math.tan(Math.PI*42/360)):focal)/span*(free?zoom:flyby);
+    radius=T.MathUtils.lerp(globeRadius*.84,close,reveal);
+    yaw=T.MathUtils.lerp(.53,yaw,reveal);pitch=T.MathUtils.lerp(.49,pitch,reveal)
+   }else{
+    yaw=free?angle:-.17+.28*Math.sin(t*.48)*glide;
+    pitch=free?.52+tilt:.53+.07*beat*glide;
+    radius*=free?zoom:1-.08*speed*glide
+   }
+   this.yaw+=Math.atan2(Math.sin(yaw-this.yaw),Math.cos(yaw-this.yaw))*k;
+   this.pitch+=(clamp(pitch,-1.22,1.22)-this.pitch)*k;
+   this.radius=this.radius?this.radius+(radius-this.radius)*k:radius;
+   // Lower the horizon as the team takes over the frame.
+   planet.position.y=-4.6*track;
+   planet.position.z=-2*track;
+   const lift=free?0:glide*.065*Math.sin(flightPhase*1.3)*track;
+   sled.position.set(0,2.96*(1-track)+lift,1.85*(1-track));
+   sled.scale.setScalar(.89+.11*track);
+   const bank=quiet||free?0:(chase ? .095 : .075)*Math.cos(flightPhase);
+   sled.rotation.set(.04,.02,.045+bank,'ZXY');
+   focus.set(0,24*f+lift,.94*(1-f));
+   arm.setFromSphericalCoords(Math.max(4.5,this.radius),Math.PI/2-this.pitch,this.yaw);
+   cam.position.copy(focus).add(arm);
+   cam.position.z+=(quiet?2:8)*Math.sin(Math.PI*f);
+   if(space.visible){
+    clearance.copy(cam.position).sub(space.position).sub(planet.position);
+    if(clearance.lengthSq()<9){
+     cam.position.copy(clearance.setLength(3)).add(space.position).add(planet.position)
+    }
+   }
+   skyGlow.position.copy(arm).multiplyScalar(-.42);
+   skyGlow.material.opacity=.29*track;
+   cam.lookAt(focus);
+   blizzard(t,dt,this.radius,focal,quiet?0:chase&&act>1?.49+.51*speed:speed)
+  }
+ };
  paint=(t,dt)=>{
- const dest=act===1?0:1;travel+=Math.sign(dest-travel)*Math.min(Math.abs(dest-travel),dt*.74);
- const f=travel*travel*(3-2*travel),orbit=act===1 ? .32*Math.sin(angle):angle;
- viewAngle+=(orbit-viewAngle)*Math.min(1,dt*6);
  const speed=dash(t),big=act===4;
  flightPhase+=dt*(.79+1.1*speed);
- const u=flightPhase;
- const a=viewAngle+f*speed*.22*Math.sin(u);
-
- // Fit the sphere silhouette, accounting for perspective and the current card height.
- const focal=H/(2*Math.tan(Math.PI*42/360));
- const diameter=Math.min(clearHeight*(act===3 ? .82:.76),W*(act===3 ? .82:.68));
- const spaceDistance=2.46*Math.hypot(1,2*focal/diameter);
- const roomDistance=focal/Math.min(W/6.72,clearHeight/5.14)+.85;
- const distance=(1-f)*roomDistance+f*spaceDistance*(1-.073*speed);
- const targetLatitude=act===3?[.47,.66,.34,-.32][q-firstCall]:act===2 ? .35:0;
- latitude+=(targetLatitude-latitude)*Math.min(1,dt*4);
- const elev=.51*(1-f)+tilt+latitude*f+.082*speed*Math.cos(u);
- cam.position.set(Math.sin(a)*distance*Math.cos(elev),24*f+Math.sin(elev)*distance+3*Math.sin(f*Math.PI),Math.cos(a)*distance*Math.cos(elev)+14*Math.sin(f*Math.PI));
- cam.lookAt(0,24*f,.75*(1-f));room.visible=f<1;space.visible=f>0;
- blizzard(t,dt,distance,focal,speed);
+ CameraRig.update(t,dt,speed);
  if(room.visible){
  lamps.forEach((lamp,i)=>lamp.material=mastered>i?ice:dim);
  receiver.position.y+=((mastered?2.38:1.76)-receiver.position.y)*dt*5;
- rt.needsUpdate=true;receiver.position.x=mastered?0:.06*Math.sin(48*t);
+ rt.needsUpdate=true;receiver.position.x=mastered||reduced.matches?0:.06*Math.sin(48*t);
  if(handset){
-  handset.position.x=mastered?0:.028*Math.sin(48*t);
+  handset.position.x=mastered||reduced.matches?0:.028*Math.sin(48*t);
   handset.position.y+=((mastered ? .24:0)-handset.position.y)*dt*6;
-  handset.rotation.z=mastered ? .08:.015*Math.sin(t*41);
+  handset.rotation.z=mastered ? .08:reduced.matches?0:.015*Math.sin(t*41);
   indicators.forEach((lamp,i)=>lamp.material=mastered>i?ice:gold)
  }
  rings.forEach((r,i)=>{let p=(t*.68+i/3)%1;r.scale.setScalar(1.7+p*1.28);r.material.opacity=mastered?0:1-p})
  }
  if(space.visible){
- flightDeck.quaternion.copy(cam.quaternion);
+
  for(const {marker,id} of markers){
-  marker.visible=act===2&&id===q-2&&result!=='ok';
+  marker.visible=act===2&&cameraMode!==1&&id===q-2&&result!=='ok';
   marker.scale.setScalar((id===3 ? .59:.62)*(1+.07*Math.sin(4*t)))
  }
- const aim=act===3?[1.46,-.12,-1.95,-2.55][q-firstCall]:1.46;
- longitude+=(aim-longitude)*Math.min(1,dt*3);
- earth.rotation.y=longitude+.28*Math.sin(t*.36);
+ earth.rotation.y=1.79;
  base.visible=act===2;
  power+=((mastered>=4?1:0)-power)*Math.min(1,dt*5);
  sweepAngle+=dt*(1.04+power*2.65);
@@ -965,32 +1099,20 @@ function spatial(renderer,T,GLTFLoader,RoomEnvironment){
  });
  calls.forEach((g,i)=>{g.visible=act===3;g.scale.setScalar(i===q-firstCall?1:.78)});
  waves.forEach(arr=>arr.forEach((r,i)=>r.scale.setScalar(.1+.72*((t*.64+i/3)%1))));
- // The camera follows the team. Project the available width and height onto
- // its plane to keep both the runners and the lead nose inside the frame.
+ const tracking=CameraRig.track;
  sats.forEach((s,i)=>{
-  const phase=t*.56+i*Math.PI,side=i?-1:1,z=2.1+.23*Math.cos(phase);
-  const unit=(spaceDistance-z)/focal;
-  s.visible=act===2;
-  s.scale.setScalar(Math.min(W*.255,clearHeight*.36)*unit/2.42);
-  s.position.set(side*Math.min(W*.29,clearHeight*.45)*unit,clearHeight*(.195+.04*Math.sin(phase))*unit,z);
+  const phase=t*.56+i*Math.PI,side=i?-1:1;
+  s.visible=act===2&&tracking<.96;
+  s.scale.setScalar(.66*(1-tracking));
+  s.position.set(side*(2.05+.36*Math.sin(phase)),1.61+.33*Math.cos(phase)-tracking*4,1.96-.37*Math.sin(phase));
   s.rotation.set(.04*Math.cos(phase),-.22*side,-side*(.47+.14*Math.sin(phase)))
  });
- sled.visible=act===2||big||act===3&&speed>0;
+ sled.visible=act===2||big||tracking>.025;
  ribbon.visible=bloom.visible=big;
  if(sled.visible){
-  const z=big?4.14+.68*Math.sin(u):3.36;
-  const unit=(spaceDistance-z)/focal;
-  const span=big?Math.min(W*.81,clearHeight*1.44)*(1+.065*Math.sin(u)):Math.min(W*.58,clearHeight*.78);
-  const across=big ? .052*Math.sin(u):.105*Math.sin(u);
-  const lift=big ? .076*Math.sin(u-.4):-.229+.037*Math.sin(u);
-  const flyby=act===3?(t-boostAt)/2.15:0;
-  const x=act===3?(flyby-.5)*1.95*W:across*Math.min(W,clearHeight*2.1);
-  sled.position.set(x*unit,clearHeight*lift*unit,z);
-  sled.scale.setScalar(span*unit/4);
-  sled.rotation.set(.28+.076*Math.sin(u),-.48+.12*Math.sin(u),.13+.13*Math.cos(u-.4),'ZXY');
   gallop(dt,t,speed);stream(dt,speed)
  }
- lock.visible=act===2&&mastered>=6;
+ lock.visible=act===2&&mastered>=6&&cameraMode===0;lock.quaternion.copy(cam.quaternion);
  lock.position.copy(sled.position);lock.position.z-=.11;
  lock.scale.setScalar(sled.scale.x*(1.05+.04*Math.sin(t*7)));
  bursts.forEach((b,i)=>{b.visible=big;let p=(t*.67+i*.26)%1;b.scale.setScalar(p*1.45);b.material.opacity=1-p})
@@ -1011,21 +1133,37 @@ async function start3D(){
   const fresh=canvas.cloneNode(false),options={antialias:true};
   const context=fresh.getContext('webgl2',options)||fresh.getContext('webgl',options);
   if(!context)throw Error('2D');
-  spatial(new THREE.WebGLRenderer({canvas:fresh,context,...options}),THREE,GLTFLoader,RoomEnvironment);
+  const renderer=new THREE.WebGLRenderer({canvas:fresh,context,...options});
+  spatial(renderer,THREE,GLTFLoader,RoomEnvironment);
+  pill.hidden=false;
   swapCanvas(fresh);measure();
+  activeRenderer=renderer;syncLoop();
   fresh.addEventListener('webglcontextlost',()=>{
-   swapCanvas(illustrated);flat();measure()
+   renderer.setAnimationLoop(null);renderer.dispose();activeRenderer=null;
+   swapCanvas(illustrated);flat();measure();syncLoop()
   },{once:true})
  }catch{
   if(canvas!==illustrated)swapCanvas(illustrated);
   flat();measure();$('note').textContent='2D 插畫模式'
  }
 }
-start3D();
-let prev=0;
-function frame(ms){let dt=Math.min(.05,(ms-prev)/1000);prev=ms;if(!drag&&ms-last>3500){
- if(act===1||act===4)angle+=dt*.065;
- else angle+=(.33*Math.sin(ms*.00028)-angle)*dt*.8
- }if(act===1)radar(ms/1000);paint(ms/1000,dt);requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+let prev=null,activeRenderer=null,fallbackFrame=0;
+function frame(ms){
+ if(document.hidden)return;
+ const dt=prev===null?0:clamp((ms-prev)/1000,0,.05);
+ prev=ms;elapsed+=dt;
+ if(act===1)radar(elapsed);
+ paint(elapsed,dt)
+}
+function illustratedFrame(ms){
+ frame(ms);
+ if(!activeRenderer&&!document.hidden)fallbackFrame=requestAnimationFrame(illustratedFrame)
+}
+function syncLoop(){
+ prev=null;pointers.clear();cancelAnimationFrame(fallbackFrame);
+ if(activeRenderer)activeRenderer.setAnimationLoop(document.hidden?null:frame);
+ else if(!document.hidden)fallbackFrame=requestAnimationFrame(illustratedFrame)
+}
+document.addEventListener('visibilitychange',syncLoop);
+syncLoop();start3D();
 </script></body></html>
