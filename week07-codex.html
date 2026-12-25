@@ -104,6 +104,8 @@ input{width:100%;padding:10px;font:inherit;border:1px solid #bbb5a8;border-radiu
 .line{scroll-margin-top:180px;cursor:pointer}
 .games .card{border-top:4px solid #e8aa42}
 .games h3{margin:0 0 12px}
+.headword,.vocabHero>img,.sample{cursor:pointer}
+.headword:active,.vocabHero>img:active,.sample:active{opacity:.85}
 .vocabHero img{position:sticky;top:16px}
 #term{scroll-margin-top:16px}
 @media(max-width:740px){.vocabHero img{position:static}.vocabHero .card{padding:14px}.vocabHero .bar{margin:8px 0}}
@@ -348,7 +350,29 @@ const formulas=[
 'Instead of + V-ing|treat A as B|where 子句',
 'allow|人|to + 原形動詞']
 const traps={1:['for 1955','since 1955 或 for 71 years'],3:['will be get','will be getting'],4:['把 be used to tracking 解讀成「被用來追蹤」','be used to track 是「被用來追蹤」，be used to tracking 是「習慣追蹤」'],10:['of he blocking','of him blocking'],19:['changing what does a race day look like','changing what a race day looks like'],20:['by turn','by turning'],22:['end up to live','end up living'],23:['instead of rely','instead of relying'],24:['allow people move','allow people to move']}
-const {texts,groups,grammar}=WEEK
+function usIpa(ipa){
+ return ipa.match(/\bUS\s+.+$/)?.[0]||''
+}
+function vocabNote(note){
+ return note.replace(/^講義編號 \d+；/,'')
+  .replace(/^講義第 \d+ 頁(?:單字卡與第 \d+ 頁)?(?:快報(?: \d+|詞表))?/,'')
+  .replace(/^（黃色標記[^）]*）(?:與 Q&A)?[；：]/,'')
+  .replace(/^（動詞）/,'動詞').replace(/^（v.）：/,'動詞：').replace(/^例：/,'例句：').replace(/^；/,'')
+  .replace(/第 \d+ 頁快報詞表\s*/g,'')
+}
+function storyNote(note){
+ return note.replace('講義是','本篇是').replace('講義只有','原文只有')
+  .replace('講義截圖日期','截圖日期').replace('講義標示程度','程度')
+  .replace('講義在 living 的 ing 畫底線','living 的 ing 有畫底線')
+}
+const {grammar}=WEEK
+const groups=WEEK.groups.map(g=>({...g,cards:g.cards.map(c=>({
+ ...c,ipa:usIpa(c.ipa),note:vocabNote(c.note),pos:String(c.pos??'').replace(/\s*UK（US ([^）]*)）/,'（美式拼 $1）')
+}))}))
+const texts=WEEK.texts.map(t=>({
+ ...t,tag:t.tag.replace(/（講義第[^）]+頁）/,''),note:storyNote(t.note),
+ zh:t.zh.map(lines=>lines.map(line=>line.replace('（講義）','')))
+}))
 const num=i=>String(i+1).padStart(2,'0')
 
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
@@ -471,9 +495,9 @@ function words(){
  <div class="flip">${btn("‹ 上一個","move",-1)}${btn("下一個 ›","move",1)}</div>
  ${extra}${notes}</div>` : `<section><div class="row"><div class="label">VOCABULARY　／　60 詞</div>${btn('⭐ 我的單字','list')}</div>
  <div class="bar">${pills}<strong>${at+1} / ${a.length}</strong></div>
- <div class="hero vocabHero">${photo(c)}<div class="card"><div class="bar" id="stars"></div>${title}${notes}
+ <div class="hero vocabHero">${photo(c)}<div class="card"><div class="bar" id="stars"></div><div class="headword">${title}</div>${notes}
  <div class="bar">${btn('🔊 念單字','say',key(c))}${btn('🔊 念例句','say',c.ex)}</div>
- ${example}${extra}</div></div>
+ <div class="sample">${example}</div>${extra}</div></div>
  <div class="row"><div class="bar">${btn('‹ 上一個','move',-1)}<button class="primary" id="echo" data-do="echo">▶ 回音法播放</button>${btn('下一個 ›','move',1)}</div>
  <div class="bar">${speed}</div></div>
  ${phase}`
@@ -484,10 +508,10 @@ function words(){
 
 
 const cat=i=>i===0?0:i<4?1:2
-function hardWord([w,zh,no]){
+function hardWord([w,zh]){
  const c=byWord.get(nkey(w)),meaning=zh?.trim()||c?.zh?.trim()
  const info=c?[c.pos,c.ipa].filter(Boolean).join('　'):''
- return btn(`<span><strong>${no==null?'':no+'. '}${esc(w)}</strong>
+ return btn(`<span><strong>${esc(w)}</strong>
  ${info?`<span class="ipa">${esc(info)}</span>`:''}
  <span class="hardMeaning">${esc(meaning)}</span></span><span aria-label="播放發音">🔊</span>`,'hardSay',w,'tile')
 }
@@ -717,7 +741,11 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]')
  if(!b){
   if(e.target.closest('summary'))stop()
-  const el=e.target.closest('[data-en]')||e.target.closest('.line')?.querySelector('[data-en]')
+  const word=e.target.closest('.headword,.vocabHero>img')
+  const sample=e.target.closest('.sample')
+  if((word||sample)&&e.target.closest('button,input,a,summary,details'))return
+  if(word&&!modal.open)return say(key(card()))
+  const el=e.target.closest('[data-en]')||(sample||e.target.closest('.line'))?.querySelector('[data-en]')
   if(el&&!modal.open){
    stop()
    if(getSelection().isCollapsed&&e.detail<2)delay=setTimeout(()=>{if(getSelection().isCollapsed&&!modal.open)say(el.dataset.en)},310)
