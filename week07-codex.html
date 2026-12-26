@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <meta charset="utf-8">
+<script>(function(){try{var q=new URLSearchParams(location.search).get('theme'),t=(q==='dark'||q==='light')?q:localStorage.getItem('neCodexTheme1');if(q==='dark'||q==='light')localStorage.setItem('neCodexTheme1',q);document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}})()</script>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>新聞英文｜第七週・圖解易懂版（Codex）</title>
@@ -203,8 +204,77 @@ input{width:100%;padding:10px;font:inherit;border:1px solid #bbb5a8;border-radiu
 
 }
 .norad3d{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border:1px solid #b7cabe;border-radius:24px;background:#edf4ea;color:#17604a;font-size:14px;font-weight:700;text-decoration:none;margin-bottom:10px}
+
+/* ===== Dark mode (midnight editorial) ===== */
+#themeToggle{border:1px solid #d5d4cb;border-radius:30px;background:#fffef9;padding:5px 11px;font:600 13px/1.4 Arial,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer}
+.headActions{display:flex;align-items:center;gap:12px;margin-left:auto}
+@media(max-width:740px){.headActions{gap:8px}#themeToggle{padding:3px 8px;font-size:12px;min-height:30px}}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#131720;color:#ede6d8}
+html[data-theme="dark"] header{border-color:#3a455c}
+html[data-theme="dark"] .brand svg g{stroke:#ede6d8}
+html[data-theme="dark"] .brand svg>path{stroke:#131720;fill:#f0806b}
+html[data-theme="dark"] .brand small{border-color:#4a556d;color:#c9d1df}
+html[data-theme="dark"] nav{border-color:#2d364a}
+html[data-theme="dark"] nav a,html[data-theme="dark"] button,html[data-theme="dark"] .jump,html[data-theme="dark"] #themeToggle{background:#232b3e;border-color:#3a455c;color:#ede6d8}
+html[data-theme="dark"] nav a.active,html[data-theme="dark"] button:hover,html[data-theme="dark"] .jump:hover,html[data-theme="dark"] button.playing,html[data-theme="dark"] button.active{background:#f2c66d;color:#1a1d26;border-color:#f2c66d}
+html[data-theme="dark"] button.primary{background:#c9543f;border-color:#c9543f;color:#fff}
+html[data-theme="dark"] .flip button:last-child{background:#f2c66d;color:#1a1d26;border-color:#f2c66d}
+html[data-theme="dark"] article,html[data-theme="dark"] section{border-color:#3a455c}
+html[data-theme="dark"] .label{color:#f0806b}
+html[data-theme="dark"] .label:after{background:#f2c66d}
+html[data-theme="dark"] .digest,html[data-theme="dark"] .card,html[data-theme="dark"] details{background:#1b2130;border-color:#2d364a}
+html[data-theme="dark"] .digest{background:#221f1a;border-color:#4a3d24;color:#ede6d8}
+html[data-theme="dark"] .digest p{border-color:#6b5a36}
+html[data-theme="dark"] .badge{background:#c9543f;color:#fff}
+html[data-theme="dark"] .point b{background:#3d2a24;color:#f5a08c}
+html[data-theme="dark"] em{color:#f5a08c}
+html[data-theme="dark"] .diagram{background:#0f1a2b;border:1px solid #2d3d58;color:#f3f6fb}
+html[data-theme="dark"] .diagram h3:before{color:#f2c66d}
+html[data-theme="dark"] .line{border-color:#2d364a}
+html[data-theme="dark"] .zh{color:#a5b0c4}
+html[data-theme="dark"] mark{background:linear-gradient(transparent 72%,#5a4520 72%);color:#f5a98f}
+html[data-theme="dark"] .sound{background:#3a2a26;color:#f5a08c}
+html[data-theme="dark"] details b{color:#f0806b}
+html[data-theme="dark"] .ipa,html[data-theme="dark"] .pace{color:#a5b0c4}
+html[data-theme="dark"] .formula b{background:#23384a;color:#d6ecf7}
+html[data-theme="dark"] .formula b:nth-of-type(2){background:#432c27;color:#f8cabb}
+html[data-theme="dark"] .formula b:nth-of-type(3){background:#3f3420;color:#f6dda2}
+html[data-theme="dark"] .example{border-color:#2d364a}
+html[data-theme="dark"] .trap{background:#23283a;color:#d9d3c6}
+html[data-theme="dark"] #phase{color:#f0806b}
+html[data-theme="dark"] .focus,html[data-theme="dark"] .correct{background:#4a3c1c;color:#f8e7b8}
+html[data-theme="dark"] .wrong{background:#4d2622;color:#ffb3a6}
+html[data-theme="dark"] .face{background:#2a2419;color:#f3ead8}
+html[data-theme="dark"] dialog{background:#1b2130;border-color:#3a455c;color:#ede6d8}
+html[data-theme="dark"] dialog::backdrop{background:#05070bcc}
+html[data-theme="dark"] input{background:#131720;border-color:#4a556d;color:#ede6d8}
+html[data-theme="dark"] #controls{background:#131720;border-color:#2d364a}
+html[data-theme="dark"] .games .card{border-top-color:#f2c66d}
+html[data-theme="dark"] .studyCard{box-shadow:0 3px 0 #0b0e15}
+html[data-theme="dark"] .sample{background:#2a2419;border:1px solid #4a3d24;color:#f6efe0}
+html[data-theme="dark"] .sample .zh{color:#d8c39a}
+html[data-theme="dark"] .lessons .card h4 span{color:#f0806b}
+html[data-theme="dark"] .lessons .more summary{color:#9fc3dc}
+html[data-theme="dark"] .lessons .example{background:#23283a}
+html[data-theme="dark"] .norad3d{background:#1b2e27;border-color:#3d6b58;color:#8fd9b8}
+html[data-theme="dark"] .headword img,html[data-theme="dark"] .tile img,html[data-theme="dark"] .hero img,html[data-theme="dark"] .card img{outline:1px solid #2d364a;outline-offset:-1px}
+/* grammar SVG diagrams */
+html[data-theme="dark"] .ruleDiagram rect[fill="#faf5e9"]{fill:#23283a}
+html[data-theme="dark"] .ruleDiagram rect[fill="#dcebf1"]{fill:#23384a}
+html[data-theme="dark"] .ruleDiagram rect[fill="#ffe6af"]{fill:#3f3420}
+html[data-theme="dark"] .ruleDiagram rect[fill="#fbe1d5"]{fill:#432c27}
+html[data-theme="dark"] .ruleDiagram rect[fill="#142f49"]{fill:#34507a}
+html[data-theme="dark"] .ruleDiagram text[fill="#142f49"]{fill:#ede6d8}
+html[data-theme="dark"] .ruleDiagram text[fill="#b73e29"]{fill:#f5a08c}
+html[data-theme="dark"] .ruleDiagram text[fill="#ffe6af"]{fill:#f2c66d}
+html[data-theme="dark"] .ruleDiagram [stroke="#142f49"]{stroke:#c9d1df}
+html[data-theme="dark"] .ruleDiagram circle[fill="#142f49"]{fill:#c9d1df}
+html[data-theme="dark"] .ruleDiagram [stroke="#b73e29"]{stroke:#f0806b}
+html[data-theme="dark"] .ruleDiagram circle[fill="#b73e29"]{fill:#f0806b}
+html[data-theme="dark"] .ruleDiagram [stroke="#b9ac96"]{stroke:#6b7690}
 </style>
-<header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small><span class="wide">第七週 2026/12/23 · 圖解易懂版（Codex）</span><span class="short">· 第7週 12/23</span></small></div><a href="week07.html"><span class="wide">← 切回原本第七週</span><span class="short">← 原版</span></a></header>
+<header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small><span class="wide">第七週 2026/12/23 · 圖解易懂版（Codex）</span><span class="short">· 第7週 12/23</span></small></div><div class="headActions"><button type="button" id="themeToggle" aria-pressed="false">🌙 深色</button><a href="week07.html"><span class="wide">← 切回原本第七週</span><span class="short">← 原版</span></a></div></header>
 <nav aria-label="快速跳轉"></nav>
 <main></main>
 <dialog></dialog>
@@ -866,4 +936,17 @@ document.addEventListener('click',e=>{
 })
 render(false)
 
-</script></html>
+</script>
+<script>
+(function(){
+ const root=document.documentElement,btn=document.getElementById('themeToggle')
+ function apply(t,save){
+  root.dataset.theme=t
+  if(btn){btn.textContent=t==='dark'?'☀️ 亮色':'🌙 深色';btn.setAttribute('aria-pressed',t==='dark');btn.title=t==='dark'?'切換亮色模式':'切換深色模式'}
+  if(save)try{localStorage.setItem('neCodexTheme1',t)}catch(e){}
+ }
+ apply(root.dataset.theme==='dark'?'dark':'light',false)
+ btn&&btn.addEventListener('click',()=>apply(root.dataset.theme==='dark'?'light':'dark',true))
+})()
+</script>
+</html>
