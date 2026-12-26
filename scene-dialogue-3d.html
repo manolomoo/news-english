@@ -160,10 +160,12 @@
   </div>
 </div>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.7.0/lib/three-vrm.module.min.js"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
 /* ======================= 內容 ======================= */
 const PH = {
@@ -319,7 +321,10 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show')
 
 /* ======================= 語音 ======================= */
 let muted=false, speakToken=0;
-function speak(text, onend){
+/* VRM 角色反應：who='npc' 代表是 NPC 在講英文（觸發對嘴），其餘語音不對嘴 */
+function npcCue(kind, text){ try{ if(world && world.npcCue) world.npcCue(kind, text); }catch(e){} }
+function speak(text, onend, who){
+  if(who==='npc') npcCue('speak', String(text).replace(/[{}]/g,''));
   if(muted || !('speechSynthesis' in window)){ if(onend) setTimeout(onend, 300); return; }
   const tok=++speakToken;
   try{
@@ -359,6 +364,7 @@ function startScene(id){
   $('who').textContent=S().who;
   hideTip();
   if(world) world.setScene(id);
+  npcCue('reset');
   startTurn();
 }
 function startTurn(){
@@ -374,7 +380,7 @@ function startTurn(){
   renderSteps();
   if(world) world.highlight([]);
   updateLabels();
-  speak(t.npc, ()=>{ if(phase==='npc') openTurn(); });
+  speak(t.npc, ()=>{ if(phase==='npc') openTurn(); }, 'npc');
   // safety: if speech never calls back
   setTimeout(()=>{ if(phase==='npc') openTurn(); }, 1200 + t.npc.length*55);
 }
@@ -428,6 +434,7 @@ function tapProp(p){
     setFb('現在不用拿「'+PROPS[p].zh+'」，請先回答上面的問題。','info');
     speak(PROPS[p].en);
     if(world) world.pulse(p,false);
+    npcCue('wrong');
     return;
   }
   if(need.includes(p)){
@@ -437,6 +444,7 @@ function tapProp(p){
     const left=currentNeedsProp();
     if(left.length){
       setFb('✓ 已交出'+PROPS[p].zh+'，接著交出'+PROPS[left[0]].zh+'。','good');
+      npcCue('happy');
       showAsk();
       return;
     }
@@ -445,16 +453,19 @@ function tapProp(p){
       sub='choice';
       youEl.textContent='';
       setFb('✓ 好的，請選出最自然的說法。','good');
+      npcCue('happy');
       showAsk();
       return;
     }
     youEl.textContent='你：'+t.you+'　'+t.youZh;
     setFb('✓ 正確！','good');
+    npcCue('happy');
     advance();
   }else{
     const tip=(t.wrong && t.wrong[p]) || ('現在需要的是'+PROPS[need[0]].zh+'。');
     setFb('✗ '+tip,'bad');
     if(world) world.pulse(p,false);
+    npcCue('wrong');
   }
 }
 function choose(i, btn){
@@ -472,15 +483,18 @@ function choose(i, btn){
       sub='prop';
       youEl.textContent='你：'+c.t+'　'+c.you;
       setFb('✓ 很自然！','good');
+      npcCue('happy');
       setTimeout(()=>{ if(phase==='await' && sub==='prop') showAsk(); }, 700);
       return;
     }
     youEl.textContent='你：'+c.t+'　'+c.you;
     setFb('✓ 很自然！','good');
+    npcCue('happy');
     advance();
   }else{
     btn.classList.add('bad');
     setFb('✗ '+c.tip,'bad');
+    npcCue('wrong');
     setTimeout(()=>btn.classList.remove('bad'), 1400);
   }
 }
@@ -512,7 +526,8 @@ function finishScene(){
   renderSteps();
   if(world){ world.highlight([]); world.celebrate(); }
   updateLabels();
-  speak(S().end);
+  npcCue('happy');
+  speak(S().end, null, 'npc');
 }
 const norm=w=>String(w).trim().toLowerCase().replace(/[‘’]/g,"'").replace(/\s+/g,' ');
 function loadMine(){
@@ -532,7 +547,7 @@ function saveMine(i, btn){
 
 /* events */
 $('scenes').addEventListener('click', e=>{ const b=e.target.closest('button[data-scene]'); if(b) startScene(b.dataset.scene); });
-$('replay').addEventListener('click', ()=>{ const t=S().turns[turnIdx]; speak(finished?S().end:t.npc); });
+$('replay').addEventListener('click', ()=>{ const t=S().turns[turnIdx]; speak(finished?S().end:t.npc, null, 'npc'); });
 $('zhBtn').addEventListener('click', ()=>{ showZh=!showZh; zhEl.hidden=!showZh; $('zhBtn').setAttribute('aria-pressed', String(showZh)); });
 $('mute').addEventListener('click', ()=>{ muted=!muted; $('mute').textContent=muted?'🔇':'🔊'; $('mute').setAttribute('aria-pressed', String(muted)); if(muted && 'speechSynthesis' in window) speechSynthesis.cancel(); });
 optsEl.addEventListener('click', e=>{
@@ -706,6 +721,163 @@ function receiptTex(){
   });
 }
 
+
+/* ---------- VRM 角色（pixiv 官方範例 VRM 1.0，取代幾何 NPC；載入失敗則保留原本幾何 NPC） ---------- */
+const VRM_PLACE = {
+  airport: {x:0,     y:0, z:-1.86, ry:0, s:1.12},
+  hotel:   {x:-0.05, y:0, z:-1.80, ry:0, s:1.12},
+  bistro:  {x:0.05,  y:0, z:-2.16, ry:0, s:1.10},
+};
+function createVrmActor(scene, camera){
+  let vrm=null, status='loading', place=VRM_PLACE.airport, baseY=0;
+  let speakUntil=0, speakStart=0, mood='neutral', moodUntil=0, nodStart=-1;
+  let blinkNext=1.8, blinkPhase=-1, clock=0;
+  const lookTarget=new THREE.Object3D(); scene.add(lookTarget);
+  const faceLight=new THREE.PointLight(0xfff1e0, 0.9, 4.5, 1.4); scene.add(faceLight);
+  const armPose={lua:-1.18, rua:1.18, lla:-0.22, rla:0.22};
+
+  function bone(n){ return vrm ? vrm.humanoid.getNormalizedBoneNode(n) : null; }
+  function poseArms(){
+    const lua=bone('leftUpperArm'), rua=bone('rightUpperArm'), lla=bone('leftLowerArm'), rla=bone('rightLowerArm');
+    if(lua){ lua.rotation.set(0.08, 0, armPose.lua); }
+    if(rua){ rua.rotation.set(0.08, 0, armPose.rua); }
+    if(lla){ lla.rotation.set(0, -0.25, armPose.lla); }
+    if(rla){ rla.rotation.set(0, 0.25, armPose.rla); }
+    for(const [n,z] of [['leftHand',-0.05],['rightHand',0.05]]){ const h=bone(n); if(h) h.rotation.z=z; }
+  }
+  function placeNow(id){
+    place = VRM_PLACE[id] || VRM_PLACE.airport;
+    if(!vrm) return;
+    vrm.scene.position.set(place.x, place.y, place.z);
+    vrm.scene.rotation.set(0, place.ry, 0);
+    vrm.scene.scale.setScalar(place.s || 1);
+    baseY = place.y;
+    vrm.scene.updateMatrixWorld(true);
+    vrm.springBoneManager?.setInitState();
+  }
+  async function load(){
+    try{
+      const loader=new GLTFLoader();
+      loader.register(parser=>new VRMLoaderPlugin(parser));
+      const gltf=await loader.loadAsync('models/character.vrm');
+      const v=gltf.userData.vrm;
+      if(!v) throw new Error('no vrm');
+      VRMUtils.removeUnnecessaryVertices(gltf.scene);
+      VRMUtils.rotateVRM0(v); // VRM 0.x 才需要；此模型為 VRM 1.0（正面 +Z），不會轉向
+      v.scene.traverse(o=>{
+        o.frustumCulled=false;
+        if(o.isMesh){ o.castShadow=true; o.receiveShadow=false; }
+      });
+      vrm=v;
+      scene.add(v.scene);
+      if(v.lookAt) v.lookAt.target=lookTarget;
+      poseArms();
+      placeNow(place.__id || 'airport');
+      status='ready';
+      document.body.dataset.vrm='ready';
+    }catch(e){
+      console.warn('VRM load failed, keeping stylized NPC', e);
+      status='failed';
+      document.body.dataset.vrm='failed';
+    }
+  }
+  function cue(kind, text){
+    if(kind==='speak'){
+      const len=(text||'').length;
+      const dur=Math.min(6, Math.max(1.8, 0.6 + len*0.062));
+      speakStart=clock; speakUntil=clock+dur;
+    }else if(kind==='happy'){
+      mood='happy'; moodUntil=clock+2.6; nodStart=clock;
+    }else if(kind==='wrong'){
+      mood='surprised'; moodUntil=clock+1.8;
+    }else if(kind==='reset'){
+      mood='neutral'; moodUntil=0; speakUntil=0; nodStart=-1;
+    }
+  }
+  function update(dt){
+    if(!vrm) return;
+    clock+=dt;
+    const t=clock;
+    lookTarget.position.copy(camera.position);
+    const chest=bone('chest') || bone('spine');
+    if(chest && !reduced){
+      chest.rotation.x = Math.sin(t*1.6)*0.022;
+      const sc=1+Math.sin(t*1.6)*0.006; chest.scale.set(sc,1,sc);
+    }
+    const spine=bone('spine');
+    if(spine && !reduced) spine.rotation.z = Math.sin(t*0.7)*0.012;
+    const head=bone('head');
+    if(head){
+      const speaking = t < speakUntil;
+      let hx = speaking && !reduced ? Math.sin((t-speakStart)*7.5)*0.03 : 0;
+      if(nodStart>=0){
+        const n=t-nodStart;
+        if(n<1.1) hx += Math.sin(n/1.1*Math.PI*2)*0.09*(1-n/1.1);
+        else nodStart=-1;
+      }
+      head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, hx, 0.25);
+      // gentle look toward the player (camera), plus tiny idle sway
+      head.rotation.y = reduced ? 0 : Math.sin(t*0.5)*0.035;
+    }
+    // relaxed arms with slight breathing motion
+    const lua=bone('leftUpperArm'), rua=bone('rightUpperArm');
+    const sway = reduced ? 0 : Math.sin(t*1.3)*0.015;
+    if(lua) lua.rotation.z = armPose.lua - sway;
+    if(rua) rua.rotation.z = armPose.rua + sway;
+    if(!reduced) vrm.scene.position.y = baseY + Math.sin(t*1.6)*0.003;
+
+    const em=vrm.expressionManager;
+    if(em){
+      if(blinkPhase<0 && t>blinkNext) blinkPhase=0;
+      let blinkW=0;
+      if(blinkPhase>=0){
+        blinkPhase+=dt;
+        const p=blinkPhase/0.16;
+        blinkW = p<1 ? Math.sin(Math.PI*Math.min(p,1)) : 0;
+        if(p>=1){ blinkPhase=-1; blinkNext=t+2+Math.random()*3; blinkW=0; }
+      }
+      if(mood!=='neutral' && t>moodUntil) mood='neutral';
+      const happyT = mood==='happy' ? 0.9 : 0.18;
+      const surT = mood==='surprised' ? 0.7 : 0;
+      em.setValue('happy', THREE.MathUtils.lerp(em.getValue('happy')||0, happyT, 0.12));
+      em.setValue('surprised', THREE.MathUtils.lerp(em.getValue('surprised')||0, surT, 0.15));
+      // happy closes the eyes a little in some models; keep blink visible otherwise
+      em.setValue('blink', blinkW);
+      const speaking = t < speakUntil && t >= speakStart;
+      const env = speaking ? (0.45 + 0.55*Math.abs(Math.sin((t-speakStart)*11))) * 0.85 : 0;
+      const vis = Math.floor((t-speakStart)*7) % 3;
+      ['aa','oh','ih'].forEach((name,i)=>{
+        const cur=em.getValue(name)||0;
+        em.setValue(name, THREE.MathUtils.lerp(cur, speaking && i===vis ? env : 0, 0.4));
+      });
+    }
+    vrm.update(dt);
+    // face light follows the head
+    if(head){ const hp=head.getWorldPosition(new THREE.Vector3()); faceLight.position.set(hp.x+0.25, hp.y+0.35, hp.z+1.1); }
+  }
+  load();
+  return {
+    cue,
+    setScene(id){ place.__id=id; placeNow(id); },
+    update,
+    ready(){ return status==='ready'; },
+    info(){
+      if(!vrm) return {status, active:false};
+      const fwd=new THREE.Vector3(0,0,1).applyQuaternion(vrm.scene.getWorldQuaternion(new THREE.Quaternion()));
+      const head=bone('head'); const hp=head?head.getWorldPosition(new THREE.Vector3()):null;
+      const lua=bone('leftUpperArm');
+      const hand=bone('leftHand'); const lh=hand?hand.getWorldPosition(new THREE.Vector3()):null;
+      const sh=lua?lua.getWorldPosition(new THREE.Vector3()):null;
+      const em=vrm.expressionManager;
+      return {status, active:true, facingZ:+fwd.z.toFixed(3), head:hp?hp.toArray().map(n=>+n.toFixed(3)):null,
+        leftHandBelowShoulder: !!(lh&&sh&&lh.y < sh.y-0.15),
+        springs: vrm.springBoneManager ? vrm.springBoneManager.joints.size ?? null : 0,
+        expr: em?{happy:+(em.getValue('happy')||0).toFixed(2), surprised:+(em.getValue('surprised')||0).toFixed(2), blink:+(em.getValue('blink')||0).toFixed(2), aa:+(em.getValue('aa')||0).toFixed(2), oh:+(em.getValue('oh')||0).toFixed(2), ih:+(em.getValue('ih')||0).toFixed(2)}:null,
+        speaking: clock < speakUntil, mood, pos:vrm.scene.position.toArray().map(n=>+n.toFixed(3))};
+    },
+  };
+}
+
 /* ---------- world builder ---------- */
 function createWorld(){
   const renderer=new THREE.WebGLRenderer({canvas, antialias:true, alpha:false, preserveDrawingBuffer:true, powerPreference:'high-performance'});
@@ -718,6 +890,7 @@ function createWorld(){
   const narrow=()=>innerWidth<700;
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(50, 1, 0.05, 60);
+  const vrmActor=createVrmActor(scene, camera);
 
   // environment: warm studio for reflections
   {
@@ -1111,6 +1284,8 @@ function createWorld(){
     clearRoot();
     currentScene=id;
     view = id==='airport'? buildAirport() : id==='hotel'? buildHotel() : buildBistro();
+    vrmActor.setScene(id);
+    if(npc && vrmActor.ready()) npc.visible=false;
     rig.snap();
     resize();
   }
@@ -1308,6 +1483,10 @@ function createWorld(){
       if(a.type==='flame' && !reduced){ const s=1+Math.sin(time*11+a.ph*3)*0.12+Math.sin(time*23+a.ph)*0.06; a.obj.scale.set(s, 1.9*(1+Math.sin(time*9+a.ph)*0.1), s); }
       if(a.type==='candleLight' && !reduced){ a.obj.intensity = 1.6 + Math.sin(time*13)*0.18 + Math.sin(time*7.3)*0.1; }
     }
+    if(vrmActor.ready()){
+      if(npc && npc.visible) npc.visible=false;
+      vrmActor.update(dt);
+    }
     rig.update(dt, time);
     placeLabels();
     renderer.render(scene, camera);
@@ -1323,7 +1502,8 @@ function createWorld(){
     highlight, pulse, celebrate(){ celebrateT=0; }, labels: updateLabels,
     start(){ resize(); syncLoop(); },
     propScreen(id){ const p=props[id]; if(!p) return null; p.group.getWorldPosition(tmp); tmp.y+=0.02; tmp.project(camera); const r=canvas.getBoundingClientRect(); return {x:r.left+(tmp.x*0.5+0.5)*r.width, y:r.top+(-tmp.y*0.5+0.5)*r.height}; },
-    info(){ return {calls:renderer.info.render.calls, tris:renderer.info.render.triangles, dpr:renderer.getPixelRatio()}; },
+    info(){ return {calls:renderer.info.render.calls, tris:renderer.info.render.triangles, dpr:renderer.getPixelRatio(), vrm:vrmActor.info(), stylizedVisible: npc? npc.visible : null}; },
+    npcCue(kind, text){ vrmActor.cue(kind, text); },
   };
 }
 
@@ -1393,6 +1573,7 @@ window.__scene3d = {
   state: ()=>({scene:sceneId, turn:turnIdx, phase, sub, finished, got:[...got], fallback: document.body.dataset.fallback||'webgl'}),
   propScreen: id=>world.propScreen(id),
   info: ()=>world.info(),
+  npcCue: (k,t)=>npcCue(k,t),
 };
 </script>
 </body>
