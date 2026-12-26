@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <meta charset="utf-8">
 <script>(function(){try{var q=new URLSearchParams(location.search).get('theme'),t=(q==='dark'||q==='light')?q:localStorage.getItem('neCodexTheme1');if(q==='dark'||q==='light')localStorage.setItem('neCodexTheme1',q);document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}})()</script>
+<script>(function(){try{var q=new URLSearchParams(location.search).get('bionic'),b=q==='1'?'1':q==='0'?'0':localStorage.getItem('neCodexBionic1');if(q==='1'||q==='0')localStorage.setItem('neCodexBionic1',b);document.documentElement.dataset.bionic=b==='1'?'1':'0'}catch(e){document.documentElement.dataset.bionic='0'}})()</script>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>新聞英文｜第七週・圖解易懂版（Codex）</title>
@@ -273,8 +274,19 @@ html[data-theme="dark"] .ruleDiagram circle[fill="#142f49"]{fill:#c9d1df}
 html[data-theme="dark"] .ruleDiagram [stroke="#b73e29"]{stroke:#f0806b}
 html[data-theme="dark"] .ruleDiagram circle[fill="#b73e29"]{fill:#f0806b}
 html[data-theme="dark"] .ruleDiagram [stroke="#b9ac96"]{stroke:#6b7690}
+
+/* ===== Bionic Reading (仿生閱讀) ===== */
+#bionicToggle{border:1px solid #d5d4cb;border-radius:30px;background:#fffef9;padding:5px 11px;font:600 13px/1.4 Arial,sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer}
+#bionicToggle[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+html[data-theme="dark"] #bionicToggle{background:#232b3e;border-color:#3a455c;color:#ede6d8}
+html[data-theme="dark"] #bionicToggle[aria-pressed="true"]{background:#f2c66d;border-color:#f2c66d;color:#1a1d26}
+@media(max-width:740px){.headActions{gap:5px}#bionicToggle{padding:3px 7px;font-size:12px;min-height:30px}#themeToggle{padding:3px 7px}}
+html[data-bionic="1"] .reading .en,html[data-bionic="1"] .sample .en,html[data-bionic="1"] .example .en{font-weight:400}
+html[data-bionic="1"] .reading .en mark,html[data-bionic="1"] .sample .en mark,html[data-bionic="1"] .example .en mark{font-weight:400}
+html[data-bionic="1"] .en b.bio{font-weight:800;color:#0e2236}
+html[data-theme="dark"][data-bionic="1"] .en b.bio{color:#fffaf0}
 </style>
-<header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small><span class="wide">第七週 2026/12/23 · 圖解易懂版（Codex）</span><span class="short">· 第7週 12/23</span></small></div><div class="headActions"><button type="button" id="themeToggle" aria-pressed="false">🌙 深色</button><a href="week07.html"><span class="wide">← 切回原本第七週</span><span class="short">← 原版</span></a></div></header>
+<header id="top"><div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g stroke="#142f49" stroke-width="2.2" fill="none" transform="rotate(-22 22 22)"><circle cx="22" cy="22" r="18"/><ellipse cx="22" cy="22" rx="8" ry="18"/><path d="M4 22h36M7 12q15 6 30 0M7 32q15-6 30 0"/></g><path fill="#db533a" stroke="#faf8f0" stroke-width="2" d="M35 0l3 7 7 3-7 3-3 8-3-8-8-3 8-3Z"/></svg><h1>新聞英文</h1><small><span class="wide">第七週 2026/12/23 · 圖解易懂版（Codex）</span><span class="short">· 第7週 12/23</span></small></div><div class="headActions"><button type="button" id="themeToggle" aria-pressed="false">🌙 深色</button><button type="button" id="bionicToggle" aria-pressed="false" title="仿生閱讀：英文單字前半加粗">𝐁 仿生</button><a href="week07.html"><span class="wide">← 切回原本第七週</span><span class="short">← 原版</span></a></div></header>
 <nav aria-label="快速跳轉"></nav>
 <main></main>
 <dialog></dialog>
@@ -703,11 +715,40 @@ function cands(w){w=nkey(w);const o=[w],b=w.replace(/'s$/,""),p=x=>{if(x&&x.leng
  return o}
 
 let lookup
+
+// 仿生閱讀會把單字拆成 <b class="bio"> 前半＋後半，雙擊若只選到其中一半，補選整個單字。
+function expandBionicWord(sel,el){
+ if(document.documentElement.dataset.bionic!=='1'||!el||!sel.rangeCount)return
+ const r=sel.getRangeAt(0)
+ if(!el.contains(r.startContainer)||!el.contains(r.endContainer))return
+ const nodes=[],starts=[];let text=''
+ const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
+ for(let n=tw.nextNode();n;n=tw.nextNode()){nodes.push(n);starts.push(text.length);text+=n.data}
+ const pos=(node,off)=>{
+  if(node.nodeType===3){const i=nodes.indexOf(node);return i<0?-1:starts[i]+off}
+  const before=document.createRange();before.selectNodeContents(node)
+  try{before.setEnd(node,off)}catch(e){return -1}
+  const t=before.toString(),probe=document.createRange();probe.selectNodeContents(el)
+  try{probe.setEnd(node,off)}catch(e){return -1}
+  return probe.toString().length
+ }
+ let a=pos(r.startContainer,r.startOffset),b=pos(r.endContainer,r.endOffset)
+ if(a<0||b<0||b<=a)return
+ const W=/[A-Za-z0-9'’-]/
+ let x=a,y=b
+ while(x>0&&W.test(text[x-1])&&W.test(text[x]))x--
+ while(y<text.length&&W.test(text[y])&&W.test(text[y-1]))y++
+ if(x===a&&y===b)return
+ const at=p=>{for(let i=nodes.length-1;i>=0;i--)if(starts[i]<=p)return [nodes[i],p-starts[i]];return null}
+ const s0=at(x),e0=at(y)
+ if(s0&&e0)sel.setBaseAndExtent(s0[0],s0[1],e0[0],e0[1])
+}
 function selection(){
  const sel=getSelection()
  if(!sel.rangeCount||sel.isCollapsed||modal.open)return
  const host=sel.getRangeAt(0).commonAncestorContainer
  const el=(host.nodeType===1?host:host.parentElement)?.closest('[data-en]')
+ expandBionicWord(sel,el)
  const w=sel.toString().trim().replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi,'').replace(/\s+/g,' ')
  if(!el||!w||!el.isConnected)return
  clearTimeout(delay);stop()
@@ -947,6 +988,52 @@ render(false)
  }
  apply(root.dataset.theme==='dark'?'dark':'light',false)
  btn&&btn.addEventListener('click',()=>apply(root.dataset.theme==='dark'?'light':'dark',true))
+})()
+</script>
+<script>
+(function(){
+ const root=document.documentElement,btn=document.getElementById('bionicToggle')
+ const SEL='.reading .en,.sample .en,.example .en'
+ const boldLen=n=>n<=1?1:n<=3?Math.ceil(n*0.5):Math.ceil(n*0.45)
+ function clear(){
+  document.querySelectorAll('b.bio').forEach(b=>{const p=b.parentNode;while(b.firstChild)p.insertBefore(b.firstChild,b);p.removeChild(b);p.normalize()})
+ }
+ function apply(){
+  document.querySelectorAll(SEL).forEach(el=>{
+   if(el.querySelector('b.bio'))return
+   const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),list=[]
+   for(let n=tw.nextNode();n;n=tw.nextNode())list.push(n)
+   list.forEach(node=>{
+    const t=node.data
+    if(!/[A-Za-z]/.test(t))return
+    const frag=document.createDocumentFragment();let last=0
+    for(const m of t.matchAll(/[A-Za-z]+/g)){
+     const w=m[0],k=boldLen(w.length)
+     if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)))
+     const b=document.createElement('b');b.className='bio';b.textContent=w.slice(0,k)
+     frag.appendChild(b)
+     if(k<w.length)frag.appendChild(document.createTextNode(w.slice(k)))
+     last=m.index+w.length
+    }
+    if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)))
+    node.parentNode.replaceChild(frag,node)
+   })
+  })
+ }
+ function sync(){
+  const on=root.dataset.bionic==='1'
+  if(btn){btn.setAttribute('aria-pressed',on);btn.title=on?'關閉仿生閱讀':'仿生閱讀：英文單字前半加粗'}
+  if(on)apply();else clear()
+ }
+ const main=document.getElementById('main')||document.querySelector('main')
+ if(main)new MutationObserver(()=>{if(root.dataset.bionic==='1')apply()}).observe(main,{childList:true,subtree:true})
+ btn&&btn.addEventListener('click',()=>{
+  const on=root.dataset.bionic!=='1'
+  root.dataset.bionic=on?'1':'0'
+  try{localStorage.setItem('neCodexBionic1',on?'1':'0')}catch(e){}
+  sync()
+ })
+ sync()
 })()
 </script>
 </html>
